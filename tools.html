@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design tools · Monastery Magnetics</title>
+<meta name="claude:search" content="Index of free browser design tools for power magnetics: a PFC choke designer, an LLC transformer designer and a custom-part request form, with validation tables against published designs. Branded engineering page in deep blue, parchment and copper.">
+<meta name="description" content="Monastery Magnetics design tools: a PFC choke designer, a custom-part request form and an LLC transformer designer.">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="site-head"><div class="wrap">
+  <a class="lockup" href="index.html" aria-label="Monastery Magnetics, home"><svg viewBox="0 2 120 82" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="5"><path d="M4 84V34A27 27 0 0 1 58 34V84"/><path d="M12 84V34A19 19 0 0 1 50 34V84"/><path d="M20 84V34A11 11 0 0 1 42 34V84"/><path d="M62 84V34A27 27 0 0 1 116 34V84"/><path d="M70 84V34A19 19 0 0 1 108 34V84"/><path d="M78 84V34A11 11 0 0 1 100 34V84"/></g></svg><span>Monastery<br>Magnetics</span></a>
+  <nav aria-label="Main"><ul>
+    <li><a href="index.html">Overview</a></li>
+    <li><a href="company.html">The company</a></li>
+    <li><a href="tools.html" aria-current="page">Design tools</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul></nav>
+</div></header>
+
+<main>
+<section class="hero page band tight"><div class="wrap">
+  <div>
+    <p class="label">Design tools · Beta</p>
+    <h1>The software behind the first working session</h1>
+    <p class="lede">Co-design starts with a calculation. These tools turn a converter specification into buildable designs, with losses, temperature, size and a price, in seconds. They run in your browser and send nothing anywhere.</p>
+  </div>
+</div>
+<div class="wrap"><div class="arcade" aria-hidden="true"></div></div>
+</section>
+
+<section class="band" aria-label="Tools"><div class="wrap">
+  <div class="grid g3" style="margin-top:0">
+    <a class="card" href="design-tools/choke-designer.html">
+      <span class="tag">Beta · For engineers</span>
+      <h3>PFC choke designer</h3>
+      <p>Enter a boost PFC specification. It searches about 1,800 real cores (Magnetics Inc. powder toroids and gapped ferrite E, ETD and PQ cores) with every practical round-wire winding, and ranks the designs that meet your limits.</p>
+      <ul><li>Losses over a whole mains cycle at low and high line</li><li>Hot-spot temperature, wound size, inductance under bias</li><li>Price breakdown in euros, with adjustable cost assumptions</li><li>A to-scale drawing of each design</li></ul>
+      <span class="go">Open the designer →</span>
+    </a>
+    <a class="card" href="design-tools/request-a-part.html">
+      <span class="tag">Beta · For customers</span>
+      <h3>Request a custom part</h3>
+      <p>A plain-language form for a buyer or designer. They describe what their converter needs and get a recommended choke and two alternatives straight away, each with an indicative unit price at their yearly volume.</p>
+      <ul><li>Finished-size limits, temperature and yearly quantity</li><li>Priority: lowest price, lowest losses or smallest</li><li>A summary to copy or download and send for a firm quotation</li></ul>
+      <span class="go">Open the request form →</span>
+    </a>
+    <a class="card" href="design-tools/llc-transformer.html">
+      <span class="tag">Beta · For engineers</span>
+      <h3>LLC transformer designer</h3>
+      <p>Enter an LLC converter. The page simulates the resonant tank cycle by cycle at low, normal and high input, then searches about 300 ferrite cores with litz or copper-foil windings and returns ranked transformer designs.</p>
+      <ul><li>Tank currents drawn over one switching period</li><li>Core and copper loss, temperature, leakage inductance and gap</li><li>Two winding builds, including leakage used as the resonant inductor</li><li>Checked against published TI, onsemi and Infineon designs</li></ul>
+      <span class="go">Open the designer →</span>
+    </a>
+  </div>
+  <p class="note"><b>Estimates only.</b> Every result is calculated from public physics, the free OpenMagnetics core and material data and published loss curves. None of it has been checked yet against parts built and measured in our own lab. Every price uses placeholder cost assumptions and is a budgetary estimate, not a quotation.</p>
+</div></section>
+
+<section class="band" style="background:var(--paper-2)" aria-labelledby="checkH"><div class="wrap">
+  <p class="label">How close the tools get</p>
+  <h2 id="checkH">Checked against published designs</h2>
+  <div class="grid g2">
+    <div>
+      <h3>PFC chokes</h3>
+      <div class="tbl"><table>
+        <thead><tr><th>Published design</th><th class="r">No-load inductance</th><th class="r">Core loss</th></tr></thead>
+        <tbody>
+          <tr><td>Infineon 1.2 kW (2 × Kool Mµ 60)</td><td class="r">−1%</td><td class="r">+11%</td></tr>
+          <tr><td>Magnetics 650 W (Kool Mµ 60)</td><td class="r">+4%</td><td class="r">−57%*</td></tr>
+          <tr><td>TI 3.6 kW (High Flux 60)</td><td class="r">+1%</td><td class="r">not published</td></tr>
+        </tbody>
+      </table></div>
+      <p class="small mute" style="margin-top:10px">Inductance at peak current reads 9–16% high, so the search designs powder cores with 15% extra. *The Magnetics guide uses an older loss curve, about 40% higher than the current one.</p>
+    </div>
+    <div>
+      <h3>LLC transformers</h3>
+      <div class="tbl"><table>
+        <thead><tr><th>Reference</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td>TI SLUAAL2, 180 W 12 V</td><td>frequency +1%, secondary and magnetising currents within 2%, gap +2%</td></tr>
+          <tr><td>onsemi AN-4151, 192 W 24 V</td><td>frequency 0%, peak current 0%, leakage +1%</td></tr>
+          <tr><td>Infineon 600 W 12 V</td><td>frequency +5%, gap −9%, total loss −7%</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+  <p class="source">The browser designer and the request form use a line-by-line JavaScript port of the Python calculator. On 12 December 2026 they matched it design for design on six test specifications: the same cores, turns and wire, and prices to the cent.</p>
+</div></section>
+</main>
+
+<footer class="site-foot"><div class="wrap">
+  <div><p class="motto">“Every part on the record.”</p></div>
+  <div><ul>
+    <li><a href="index.html">Overview</a></li>
+    <li><a href="company.html">The company</a></li>
+    <li><a href="tools.html">Design tools</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul></div>
+  <div><p>Monastery Magnetics<br>Serbia · <span class="placeholder">[city]</span><br><span class="placeholder">[email]</span></p></div>
+  <p class="legal">Plans, figures and dates on this site are estimates and targets, not forecasts or promises. Nothing here is an offer to sell securities. Beta site, December 2026.</p>
+</div></footer>
+</body>
+</html>
