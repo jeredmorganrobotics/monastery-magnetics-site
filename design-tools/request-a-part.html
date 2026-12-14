@@ -39,6 +39,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .seg label{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--field);border-radius:8px;padding:8px 12px;min-height:44px;cursor:pointer;font-size:15px}
 .seg label:has(input:checked){border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
 .seg label.off{opacity:.55;cursor:not-allowed}
+.seg a.pl{display:flex;align-items:center;border:1px solid var(--line);background:var(--field);border-radius:8px;padding:8px 12px;min-height:44px;font-size:15px;color:var(--ink);text-decoration:none}
+.seg a.pl:hover{border-color:var(--acc)}
 .seg input{width:auto;min-height:0;accent-color:var(--acc)}
 .seg small{color:var(--mute)}
 .hint{font-size:13px;color:var(--mute);margin:6px 0 0}
@@ -601,11 +603,11 @@ if (typeof module !== "undefined") module.exports = ChokeEngine;
 var RequestForm = (function () {
   "use strict";
 
-  // Products the form offers. A transformer entry is listed so the layout already has its place;
-  // set available: true and add its engine when the transformer designer is ready.
+  // Products the form offers. The LLC transformer has its own request page (src/llc-template.html,
+  // src/llc-form.js), so here it is a link to that page.
   var PRODUCTS = [
     { id: "pfc", label: "PFC boost choke", note: "Boost inductor for power factor correction", available: true },
-    { id: "llc", label: "LLC transformer", note: "Resonant converter transformer", available: false }
+    { id: "llc", label: "LLC transformer", note: "Resonant converter transformer", available: false, href: "request-a-transformer.html" }
   ];
 
   var INPUT_RANGES = {
@@ -839,7 +841,7 @@ const FIELDS = ["output_power_w", "output_voltage_vdc", "input_range", "vin_min"
 const CONTACT = ["c_name", "c_company", "c_email", "c_project", "c_notes"];
 let cat = null, worker = null, runId = 0, last = null;
 
-$("products").innerHTML = F.PRODUCTS.map(p => `<label class="${p.available ? "" : "off"}"><input type="radio" name="product" value="${esc(p.id)}"${p.available ? "" : " disabled"}>${esc(p.label)}${p.available ? "" : " <small>coming soon</small>"}</label>`).join("");
+$("products").innerHTML = F.PRODUCTS.map(p => p.href ? `<a class="pl" href="${esc(p.href)}">${esc(p.label)}</a>` : `<label class="${p.available ? "" : "off"}"><input type="radio" name="product" value="${esc(p.id)}"${p.available ? "" : " disabled"}>${esc(p.label)}${p.available ? "" : " <small>coming soon</small>"}</label>`).join("");
 $("input_range").innerHTML = Object.entries(F.INPUT_RANGES).map(([k, r]) => `<option value="${k}">${esc(r.label)}</option>`).join("");
 
 function readAnswers() {
