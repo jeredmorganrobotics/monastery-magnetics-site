@@ -140,6 +140,18 @@ footer.band a{color:#E8E1D2}
 .mm-ph{background:#F3E1C6;border-bottom:1px dashed #B0632A;padding:0 3px;font-family:"JetBrains Mono",monospace;font-size:.9em;color:#22242A}
 </style>
 <script data-goatcounter="https://monasterymagnetics.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<style id="mm-dsend-css">
+.mm-dsend{background:#EDE6D7;border-top:1px solid #D8CFBD}
+.mm-dsend h2{font-size:clamp(26px,3vw,34px)!important}
+.mm-dsend-lede{max-width:62ch;margin:8px 0 14px;color:#3C3A36}
+.mm-dsend-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;max-width:1000px}
+.mm-dsend-grid label{display:grid;gap:3px;font-size:13px;color:#5E5A52}
+.mm-dsend-grid input{font:inherit;font-size:16px;color:#22242A;background:#FBF8F1;border:1px solid #D8CFBD;border-radius:6px;padding:9px 10px;min-height:44px;width:100%;box-sizing:border-box}
+.mm-dsend-row{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:14px}
+.mm-dsend-go{font:600 16px/1 Inter,system-ui,sans-serif;min-height:46px;padding:0 20px;border-radius:2px;background:#B0632A;color:#fff;border:1px solid #B0632A;cursor:pointer}
+.mm-dsend-go:hover{background:#97521F}.mm-dsend-go:disabled{opacity:.6}
+#ds_msg{font-size:14px;color:#5E5A52}
+</style>
 </head>
 <body>
 <div class="mm-nav" role="banner"><div class="mm-in">
@@ -236,6 +248,61 @@ footer.band a{color:#E8E1D2}
 </section>
 </div></main>
 
+<section class="band mm-dsend" id="mm-dsend" aria-labelledby="mmdsH" hidden><div class="wrap">
+  <h2 id="mmdsH">Send this design to us</h2>
+  <p class="mm-dsend-lede">Happy with a result? Send your specification and the designs above to our engineers at
+  <a href="mailto:requests@monasterymagnetics.com">requests@monasterymagnetics.com</a> for review and a firm quotation. Nothing leaves this page until you press Send.</p>
+  <div class="mm-dsend-grid">
+    <label>Name<input id="ds_name" autocomplete="name"></label>
+    <label>Company<input id="ds_company" autocomplete="organization"></label>
+    <label>Email<input id="ds_email" type="email" autocomplete="email"></label>
+    <label>Yearly quantity, timing, anything else<input id="ds_notes"></label>
+  </div>
+  <div class="mm-dsend-row"><button type="button" id="ds_send" class="mm-dsend-go">Send this design</button><span id="ds_msg" role="status"></span></div>
+</div></section>
+<script id="mm-dsend-js">
+(function () {
+  var KEY = "48edb606-b37a-4edf-b6cc-84a8279900c7", box = document.getElementById("mm-dsend");
+  if (!KEY || !box || window.claude) return;
+  box.hidden = false;
+  var msg = document.getElementById("ds_msg"), btn = document.getElementById("ds_send");
+  function v(id) { var e = document.getElementById(id); return e ? e.value.trim() : ""; }
+  function resultsText() {
+    var c = document.getElementById("copy"); if (!c || !c.onclick) return "";
+    var got = "", clip = navigator.clipboard, orig = clip && clip.writeText;
+    try {
+      if (clip) clip.writeText = function (t) { got = t; return Promise.resolve(); };
+      c.onclick();
+    } catch (e) {} finally { if (clip) clip.writeText = orig; }
+    var cp = document.getElementById("copied"); if (cp) setTimeout(function () { cp.textContent = ""; }, 60);
+    var det = document.getElementById("det");
+    if (det) got += "\n\nSelected design\n" + det.innerText.replace(/\n{3,}/g, "\n\n").slice(0, 6000);
+    return got;
+  }
+  btn.addEventListener("click", function () {
+    var email = v("ds_email");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.textContent = "Add your email address so we can reply."; document.getElementById("ds_email").focus(); return; }
+    var res = resultsText();
+    if (!res) { msg.textContent = "Run the designer first, then send."; return; }
+    var who = [v("ds_name"), v("ds_company")].filter(Boolean).join(", "), tool = document.title.split(" · ")[0];
+    var text = "Design sent from the " + tool + "\nFrom: " + [who, email].filter(Boolean).join(", ") +
+      (v("ds_notes") ? "\nNotes: " + v("ds_notes") : "") + "\nPage: " + location.href.split("#")[0] + "\n\n" + res;
+    btn.disabled = true; msg.textContent = "Sending…";
+    fetch("https://api.web3forms.com/submit", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ access_key: KEY, subject: tool + ": design from " + (who || email), from_name: who || email,
+        email: email, replyto: email, message: text, botcheck: "" }) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return r.ok && j.success; }); })
+      .then(function (ok) {
+        btn.disabled = false;
+        if (ok) {
+          msg.textContent = "Sent. Thank you, we will reply by email.";
+          if (window.goatcounter && window.goatcounter.count)
+            window.goatcounter.count({ path: "design-sent" + location.pathname.replace(/\.html$/, ""), title: "Design sent", event: true });
+        } else msg.textContent = "That didn't go through. Use Copy results as text and email it to requests@monasterymagnetics.com instead.";
+      }, function () { btn.disabled = false; msg.textContent = "That didn't go through. Use Copy results as text and email it to requests@monasterymagnetics.com instead."; });
+  });
+})();
+</script>
 <footer class="band"><div class="wrap cols">
   <div><h3>How the designs are worked out</h3>
     <ul>
