@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Medium-frequency transformer designer · Monastery Magnetics</title>
+<link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/fonts.css">
+<meta name="claude:search" content="An interactive design-and-quote tool for the isolation transformers in dual-active-bridge (DAB) and CLLC converters that link batteries to the DC link in storage systems and hybrid inverters, from about 20 kW to 1 MW. Enter power, voltages, switching frequency and the converter type; it works out the transformer currents, then designs custom ferrite, nanocrystalline or amorphous cores with litz or foil windings and an insulation barrier, checks leakage and magnetising inductance, temperature with natural or forced air, and returns the best designs with losses, efficiency, mass, size and an estimated price in euros.">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#ecebf2);--mute:light-dark(#5d6170,#a3a6b8);
+--line:light-dark(#dfe1e8,#2a2c40);--panel:light-dark(#f4f5f8,#161829);--acc:light-dark(#1d2bd8,#8a93ff);
+--acc-ink:light-dark(#ffffff,#0d0e18);--cu:light-dark(#b8692e,#e0965a);--core:light-dark(#3a3d48,#5d6272);
+--warn:light-dark(#a8321e,#ff8a73);--ok:light-dark(#1f6b45,#6fd3a0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:500;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:clamp(24px,3vw,30px)}h3{font-size:20px}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header{border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:14px;margin-bottom:18px}
+.brand svg{flex:none}
+.lede{max-width:68ch;color:var(--mute);margin:12px 0 0}
+.note{display:inline-block;margin-top:14px;padding:6px 12px;border-radius:6px;background:var(--panel);font-size:14px;color:var(--ink)}
+.note b{color:var(--warn);font-weight:600}
+main .wrap{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+@media(max-width:860px){main .wrap{grid-template-columns:minmax(0,1fr)}}
+form{display:grid;gap:18px}
+fieldset{border:0;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 12px}
+legend{font-weight:600;font-size:15px;margin-bottom:8px;padding:0}
+label{display:grid;gap:3px;font-size:13px;color:var(--mute)}
+label.full,.full{grid-column:1/-1}
+input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:9px 10px;min-height:44px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible,.card:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.mats{display:flex;flex-wrap:wrap;gap:6px}
+.mats label{display:flex;align-items:center;gap:6px;padding:0 10px;min-height:40px;border:1px solid var(--line);border-radius:20px;color:var(--ink);font-size:14px;cursor:pointer}
+.mats input{width:auto;min-height:0;margin:0;accent-color:var(--acc)}
+.mats label:has(input:checked){border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.chk{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:14px;min-height:44px}
+.chk input{width:auto;min-height:0;accent-color:var(--acc)}
+button{font:inherit;font-weight:600;border-radius:6px;min-height:44px;padding:0 16px;cursor:pointer;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+button.go{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-size:16px}
+.presets{display:flex;flex-wrap:wrap;gap:8px}
+.presets button{font-weight:500;font-size:14px}
+.or{display:flex;align-items:end;justify-content:center;color:var(--mute);font-size:13px;padding-bottom:12px}
+details.costs{border-top:1px solid var(--line);padding-top:12px}
+details.costs summary{cursor:pointer;font-weight:600;font-size:15px;min-height:32px}
+details.costs fieldset{margin-top:10px}
+.small{font-size:13px;color:var(--mute)}
+.err{color:var(--warn);font-size:14px}
+.sum{display:flex;flex-wrap:wrap;gap:8px 28px;margin:6px 0 18px}
+.sum div{display:grid}.sum b{font-size:22px;font-weight:600}.sum span{font-size:13px;color:var(--mute)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.card{text-align:left;font-weight:400;display:grid;gap:8px;align-content:start;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);min-height:0;height:100%}
+.card[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.card .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.card .rk{font-size:13px;color:var(--mute)}
+.card .pr{font-size:26px;font-weight:700;letter-spacing:-.01em}
+.card .nm{font-weight:600;line-height:1.3}
+.card .sb{font-size:13px;color:var(--mute);line-height:1.4}
+.bar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--panel)}
+.bar i{display:block;height:100%}
+.bar .c{background:var(--core)}.bar .w{background:var(--cu)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:13px}
+.kv dt{color:var(--mute)}.kv dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.hot.warm{color:var(--warn)}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--mute);margin:10px 0 0}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.detail{margin-top:28px;border-top:1px solid var(--line);padding-top:24px;display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:28px}
+@media(max-width:700px){.detail{grid-template-columns:minmax(0,1fr)}}
+.detail svg{width:100%;height:auto;max-width:300px;display:block}
+.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px 24px;margin:14px 0 0}
+.facts div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:6px 0;font-size:14px}
+.facts span{color:var(--mute)}.facts b{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.cost{margin-top:20px}
+.cost .bar{height:22px;border-radius:4px}
+.segs{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:13px}
+.segs span i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.leaders{margin-top:24px;display:grid;gap:6px}
+.leaders button{display:flex;justify-content:space-between;gap:12px;text-align:left;font-weight:400;font-size:14px;width:100%}
+.leaders b{font-weight:600}
+.busy{color:var(--mute);font-size:15px;padding:30px 0}
+.pts{border-collapse:collapse;font-size:13px;margin-top:8px;font-variant-numeric:tabular-nums;width:100%}
+.pts th,.pts td{padding:4px 8px;border-bottom:1px solid var(--line);text-align:right}
+.pts th:first-child,.pts td:first-child{text-align:left}
+.pts th{color:var(--mute);font-weight:500}
+.pts tr.hl td{background:color-mix(in srgb,var(--cu) 14%,transparent)}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px 40px}
+footer h3{color:var(--ink);font-size:18px;margin-bottom:6px}
+footer ul{margin:0;padding-left:18px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:20px}
+@media (prefers-reduced-motion:no-preference){.card{transition:border-color .15s}}
+.fsum{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px 22px;margin:8px 0 6px;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.fsum div{display:grid}.fsum b{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}.fsum span{font-size:13px;color:var(--mute)}
+.role{margin-top:30px;padding-top:22px;border-top:1px solid var(--line)}
+.role h3{font-size:24px;margin-bottom:4px}
+.flag{color:var(--warn);font-size:14px;margin:6px 0 0}
+.prog{display:block;height:6px;border-radius:3px;background:var(--panel);overflow:hidden;max-width:420px;margin-top:6px}
+.prog i{display:block;height:100%;background:var(--acc);width:0}
+.detail svg{max-width:340px}
+.detail{grid-template-columns:minmax(0,340px) minmax(0,1fr)}
+.optrow{display:contents}.hide{display:none!important}
+.ops{border-collapse:collapse;font-size:13px;margin:10px 0 0;font-variant-numeric:tabular-nums;width:100%}
+.ops th,.ops td{padding:4px 8px;border-bottom:1px solid var(--line);text-align:right}
+.ops th{color:var(--mute);font-weight:500}
+</style>
+<style id="mm-brand">
+/* Monastery Magnetics brand layer: lapis, parchment, copper, ferrite, stone. */
+:root,:root[data-theme=dark]{color-scheme:light;
+--bg:#F4EFE4;--ink:#22242A;--mute:#5E5A52;--line:#D8CFBD;--panel:#EDE6D7;--zone:#EDE6D7;--field:#FBF8F1;
+--acc:#16264A;--acc-ink:#F4EFE4;--cu:#B0632A;--core:#3A3D48;--warn:#A8321E;--ok:#1F6B45;--strip:#16264A;--on:#F4EFE4}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2,h3{font-family:"EB Garamond",Garamond,Georgia,serif!important;font-weight:500!important;letter-spacing:-.005em}
+h1{font-size:clamp(38px,5.5vw,58px)!important}
+legend{font:500 12px/1.4 "JetBrains Mono",ui-monospace,monospace!important;letter-spacing:.14em;text-transform:uppercase;color:#B0632A}
+.price b,.card .pr,.sum b{font-family:"EB Garamond",Georgia,serif!important;font-weight:500!important}
+header.band{background:#16264A;color:#F4EFE4;border-bottom:0;position:relative}
+header.band::after{content:"";position:absolute;left:max(4vw,16px);right:max(4vw,16px);bottom:14px;height:13px;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='13'%3E%3Cpath d='M1 13A11 11 0 0 1 23 13' fill='none' stroke='%23DDA06C' stroke-width='1.4'/%3E%3C/svg%3E") repeat-x left bottom;opacity:.8}
+header.band .wrap{padding-bottom:22px}
+header.band .lede,header.band p{color:#E2DCCF}
+header.band .note{background:#1E3160;color:#F4EFE4}
+header.band .note b{color:#DDA06C}
+header.band .mm-kicker{font:500 13px/1.4 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:#DDA06C;margin:0 0 12px}
+button.go,.go{background:#B0632A!important;border-color:#B0632A!important;color:#fff!important}
+button.go:hover,.go:hover{background:#97521F!important}
+.ghost{color:#16264A}
+footer.band{background:#22242A;color:#CFC8B8}
+footer.band h3{color:#DDA06C}
+footer.band a{color:#E8E1D2}
+.mm-nav{background:#16264A;color:#F4EFE4;padding:0 max(4vw,16px);border-bottom:1px solid rgba(221,160,108,.25)}
+.mm-in{max-width:1240px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;flex-wrap:wrap}
+.mm-lock{display:flex;align-items:center;gap:12px;color:#F4EFE4;text-decoration:none}
+.mm-lock svg{width:38px;height:27px;color:#DDA06C;flex:none}
+.mm-lock span{font:500 14px/1.05 "EB Garamond",Georgia,serif;letter-spacing:.2em;text-transform:uppercase}
+.mm-nav ul{display:flex;flex-wrap:wrap;gap:4px 22px;list-style:none;margin:0;padding:8px 0}
+.mm-nav nav a{color:#F4EFE4;text-decoration:none;font-size:15px;padding:6px 0;border-bottom:1px solid transparent;opacity:.88}
+.mm-nav nav a:hover{color:#DDA06C;opacity:1}
+.mm-nav nav a[aria-current=page]{opacity:1;border-bottom-color:#DDA06C}
+.mm-ph{background:#F3E1C6;border-bottom:1px dashed #B0632A;padding:0 3px;font-family:"JetBrains Mono",monospace;font-size:.9em;color:#22242A}
+</style>
+</head>
+<body>
+<div class="mm-nav" role="banner"><div class="mm-in">
+  <a class="mm-lock" href="../index.html" aria-label="Monastery Magnetics, home"><svg viewBox="0 2 120 82" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="5"><path d="M4 84V34A27 27 0 0 1 58 34V84"/><path d="M12 84V34A19 19 0 0 1 50 34V84"/><path d="M20 84V34A11 11 0 0 1 42 34V84"/><path d="M62 84V34A27 27 0 0 1 116 34V84"/><path d="M70 84V34A19 19 0 0 1 108 34V84"/><path d="M78 84V34A11 11 0 0 1 100 34V84"/></g></svg><span>Monastery<br>Magnetics</span></a>
+  <nav aria-label="Main"><ul>
+    <li><a href="../index.html">Overview</a></li>
+    <li><a href="../company.html">The company</a></li>
+    <li><a href="../tools.html" aria-current="page">Design tools</a></li>
+    <li><a href="../contact.html">Contact</a></li>
+    <li><a href="../investors.html">Investors</a></li>
+  </ul></nav>
+</div></div>
+<header class="band"><div class="wrap">
+  <p class="mm-kicker">Design tools · Beta · For engineers</p>
+  <h1>Medium-frequency transformer designer</h1>
+  <p class="lede">For the isolation transformer in a dual active bridge (DAB) or CLLC converter, the stage that links a battery to the DC link in storage systems and hybrid inverters, from about 20 kW to 1 MW. Enter the converter. The page works out the transformer currents across the battery voltage range, then designs custom cores in ferrite, nanocrystalline or amorphous with litz or copper foil windings and an insulation barrier. It checks leakage and magnetising inductance and the hot spot with natural or forced air, and ranks the designs with losses, efficiency, mass and a price in euros.</p>
+  <p class="note"><b>Beta. Estimates only.</b> Prices are budgetary estimates from placeholder cost assumptions, not quotations, and the models are not yet checked against parts built and measured in our own lab.</p>
+</div></header>
+
+<main class="band"><div class="wrap">
+<section aria-labelledby="specH">
+  <h2 id="specH" style="margin-bottom:14px">Specification</h2>
+  <div class="presets" style="margin-bottom:16px"><button type="button" id="p1">100 kW battery DAB, 20 kHz</button><button type="button" id="p2">30 kW CLLC, 100 kHz</button></div>
+  <form id="f" novalidate>
+    <fieldset><legend>Converter</legend>
+      <label class="full">Type<select id="topology"><option value="dab">DAB: dual active bridge, phase shift</option><option value="cllc">CLLC: resonant, near resonance</option></select></label>
+      <label>Power (kW)<input id="power_kw" type="number" inputmode="decimal" step="any" min="1"></label>
+      <label>Switching frequency (kHz)<input id="fsw_khz" type="number" inputmode="decimal" step="any" min="1"></label>
+      <label>DC link, primary (V)<input id="v1_v" type="number" inputmode="decimal" step="any" min="1"></label>
+      <label>Battery current limit (A)<input id="i2_max_a" type="number" inputmode="decimal" step="any" min="0" placeholder="none"></label>
+      <label>Lowest battery voltage (V)<input id="v2_min_v" type="number" inputmode="decimal" step="any" min="1"></label>
+      <label>Highest battery voltage (V)<input id="v2_max_v" type="number" inputmode="decimal" step="any" min="1"></label>
+      <label>Turns ratio N1:N2<input id="turns_ratio" type="number" inputmode="decimal" step="any" min="0" placeholder="automatic"></label>
+      <label class="dab">Phase shift at the hardest point (°)<input id="max_phase_shift_deg" type="number" inputmode="decimal" step="any" min="1" max="90"></label>
+      <label class="dab">or series inductance (µH)<input id="l_series_uh" type="number" inputmode="decimal" step="any" min="0" placeholder="from phase shift"></label>
+      <label class="cllc">Quality factor Q<input id="q" type="number" inputmode="decimal" step="any" min="0.05"></label>
+      <label class="cllc">Lm / Lr<input id="ln" type="number" inputmode="decimal" step="any" min="1"></label>
+      <label class="cllc full">or resonant inductance Lr (µH)<input id="lr_uh" type="number" inputmode="decimal" step="any" min="0" placeholder="from Q"></label>
+      <label class="chk full"><input id="integrated_leakage" type="checkbox"> Use the transformer's leakage as the series inductance</label>
+      <p class="small full" style="margin:0">The battery side is the secondary. A DAB's series inductance is set so full power is reached at the hardest voltage with the phase shift given; the turns ratio, if automatic, may sit up to 10% off the middle of the range, and the currents are worked out for the ratio built. A CLLC is designed at resonance, with Lm set by an air gap; a symmetric CLLC needs twice Lr of leakage.</p>
+    </fieldset>
+    <fieldset><legend>Cores and windings</legend>
+      <div class="mats full" id="mats"></div>
+      <div class="mats full" id="wnd"></div>
+      <label class="full">Construction<select id="construction"><option value="both">Either</option><option value="shell">Shell (E-E), windings on the centre leg</option><option value="core">Core type (U-U), windings on both limbs</option></select></label>
+    </fieldset>
+    <fieldset><legend>Insulation and cooling</legend>
+      <label>Barrier, primary to secondary (mm)<input id="insulation_mm" type="number" inputmode="decimal" step="any" min="0.5"></label>
+      <label>Coil to core (mm)<input id="coil_to_core_mm" type="number" inputmode="decimal" step="any" min="0"></label>
+      <label>Ambient (°C)<input id="ambient_c" type="number" inputmode="decimal" step="any"></label>
+      <label>Hot spot allowed (°C)<input id="max_hot_spot_c" type="number" inputmode="decimal" step="any"></label>
+      <label class="full">Air speed past the transformer (m/s)<input id="air_speed_m_s" type="number" inputmode="decimal" step="any" min="0" placeholder="0 = still air"></label>
+      <label>Max height (mm)<input id="max_height_mm" type="number" inputmode="decimal" step="any" min="0" placeholder="no limit"></label>
+      <label>Max width (mm)<input id="max_width_mm" type="number" inputmode="decimal" step="any" min="0" placeholder="no limit"></label>
+      <p class="small full" style="margin:0">The barrier sets both insulation and leakage; check it against the creepage and clearance your safety standard asks for. Ferrite and nanocrystalline are held to 130 °C, amorphous to 150 °C.</p>
+    </fieldset>
+    <fieldset><legend>Quote</legend>
+      <label>Quantity (pcs)<input id="quantity" type="number" inputmode="numeric" step="1" min="1"></label>
+      <label>Rank by<select id="rank_by"><option value="price">Lowest price</option><option value="loss">Lowest loss</option><option value="mass">Lightest</option><option value="lifetime">Price plus cost of losses</option></select></label>
+      <label class="full">Cost of losses (€ per W)<input id="loss_eur_per_w" type="number" inputmode="decimal" step="any" min="0" placeholder="for the lifetime ranking"></label>
+    </fieldset>
+    <details class="costs"><summary>Price assumptions (placeholders)</summary>
+      <fieldset>
+        <label>Labour (€/hour)<input id="c_labour" type="number" inputmode="decimal" step="any"></label>
+        <label>Margin (%)<input id="c_margin" type="number" inputmode="decimal" step="any"></label>
+        <label>Factory overhead (%)<input id="c_overhead" type="number" inputmode="decimal" step="any"></label>
+        <label>Scrap (%)<input id="c_scrap" type="number" inputmode="decimal" step="any"></label>
+        <label>Setup per order (€)<input id="c_setup" type="number" inputmode="decimal" step="any"></label>
+        <label>Ferrite blocks (€/kg)<input id="c_fer" type="number" inputmode="decimal" step="any"></label>
+        <label>Nanocrystalline (€/kg)<input id="c_nano" type="number" inputmode="decimal" step="any"></label>
+        <label>Amorphous (€/kg)<input id="c_amo" type="number" inputmode="decimal" step="any"></label>
+        <label>Litz, 0.1 mm strands (€/kg)<input id="c_litz" type="number" inputmode="decimal" step="any"></label>
+        <label>Copper foil (€/kg)<input id="c_foil" type="number" inputmode="decimal" step="any"></label>
+        <p class="small full" style="margin:0">Every figure here is a guess until supplier quotes replace it. Litz with other strand sizes keeps its placeholder ratio to the 0.1 mm price.</p>
+        <button type="button" id="resetCosts" class="full">Reset price assumptions</button>
+      </fieldset>
+    </details>
+    <div id="formErr" class="err" role="alert"></div>
+    <button class="go" id="go" type="submit">Design the transformer</button>
+  </form>
+</section>
+
+<section aria-labelledby="resH" id="results">
+  <h2 id="resH">Converter and transformers</h2>
+  <div id="out" aria-live="polite"><p class="busy">Working out the currents…</p></div>
+</section>
+</div></main>
+
+<footer class="band"><div class="wrap cols">
+  <div><h3>How the designs are worked out</h3>
+    <ul>
+      <li>DAB: the current is worked out exactly from its straight-line pieces at five battery voltages across the range, with the phase shift that gives full power (or the current limit). It agrees with a step-by-step simulation within 0.1%. CLLC: sinusoidal load current at resonance plus the triangular magnetising current.</li>
+      <li>Cores are sized to the job, not taken from a catalogue: limb width 15 to 220 mm, four depths and four window heights, shell or core type, five turn counts each. Turns keep the flux under the material's limit.</li>
+      <li>Core loss with the improved Steinmetz equation on the triangular flux, with ferrite's temperature curve. Copper loss harmonic by harmonic: litz by Sullivan's method, foil by Dowell's. Leakage from the winding geometry; with the leakage option the barrier is widened until the leakage equals the series inductance.</li>
+      <li>Temperature from natural and forced convection plus radiation on the coil and core surfaces, plus the rise inside each winding.</li>
+    </ul></div>
+  <div><h3>How close it gets</h3>
+    <ul>
+      <li>Against two 50 kW, 5 kHz prototypes measured at Chalmers University: 99.65 to 99.76% for nanocrystalline against 99.66% measured, 99.55 to 99.73% for ferrite against 99.58%. Their exact designs are not public, so this is a plausibility check.</li>
+      <li>The core-loss, litz, foil and leakage models are those of our LLC transformer designer, checked there against TI, onsemi and Infineon designs.</li>
+      <li>Not included yet: medium-voltage insulation systems (cast resin, partial discharge), liquid cooling, interleaved windings, DAB modulation other than single phase shift, CLLC away from resonance.</li>
+    </ul></div>
+  <div><h3>About the prices</h3>
+    <p style="margin:0">Every cost figure is a placeholder until supplier quotes and our own labour and overhead figures replace it. The price is core, litz or foil, insulation, gap spacers, frame, terminals and impregnation, plus labour, scrap, factory overhead and order setup, plus margin.</p>
+    <p class="small" style="margin-top:10px">Design preview, version 0.1</p></div>
+</div></footer>
+
+<script type="application/json" id="catalog">{"src":"OpenMagnetics (PyOpenMagnetics )","mats":{"N87":{"mu":1888.0,"rho":4850.0,"bsat":0.38980000000000004,"st":[[25000.0,150000.0,3.033588306643161,1.5224303492213431,2.887871015513804,1.4927840709486713,0.022452893513793756,0.000109661227033876],[150000.0,1000000.0,0.0001190999921020533,2.187913366666177,2.335358947447829,1.2504668180113665,0.011870520511274928,7.407391163281085e-05]]},"N97":{"mu":1826.0,"rho":4920.0,"bsat":0.4143,"st":[[25000.0,150000.0,7.038000742705441,1.400615969165153,2.6717579682355814,1.4642453762244516,0.020931465181495156,9.446600530068376e-05],[150000.0,1000000.0,9.049382071872554e-05,2.179767540731704,2.2674991158770736,1.0779524253865767,0.0035102178606299913,1.56848338066769e-05]]},"3C95":{"mu":2765.33,"rho":4800.0,"bsat":0.41000000000000003,"st":[[25000.0,150000.0,1.935966749676429,1.477098155192831,2.8590390773462127,1.2604232644662028,0.012140641983212254,6.894845618256567e-05],[150000.0,1000000.0,0.0004165451876062999,2.0735494366487917,2.364236078533689,1.1337216528940006,0.00666521953480945,5.265413676197706e-05],[1000000.0,3000000.0,2.735415266280405e-07,2.5495752723861327,2.1358766796393267,1.0673580801749147,0.0034780775654135896,3.135017433668013e-05]]}}}</script>
+<script id="engine">// Medium-frequency transformer designer (DAB and CLLC): a line-by-line JavaScript port of the
+// Python tool (../mft/waveforms.py, design.py). All results are estimates. See ../README.md.
+var MFTEngine = (function () {
+  "use strict";
+  var MU0 = 4e-7 * Math.PI, SIGMA = 5.670e-8, TWO_PI = 2 * Math.PI;
+  var RHO_CU = 1.724e-8, ALPHA_CU = 0.00393, CU_DENSITY = 8960.0;
+  var SAMPLES = 1024, N_HARM = 60;
+  var LIMB_MM = [15, 20, 25, 30, 35, 40, 50, 60, 70, 80, 100, 120, 150, 180, 220];
+  var DEPTH_RATIOS = [1.0, 1.5, 2.0, 3.0], HEIGHT_RATIOS = [1.5, 2.0, 3.0, 4.0];
+  var TURN_FACTORS = [1.0, 1.15, 1.3, 1.5, 1.75], LITZ_J = [2.0, 3.0, 4.0];
+  var FOIL_MM = [0.05, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.8, 1.0];
+  var MATERIAL_MAX_C = { ferrite: 130.0, nanocrystalline: 130.0, amorphous: 150.0 };
+  var FERRITES = ["N87", "N97", "3C95"], FERRITE_B_DESIGN = { N87: 0.29, N97: 0.31, "3C95": 0.31 };
+  var CUTCORES = {
+    "Nanocrystalline FT-3 type": { name: "Nanocrystalline FT-3 type", kind: "nanocrystalline", density: 7300, bsat_t: 1.23,
+      b_design_t: 0.9, stacking: 0.78, mu_r: 20000.0, eur_key: "nanocrystalline",
+      loss: { k: 0.000384131650964337, alpha: 1.20766039986774, beta: 1.64556336546660 } },
+    "Amorphous 2605SA1": { name: "Amorphous 2605SA1", kind: "amorphous", density: 7180, bsat_t: 1.56,
+      b_design_t: 1.1, stacking: 0.82, mu_r: 10000.0, eur_key: "amorphous",
+      loss: { k: 0.00336922369454695, alpha: 1.30103359460677, beta: 2.13595976775746 } }
+  };
+  var DEFAULT_SPEC = {
+    name: "MF transformer", topology: "dab", power_kw: 100, v1_v: 800, v2_min_v: 600, v2_max_v: 800, i2_max_a: 0,
+    frequency_hz: 20000, turns_ratio: 0, ratio_tolerance_pct: 0, max_phase_shift_deg: 30, l_series_uh: 0, q: 0.3, ln: 5,
+    lr_uh: 0, integrated_leakage: false, materials: ["N87", "Nanocrystalline FT-3 type"], construction: "both",
+    windings: ["litz", "foil"], insulation_mm: 8, coil_to_core_mm: 5, end_clearance_mm: 8, ambient_c: 40,
+    max_hot_spot_c: 155, air_speed_m_s: 0, max_height_mm: 0, max_width_mm: 0, max_depth_mm: 0, quantity: 50,
+    rank_by: "price", loss_eur_per_w: 0, results: 5
+  };
+  // Placeholder costs: ../../costs.ini (labour, overhead, margin) and ../costs_mft.ini.
+  var DEFAULT_COSTS = {
+    "labour.rate_eur_per_hour": 10, "overhead.scrap_pct": 3, "overhead.factory_overhead_pct": 35,
+    "overhead.order_setup_eur": 150, "overhead.margin_pct": 25,
+    "core_eur_per_kg.ferrite": 10, "core_eur_per_kg.nanocrystalline": 32, "core_eur_per_kg.amorphous": 11,
+    "litz_eur_per_kg.d_0.05": 45, "litz_eur_per_kg.d_0.071": 36, "litz_eur_per_kg.d_0.1": 28, "litz_eur_per_kg.d_0.2": 20,
+    "conductor_eur_per_kg.copper_foil": 16,
+    "materials.barrier_eur_per_m2": 25, "materials.coil_former_eur": 15, "materials.interlayer_insulation_eur_per_m2": 6,
+    "materials.gap_spacer_eur": 0.8, "materials.frame_pct_of_core_mass": 10, "materials.frame_steel_eur_per_kg": 3.0,
+    "materials.terminals_eur_per_winding_end": 15, "materials.thermal_switch_eur": 12, "materials.impregnation_eur_per_kg": 1.5,
+    "labour_minutes.core_min_per_kg_ferrite": 1.5, "labour_minutes.core_min_per_kg_cut_core": 0.5,
+    "labour_minutes.gap_min_per_piece": 3, "labour_minutes.coil_setup_min": 10, "labour_minutes.coil_setup_min_per_kg": 0.15,
+    "labour_minutes.barrier_min_per_limb": 8, "labour_minutes.barrier_min_per_kg": 0.1,
+    "labour_minutes.litz_min_per_turn": 1.0, "labour_minutes.foil_min_per_turn": 1.2,
+    "labour_minutes.termination_min_per_end": 8, "labour_minutes.termination_min_per_kg": 0.05,
+    "labour_minutes.assembly_min": 15, "labour_minutes.assembly_min_per_kg": 0.25,
+    "labour_minutes.impregnation_handling_min": 20, "labour_minutes.impregnation_min_per_kg": 0.3,
+    "labour_minutes.test_min": 30, "labour_minutes.test_min_per_kg": 0.4
+  };
+
+  // ------------------------------------------------------------ waveforms
+  function harm(x) {
+    var n = x.length, re = new Float64Array(N_HARM), im = new Float64Array(N_HARM);
+    for (var h = 1; h <= N_HARM; h++) {
+      var sr = 0, si = 0, w = TWO_PI * h / n;
+      for (var i = 0; i < n; i++) { sr += x[i] * Math.cos(w * i); si -= x[i] * Math.sin(w * i); }
+      re[h - 1] = 2 * sr / n; im[h - 1] = 2 * si / n;
+    }
+    return { re: re, im: im };
+  }
+  var TRI = null;
+  function unitTriangle() {
+    if (!TRI) {
+      var x = new Float64Array(SAMPLES);
+      for (var i = 0; i < SAMPLES; i++) { var t = (i + 0.5) / SAMPLES; x[i] = t < 0.5 ? -1 + 4 * t : 3 - 4 * t; }
+      TRI = harm(x);
+    }
+    return TRI;
+  }
+  function dabPhase(p, v1, v2, n, f, l) {
+    var rhs = 2 * Math.PI * Math.PI * f * l * p / (v1 * n * v2), disc = Math.PI * Math.PI / 4 - rhs;
+    if (disc < 0) return null;
+    return Math.PI / 2 - Math.sqrt(disc);
+  }
+  function dabCurrent(v1, v2, n, f, l, phi) {
+    var T = 1.0 / f, ts = phi / TWO_PI * T, v2r = n * v2;
+    var times = [0.0, ts, T / 2, T / 2 + ts, T], v1s = [v1, v1, -v1, -v1], v2s = [-v2r, v2r, v2r, -v2r];
+    var vals = [0.0], i;
+    for (i = 0; i < 4; i++) vals.push(vals[i] + (v1s[i] - v2s[i]) / l * (times[i + 1] - times[i]));
+    var mean = 0;
+    for (i = 0; i < 4; i++) mean += (vals[i] + vals[i + 1]) / 2 * (times[i + 1] - times[i]);
+    mean /= T;
+    for (i = 0; i < 5; i++) vals[i] -= mean;
+    var out = new Float64Array(SAMPLES);
+    for (var k = 0; k < SAMPLES; k++) {
+      var t = (k + 0.5) / SAMPLES * T, j = 0;
+      while (j < 3 && t > times[j + 1]) j++;
+      out[k] = times[j + 1] === times[j] ? vals[j] : vals[j] + (vals[j + 1] - vals[j]) * (t - times[j]) / (times[j + 1] - times[j]);
+    }
+    return out;
+  }
+  function operatingPoints(s) {
+    var lo = s.v2_min_v, hi = s.v2_max_v, pts = [], out = [];
+    if (hi <= lo) pts = [lo]; else for (var i = 0; i < 5; i++) pts.push(lo + (hi - lo) * i / 4);
+    pts.forEach(function (v2) {
+      var p = s.power_kw * 1e3;
+      if (s.i2_max_a > 0) p = Math.min(p, v2 * s.i2_max_a);
+      out.push([v2, p]);
+    });
+    return out;
+  }
+  function turnsRatio(s) { return s.turns_ratio > 0 ? s.turns_ratio : s.v1_v / ((s.v2_min_v + s.v2_max_v) / 2.0); }
+  function ratioTolerance(s) {
+    if (s.ratio_tolerance_pct > 0) return s.ratio_tolerance_pct / 100;
+    return s.topology === "dab" && s.turns_ratio <= 0 ? 0.10 : 0.03;
+  }
+  function seriesInductance(s, n, pts) {
+    var f = s.frequency_hz;
+    if (s.topology === "dab") {
+      if (s.l_series_uh > 0) return s.l_series_uh * 1e-6;
+      var phm = s.max_phase_shift_deg * Math.PI / 180, best = Infinity;
+      pts.forEach(function (q) {
+        var v = s.v1_v * n * q[0] * phm * (Math.PI - phm) / (2 * Math.PI * Math.PI * f * q[1]);
+        if (v < best) best = v;
+      });
+      return best;
+    }
+    if (s.lr_uh > 0) return 2 * s.lr_uh * 1e-6;
+    var v2n = s.v1_v / n, rac = 8 * n * n * (v2n * v2n / (s.power_kw * 1e3)) / (Math.PI * Math.PI);
+    return 2 * (s.q * rac / (TWO_PI * f));
+  }
+  function makeLoad(s, nOver) {
+    var L = { f: s.frequency_hz, n: nOver || turnsRatio(s) };
+    L.points = operatingPoints(s);
+    L.l_series = seriesInductance(s, L.n, L.points);
+    L.lam_pk = s.v1_v / (4 * L.f);
+    L.tri = unitTriangle();
+    L.ops = [];
+    for (var q = 0; q < L.points.length; q++) {
+      var v2 = L.points[q][0], p = L.points[q][1], op = { v2: v2, p_w: p }, i1, k;
+      if (s.topology === "dab") {
+        var phi = dabPhase(p, s.v1_v, v2, L.n, L.f, L.l_series);
+        if (phi === null) throw new Error("The series inductance is too large to deliver " + (p / 1e3).toFixed(1) + " kW at " + Math.round(v2) + " V.");
+        i1 = dabCurrent(s.v1_v, v2, L.n, L.f, L.l_series, phi);
+        op.phi_deg = phi * 180 / Math.PI;
+      } else {
+        var ipk = Math.PI * (p / v2) / 2 / L.n;
+        i1 = new Float64Array(SAMPLES);
+        for (k = 0; k < SAMPLES; k++) i1[k] = ipk * Math.sin(TWO_PI * (k + 0.5) / SAMPLES);
+        op.phi_deg = 0.0;
+      }
+      op.h1 = harm(i1);
+      op.h2 = { re: op.h1.re.map(function (x) { return L.n * x; }), im: op.h1.im.map(function (x) { return L.n * x; }) };
+      var ss = 0, mx = 0;
+      for (k = 0; k < SAMPLES; k++) { ss += i1[k] * i1[k]; if (Math.abs(i1[k]) > mx) mx = Math.abs(i1[k]); }
+      op.i1_rms_load = Math.sqrt(ss / SAMPLES); op.i2_rms = L.n * op.i1_rms_load; op.i1_pk_load = mx;
+      L.ops.push(op);
+    }
+    var e = new Float64Array(N_HARM), tot = 0, h;
+    for (h = 0; h < N_HARM; h++) {
+      L.ops.forEach(function (o) { var v = o.h1.re[h] * o.h1.re[h] + o.h1.im[h] * o.h1.im[h]; if (v > e[h]) e[h] = v; });
+      tot += e[h];
+    }
+    var order = []; for (h = 0; h < N_HARM; h++) order.push(h);
+    order.sort(function (a, b) { return e[b] - e[a] || a - b; });
+    var cum = 0, nk = N_HARM;
+    for (h = 0; h < N_HARM; h++) { cum += e[order[h]]; if (cum / tot >= 0.9999) { nk = h + 1; break; } }
+    var set = {};
+    order.slice(0, nk).forEach(function (x) { set[x] = 1; });
+    for (h = 0; h < 16; h += 2) set[h] = 1;
+    L.h_idx = Object.keys(set).map(Number).sort(function (a, b) { return a - b; });
+    L.h_f = L.h_idx.map(function (x) { return (x + 1) * L.f; });
+    return L;
+  }
+
+  // ------------------------------------------------------------ materials
+  function loadMaterials(names, raw) {
+    var out = {};
+    names.forEach(function (n) {
+      if (CUTCORES[n]) { out[n] = CUTCORES[n]; return; }
+      var m = raw && raw[n];
+      if (!m || !m.st) throw new Error("Unknown core material " + n);
+      out[n] = { name: n, kind: "ferrite", density: m.rho, bsat_t: m.bsat, b_design_t: FERRITE_B_DESIGN[n],
+        stacking: 0.97, mu_r: m.mu, eur_key: "ferrite",
+        ranges: m.st.map(function (r) { return { minimumFrequency: r[0], maximumFrequency: r[1], k: r[2], alpha: r[3], beta: r[4], ct0: r[5], ct1: r[6], ct2: r[7] }; }) };
+    });
+    return out;
+  }
+  var kiCache = {};
+  function igseKi(k, alpha, beta) {
+    var key = k + "|" + alpha + "|" + beta;
+    if (kiCache[key] === undefined) {
+      var n = 20000, s = 0;
+      for (var i = 0; i < n; i++) s += Math.pow(Math.abs(Math.cos((i + 0.5) / n * TWO_PI)), alpha);
+      kiCache[key] = k / (Math.pow(TWO_PI, alpha - 1) * (s / n * TWO_PI * Math.pow(2, beta - alpha)));
+    }
+    return kiCache[key];
+  }
+  function ferriteRange(mat, f) {
+    var rs = mat.ranges;
+    for (var i = 0; i < rs.length; i++) if (rs[i].minimumFrequency <= f && f <= rs[i].maximumFrequency) return rs[i];
+    return f < rs[0].minimumFrequency ? rs[0] : rs[rs.length - 1];
+  }
+  function coreLossPerKg(mat, f, b, tCore) {
+    if (mat.kind === "ferrite") {
+      var r = ferriteRange(mat, f), ki = igseKi(r.k, r.alpha, r.beta);
+      var pv = ki * Math.pow(4 * b * f, r.alpha) * Math.pow(2 * b, r.beta - r.alpha);
+      if (r.ct0 !== null && r.ct0 !== undefined) pv *= Math.max(r.ct0 - r.ct1 * tCore + r.ct2 * tCore * tCore, 0.2);
+      return pv / mat.density;
+    }
+    var lm = mat.loss, k2 = igseKi(lm.k, lm.alpha, lm.beta);
+    return k2 * Math.pow(4 * b * f, lm.alpha) * Math.pow(2 * b, lm.beta - lm.alpha);
+  }
+
+  // ------------------------------------------------------------ copper
+  function rhoCu(t) { return RHO_CU * (1 + ALPHA_CU * (t - 20.0)); }
+  function skin(f, t) { return Math.sqrt(rhoCu(t) / (Math.PI * f * MU0)); }
+  function litzStrand(f) { return f <= 12e3 ? 0.2e-3 : f <= 40e3 ? 0.1e-3 : f <= 120e3 ? 0.071e-3 : 0.05e-3; }
+  function litzOd(d, strands) {
+    var area = strands * Math.PI * Math.pow(d * 1.12 + 4e-6, 2) / 4 / 0.70;
+    return Math.sqrt(4 * area / Math.PI) + 0.06e-3;
+  }
+  function clip(x, lo, hi) { return Math.min(Math.max(x, lo), hi); }
+  function litzFr(d, strands, turns, breadth, f, t) {
+    var delta = skin(f, t), x = clip(Math.pow(Math.PI / 4, 0.75) * d / delta, 1e-3, 30.0);
+    var sk = x * (Math.sinh(2 * x) + Math.sin(2 * x)) / (Math.cosh(2 * x) - Math.cos(2 * x));
+    return sk + Math.pow(Math.PI * strands * turns, 2) * Math.pow(d, 6) / (192 * Math.pow(delta, 4) * breadth * breadth);
+  }
+  function foilFr(tm, layers, f, t) {
+    var x = clip(tm / skin(f, t), 1e-4, 30.0), m = Math.max(layers, 1.0);
+    var sk = (Math.sinh(2 * x) + Math.sin(2 * x)) / (Math.cosh(2 * x) - Math.cos(2 * x));
+    var pr = (Math.sinh(x) - Math.sin(x)) / (Math.cosh(x) + Math.cos(x));
+    return x * (sk + 2 * (m * m - 1) / 3 * pr);
+  }
+  function windingOptions(s, irms, nl, hw, f) {
+    var opts = [], i;
+    if (s.windings.indexOf("litz") >= 0) {
+      var d = litzStrand(f);
+      for (i = 0; i < LITZ_J.length; i++) {
+        var aCu = irms / (LITZ_J[i] * 1e6), strands = Math.max(1, Math.ceil(aCu / (Math.PI * d * d / 4)));
+        var od = litzOd(d, strands), tpl = Math.floor(hw / (od * 1.05));
+        if (tpl < 1) continue;
+        var layers = Math.ceil(nl / tpl), build = layers * od * 1.05 + (layers - 1) * 0.15e-3;
+        var area = strands * Math.PI * d * d / 4;
+        opts.push({ kind: "litz", d: d, strands: strands, od: od, layers: layers, build: build, a_cu: area, j: irms / area / 1e6 });
+      }
+    }
+    if (s.windings.indexOf("foil") >= 0) {
+      var dlt = skin(f, 100.0);
+      for (i = 0; i < FOIL_MM.length; i++) {
+        var t = FOIL_MM[i] * 1e-3;
+        if (t > 2.2 * dlt) break;
+        var jj = irms / (hw * t) / 1e6;
+        if (jj > 5.0 || jj < 0.4) continue;
+        opts.push({ kind: "foil", t: t, layers: nl, build: nl * (t + 0.05e-3) + 0.5e-3, a_cu: hw * t, j: jj });
+      }
+    }
+    return opts;
+  }
+  function kRadial(o) { return o.kind === "litz" ? 0.5 : (o.t + 0.05e-3) / (o.t / 400.0 + 0.05e-3 / 0.15); }
+  function windingFr(o, nl, hw, fs, t) {
+    return fs.map(function (f) { return o.kind === "litz" ? litzFr(o.d, o.strands, nl, hw, f, t) : foilFr(o.t, o.layers, f, t); });
+  }
+
+  // ------------------------------------------------------------ thermal and gap (as the reactor tool)
+  function hTotal(dt, len, air, ta) {
+    dt = Math.max(dt, 0.5);
+    var hn = 1.42 * Math.pow(dt / len, 0.25), hf = air > 0 ? 3.86 * Math.sqrt(air / len) : 0.0;
+    var hc = Math.pow(hn * hn * hn + hf * hf * hf, 1 / 3), ts = ta + dt + 273.15, tA = ta + 273.15;
+    return hc + 0.9 * SIGMA * (Math.pow(ts, 4) - Math.pow(tA, 4)) / dt;
+  }
+  function surfaceRise(p, area, len, air, ta) {
+    if (p <= 0) return 0.0;
+    var dt = 40.0;
+    for (var i = 0; i < 30; i++) {
+      var dn = p / (hTotal(dt, len, air, ta) * area);
+      if (Math.abs(dn - dt) < 0.05) return dn;
+      dt = 0.5 * dt + 0.5 * dn;
+    }
+    return dt;
+  }
+  function gapFor(n, l, aCore, aGross, le, mur, hWin, gMax) {
+    var need = n * n / l - le / (MU0 * mur * aCore);
+    if (need <= 0) return null;
+    var lg = need * MU0 * aGross, pieces = 1;
+    for (var i = 0; i < 40; i++) {
+      pieces = Math.max(1, Math.ceil(lg / gMax));
+      var g = lg / pieces, sec = hWin / pieces;
+      if (g >= sec) return null;
+      var fr = 1.0 + g / Math.sqrt(aGross) * Math.log(2 * sec / g), lgNew = need * MU0 * aGross * fr;
+      if (Math.abs(lgNew - lg) < 1e-9) { lg = lgNew; break; }
+      lg = lgNew;
+    }
+    pieces = Math.max(1, Math.ceil(lg / gMax));
+    if (lg > 0.6 * hWin) return null;
+    return [lg, pieces];
+  }
+
+  // ------------------------------------------------------------ cost
+  function litzEurPerKg(c, d) {
+    var m = [[0.05e-3, "d_0.05"], [0.071e-3, "d_0.071"], [0.1e-3, "d_0.1"], [0.2e-3, "d_0.2"]];
+    for (var i = 0; i < m.length; i++) if (Math.abs(d - m[i][0]) < 1e-9) return c["litz_eur_per_kg." + m[i][1]];
+    return c["litz_eur_per_kg.d_0.1"];
+  }
+  function cost(d, c, qty) {
+    var limbs = d.limbs, L = function (k) { return c["labour_minutes." + k]; };
+    var coreEur = d.core_mass_kg * c["core_eur_per_kg." + d.eur_key];
+    var condEur = function (w) { return w.mass_kg * (w.kind === "litz" ? litzEurPerKg(c, w.d) : c["conductor_eur_per_kg.copper_foil"]); };
+    var cuEur = condEur(d.w1) + condEur(d.w2);
+    var barrier = limbs * d.mlt_iso_m * (d.hw_mm * 1e-3 + 2 * d.insulation_mm * 1e-3) * 2;
+    var insEur = barrier * c["materials.barrier_eur_per_m2"] + limbs * 2 * c["materials.coil_former_eur"]
+      + (d.w1.foil_ins_m2 + d.w2.foil_ins_m2) * c["materials.interlayer_insulation_eur_per_m2"];
+    var gapEur = d.gap_pieces * c["materials.gap_spacer_eur"];
+    var frameEur = d.core_mass_kg * c["materials.frame_pct_of_core_mass"] / 100 * c["materials.frame_steel_eur_per_kg"];
+    var termEur = 4 * c["materials.terminals_eur_per_winding_end"] + c["materials.thermal_switch_eur"];
+    var impEur = d.mass_kg * c["materials.impregnation_eur_per_kg"];
+    var materials = coreEur + cuEur + insEur + gapEur + frameEur + termEur + impEur;
+    var perKg = d.kind === "ferrite" ? L("core_min_per_kg_ferrite") : L("core_min_per_kg_cut_core");
+    var turnMin = { litz: L("litz_min_per_turn"), foil: L("foil_min_per_turn") }, kg = d.mass_kg;
+    var minutes = d.core_mass_kg * perKg + d.gap_pieces * L("gap_min_per_piece")
+      + limbs * 2 * (L("coil_setup_min") + kg * L("coil_setup_min_per_kg") / (2 * limbs))
+      + limbs * L("barrier_min_per_limb") + kg * L("barrier_min_per_kg")
+      + d.n1 * turnMin[d.w1.kind] + d.n2 * turnMin[d.w2.kind]
+      + 4 * L("termination_min_per_end") + kg * L("termination_min_per_kg")
+      + L("assembly_min") + kg * L("assembly_min_per_kg")
+      + L("impregnation_handling_min") + kg * L("impregnation_min_per_kg")
+      + L("test_min") + kg * L("test_min_per_kg");
+    var labour = minutes / 60 * c["labour.rate_eur_per_hour"];
+    var direct = (materials + labour) * (1 + c["overhead.scrap_pct"] / 100), setup = c["overhead.order_setup_eur"] / Math.max(qty, 1);
+    var full = direct * (1 + c["overhead.factory_overhead_pct"] / 100) + setup, price = full * (1 + c["overhead.margin_pct"] / 100);
+    return { core_eur: coreEur, conductor_eur: cuEur, insulation_eur: insEur, gaps_eur: gapEur, frame_eur: frameEur,
+      terminals_eur: termEur, impregnation_eur: impEur, materials_eur: materials, labour_h: minutes / 60, labour_eur: labour,
+      scrap_eur: direct - (materials + labour), overhead_eur: direct * c["overhead.factory_overhead_pct"] / 100,
+      setup_eur: setup, margin_eur: price - full, cost_eur: full, price_eur: price, materials_share: materials / price };
+  }
+
+  // ------------------------------------------------------------ evaluate
+  function evaluate(s, L, mat, cons, a, depth, hWin, nl1, nl2, o1, o2, costs) {
+    var limbs = cons === "core" ? 2 : 1, n1 = nl1 * limbs, n2 = nl2 * limbs, sf = mat.stacking, aCore = a * depth * sf;
+    var c0 = s.coil_to_core_mm * 1e-3, iso = s.insulation_mm * 1e-3, end = Math.max(s.end_clearance_mm * 1e-3, iso / 2);
+    var hw = hWin - 2 * end, b1 = o1.build, b2 = o2.build, f = L.f, target = L.l_series, per0 = 2 * (a + depth);
+    function leak(gap) {
+      var mlt = per0 + TWO_PI * (c0 + b1 + gap / 2);
+      return [limbs * MU0 * nl1 * nl1 * mlt * (b1 / 3 + b2 / 3 + gap) / hw, mlt];
+    }
+    var isoEff = iso, lk = leak(iso), lLeak = lk[0], mltIso = lk[1];
+    if (s.integrated_leakage) {
+      if (lLeak > target * 1.10) return null;
+      var g = iso;
+      for (var q = 0; q < 8; q++) g = target * hw / (limbs * MU0 * nl1 * nl1 * leak(g)[1]) - (b1 + b2) / 3;
+      if (g < iso) g = iso;
+      isoEff = g; lk = leak(g); lLeak = lk[0]; mltIso = lk[1];
+      if (Math.abs(lLeak / target - 1) > 0.10) return null;
+    } else if (lLeak > target * 1.05) return null;
+    var build = b1 + isoEff + b2, wWin, width, height, le, vol, outW;
+    if (cons === "core") {
+      wWin = 2 * (c0 + build) + 0.005; width = 2 * a + wWin; height = hWin + 2 * a;
+      le = 2 * (wWin + a) + 2 * (hWin + a); vol = depth * (width * height - wWin * hWin); outW = width + 2 * (c0 + build);
+    } else {
+      wWin = c0 + build + c0; width = 2 * a + 2 * wWin; height = hWin + a;
+      le = 2 * (hWin + a / 2) + 2 * (a / 2 + wWin + a / 4); vol = depth * (width * height - 2 * wWin * hWin); outW = width;
+    }
+    var outD = depth + 2 * (c0 + build);
+    if (s.max_height_mm && height * 1e3 > s.max_height_mm) return null;
+    if (s.max_width_mm && outW * 1e3 > s.max_width_mm) return null;
+    if (s.max_depth_mm && outD * 1e3 > s.max_depth_mm) return null;
+    var bpk = L.lam_pk / (n1 * aCore);
+    if (bpk > mat.b_design_t) return null;
+    var gaps = 0, lg = 0.0, lm;
+    var lmCore = MU0 * mat.mu_r * n1 * n1 * aCore / (le + mat.mu_r * 2 * 20e-6);
+    if (s.topology === "cllc") {
+      var lmT = s.ln * L.l_series / 2;
+      if (lmCore < lmT) return null;
+      var gg = gapFor(n1, lmT, aCore, a * depth, le, mat.mu_r, hWin, 2e-3);
+      if (gg === null) return null;
+      lg = gg[0]; gaps = gg[1] * limbs; lm = lmT;
+    } else lm = lmCore;
+    var imPk = L.lam_pk / lm;
+    var mlt1 = per0 + TWO_PI * (c0 + b1 / 2), mlt2 = per0 + TWO_PI * (c0 + b1 + isoEff + b2 / 2);
+    var len1 = n1 * mlt1, len2 = n2 * mlt2, coreMass = vol * sf * mat.density;
+    var tCu = s.ambient_c + 60.0, tCore = s.ambient_c + 40.0, hidx = L.h_idx, tri = L.tri, worst = null, pCore;
+    for (var it = 0; it < 4; it++) {
+      var rho = rhoCu(tCu), r1 = rho * len1 / o1.a_cu, r2 = rho * len2 / o2.a_cu;
+      var fr1 = windingFr(o1, nl1, hw, L.h_f, tCu), fr2 = windingFr(o2, nl2, hw, L.h_f, tCu);
+      pCore = coreLossPerKg(mat, f, bpk, tCore) * coreMass;
+      worst = null;
+      for (var oi = 0; oi < L.ops.length; oi++) {
+        var op = L.ops[oi], s1 = 0, s2 = 0, j, h;
+        for (j = 0; j < hidx.length; j++) {
+          h = hidx[j];
+          var re = op.h1.re[h] + imPk * tri.re[h], im = op.h1.im[h] + imPk * tri.im[h];
+          s1 += (re * re + im * im) / 2 * fr1[j];
+          s2 += (op.h2.re[h] * op.h2.re[h] + op.h2.im[h] * op.h2.im[h]) / 2 * fr2[j];
+        }
+        var p1 = r1 * s1, p2 = r2 * s2;
+        if (worst === null || p1 + p2 > worst.p1 + worst.p2) {
+          var tot = 0;
+          for (h = 0; h < N_HARM; h++) {
+            var a2 = op.h1.re[h] + imPk * tri.re[h], b3 = op.h1.im[h] + imPk * tri.im[h];
+            tot += a2 * a2 + b3 * b3;
+          }
+          worst = { op: op, p1: p1, p2: p2, i1_rms: Math.sqrt(tot / 2) };
+        }
+      }
+      var pCu = worst.p1 + worst.p2, pCoil = pCu / limbs;
+      var perOut = per0 + TWO_PI * (c0 + build), perIn = per0 + TWO_PI * c0, mltMid = per0 + TWO_PI * (c0 + build / 2);
+      var area = perOut * hw * (cons === "core" ? 1.0 : 0.6) + 2 * mltMid * build + 0.3 * perIn * hw;
+      var dtCoil = surfaceRise(pCoil, area, hw, s.air_speed_m_s, s.ambient_c), rise = 0;
+      [[o1, worst.p1, mlt1], [o2, worst.p2, mlt2]].forEach(function (x) {
+        var qv = x[1] / limbs / (x[2] * x[0].build * hw), r = qv * x[0].build * x[0].build / (8 * kRadial(x[0]));
+        if (r > rise) rise = r;
+      });
+      var tNew = s.ambient_c + dtCoil + rise, acs;
+      if (cons === "core") acs = (2 * (width * height - wWin * hWin) + 2 * depth * (width + height) + 2 * depth * (hWin + wWin) - limbs * per0 * hw) * 0.8;
+      else acs = (2 * (width * height - 2 * wWin * hWin) + 2 * depth * (width + height) + 2 * depth * 2 * (hWin + wWin) - per0 * hw) * 0.8;
+      acs = Math.max(acs, 0.2 * 2 * width * height);
+      var tCoreNew = s.ambient_c + surfaceRise(pCore, acs, height, s.air_speed_m_s, s.ambient_c);
+      var done = Math.abs(tNew - tCu) < 0.5 && Math.abs(tCoreNew - tCore) < 0.5;
+      tCu = tNew; tCore = tCoreNew;
+      if (done) break;
+    }
+    pCore = coreLossPerKg(mat, f, bpk, tCore) * coreMass;
+    var maxC = Math.min(s.max_hot_spot_c, MATERIAL_MAX_C[mat.kind]), hot = Math.max(tCu, tCore);
+    function wdesc(o, length) {
+      var w = {}; for (var k in o) w[k] = o[k];
+      w.mass_kg = length * o.a_cu * CU_DENSITY * (o.kind === "litz" ? 1.25 : 1.03);
+      w.length_m = length; w.foil_ins_m2 = o.kind === "litz" ? 0.0 : length * (hw + 0.01);
+      return w;
+    }
+    var w1 = wdesc(o1, len1), w2 = wdesc(o2, len2), condMass = w1.mass_kg + w2.mass_kg, pc = worst.p1 + worst.p2;
+    var d = { material: mat.name, kind: mat.kind, eur_key: mat.eur_key, construction: cons, limbs: limbs,
+      limb_mm: a * 1e3, depth_mm: depth * 1e3, window_h_mm: hWin * 1e3, window_w_mm: wWin * 1e3, hw_mm: hw * 1e3,
+      n1: n1, n2: n2, ratio: n1 / n2, w1: w1, w2: w2, insulation_mm: isoEff * 1e3, b_pk_t: bpk, l_series_h: target,
+      l_leak_h: lLeak, l_external_h: Math.max(target - lLeak, 0.0), lm_h: lm, im_pk_a: imPk, gap_total_mm: lg * 1e3,
+      gap_pieces: gaps, core_mass_kg: coreMass, cond_mass_kg: condMass,
+      mass_kg: coreMass * (1 + costs["materials.frame_pct_of_core_mass"] / 100) + condMass,
+      core_loss_w: pCore, cu1_loss_w: worst.p1, cu2_loss_w: worst.p2, cu_loss_w: pc, total_loss_w: pCore + pc,
+      worst_v2: worst.op.v2, i1_rms: worst.i1_rms, i2_rms: worst.op.i2_rms, efficiency: 1 - (pCore + pc) / worst.op.p_w,
+      t_coil_c: tCu, t_core_c: tCore, hot_c: hot, max_c: maxC, mlt_iso_m: mltIso,
+      dims_mm: [outW * 1e3, outD * 1e3, height * 1e3], checks: { temperature: hot <= maxC } };
+    d.ok = d.checks.temperature;
+    d.cost = cost(d, costs, s.quantity);
+    return d;
+  }
+
+  // ------------------------------------------------------------ search
+  function keyFn(s) {
+    return { price: function (d) { return d.cost.price_eur; }, loss: function (d) { return d.total_loss_w; },
+      mass: function (d) { return d.mass_kg; },
+      lifetime: function (d) { return d.cost.price_eur + s.loss_eur_per_w * d.total_loss_w; } }[s.rank_by] ||
+      function (d) { return d.cost.price_eur; };
+  }
+  function search(s, load, costs, mats, progress) {
+    var key = keyFn(s), conss = s.construction === "both" ? ["shell", "core"] : [s.construction];
+    var n0 = load.n, tol = ratioTolerance(s), loads = {}, designs = [], names = Object.keys(mats);
+    function loadFor(n) {
+      if (s.topology !== "dab" || Math.abs(n / n0 - 1) < 1e-9) return load;
+      var k = n.toFixed(9);
+      if (!(k in loads)) { try { loads[k] = makeLoad(s, n); } catch (e) { loads[k] = null; } }
+      return loads[k];
+    }
+    names.forEach(function (mname, mi) {
+      var mat = mats[mname];
+      if (progress) progress(mi, names.length, mname);
+      conss.forEach(function (cons) {
+        var limbs = cons === "core" ? 2 : 1;
+        LIMB_MM.forEach(function (aMm) {
+          var a = aMm * 1e-3;
+          DEPTH_RATIOS.forEach(function (dr) {
+            var depth = a * dr, aCore = a * depth * mat.stacking, nMin = load.lam_pk / (mat.b_design_t * aCore);
+            HEIGHT_RATIOS.forEach(function (hr) {
+              var hWin = a * hr, hw = hWin - 2 * Math.max(s.end_clearance_mm * 1e-3, s.insulation_mm * 1e-3 / 2);
+              if (hw < 0.01) return;
+              var seen = {};
+              TURN_FACTORS.forEach(function (tf) {
+                var nl1 = Math.max(1, Math.ceil(nMin * tf / limbs));
+                if (nl1 > 200) return;
+                var c2 = [Math.max(1, Math.floor(nl1 / n0)), Math.max(1, Math.ceil(nl1 / n0))];
+                if (c2[1] === c2[0]) c2 = [c2[0]];
+                c2.forEach(function (nl2) {
+                  var sk = nl1 + ":" + nl2;
+                  if (Math.abs(nl1 / nl2 / n0 - 1) > tol || seen[sk]) return;
+                  seen[sk] = 1;
+                  var ld = loadFor(nl1 / nl2);
+                  if (ld === null) return;
+                  var i1 = 0, i2 = 0;
+                  ld.ops.forEach(function (o) { if (o.i1_rms_load > i1) i1 = o.i1_rms_load; if (o.i2_rms > i2) i2 = o.i2_rms; });
+                  var o1s = windingOptions(s, i1, nl1, hw, ld.f), o2s = windingOptions(s, i2, nl2, hw, ld.f), best = null, bk = null;
+                  o1s.forEach(function (o1) {
+                    o2s.forEach(function (o2) {
+                      var d = evaluate(s, ld, mat, cons, a, depth, hWin, nl1, nl2, o1, o2, costs);
+                      if (!d) return;
+                      var k0 = d.ok ? 0 : 1, k1 = key(d);
+                      if (!best || k0 < bk[0] || (k0 === bk[0] && k1 < bk[1])) { best = d; bk = [k0, k1]; }
+                    });
+                  });
+                  if (best) designs.push(best);
+                });
+              });
+            });
+          });
+        });
+      });
+    });
+    return designs;
+  }
+  function minBy(arr, f) { var b = arr[0]; for (var i = 1; i < arr.length; i++) if (f(arr[i]) < f(b)) b = arr[i]; return b; }
+  function rank(s, designs) {
+    var key = keyFn(s), ok = designs.filter(function (d) { return d.ok; });
+    ok.sort(function (x, y) { return key(x) - key(y); });
+    var picked = [], seen = {};
+    for (var i = 0; i < ok.length && picked.length < s.results; i++) {
+      var tag = ok[i].material + "|" + ok[i].construction + "|" + ok[i].w1.kind + "|" + ok[i].w2.kind;
+      if (seen[tag]) continue;
+      seen[tag] = 1; picked.push(ok[i]);
+    }
+    var ex = {};
+    if (ok.length) {
+      ex.cheapest = minBy(ok, function (d) { return d.cost.price_eur; });
+      var cap = ex.cheapest.cost.price_eur * 1.5;
+      ex.lowest_loss = minBy(ok.filter(function (d) { return d.cost.price_eur <= cap; }), function (d) { return d.total_loss_w; });
+      ex.lightest = minBy(ok, function (d) { return d.mass_kg; });
+    }
+    return { picked: picked, extras: ex, evaluated: designs.length, meeting: ok.length };
+  }
+
+  function makeSpec(over) {
+    var s = {}, k;
+    for (k in DEFAULT_SPEC) s[k] = Array.isArray(DEFAULT_SPEC[k]) ? DEFAULT_SPEC[k].slice() : DEFAULT_SPEC[k];
+    for (k in (over || {})) if (over[k] !== undefined && over[k] !== null && over[k] !== "") s[k] = over[k];
+    return s;
+  }
+  function checkSpec(s) {
+    var e = [];
+    if (s.topology !== "dab" && s.topology !== "cllc") e.push("Topology must be DAB or CLLC.");
+    if (!(s.power_kw > 0 && s.v1_v > 0 && s.v2_min_v > 0)) e.push("Give the power and both voltages.");
+    if (s.v2_max_v < s.v2_min_v) e.push("The highest secondary voltage is below the lowest.");
+    if (!(s.frequency_hz >= 1000 && s.frequency_hz <= 500000)) e.push("Frequency must be between 1 and 500 kHz.");
+    if (!s.materials.length) e.push("Pick at least one core material.");
+    if (!s.windings.length) e.push("Pick litz, foil or both.");
+    if (["shell", "core", "both"].indexOf(s.construction) < 0) e.push("Pick a construction.");
+    if (s.topology === "dab" && !(s.max_phase_shift_deg > 0 && s.max_phase_shift_deg <= 90)) e.push("Maximum phase shift must be between 0 and 90 degrees.");
+    return e;
+  }
+  function run(over, rawMats, costs, progress) {
+    var s = makeSpec(over), errs = checkSpec(s);
+    if (errs.length) return { spec: s, errors: errs };
+    costs = costs || DEFAULT_COSTS;
+    var load;
+    try { load = makeLoad(s); } catch (e) { return { spec: s, errors: [e.message] }; }
+    var mats = loadMaterials(s.materials, rawMats), ds = search(s, load, costs, mats, progress), r = rank(s, ds);
+    var conv = { n: load.n, l_series_h: load.l_series, lam_pk: load.lam_pk,
+      ops: load.ops.map(function (o) { return { v2: o.v2, p_w: o.p_w, phi_deg: o.phi_deg, i1_rms_load: o.i1_rms_load, i2_rms: o.i2_rms }; }) };
+    return { spec: s, errors: [], converter: conv, designs: ds, picked: r.picked, extras: r.extras, evaluated: r.evaluated, meeting: r.meeting };
+  }
+
+  return { run: run, makeSpec: makeSpec, makeLoad: makeLoad, dabPhase: dabPhase, DEFAULT_SPEC: DEFAULT_SPEC,
+    DEFAULT_COSTS: DEFAULT_COSTS, FERRITES: FERRITES, CUTCORES: Object.keys(CUTCORES) };
+})();
+if (typeof module !== "undefined") module.exports = MFTEngine;
+</script>
+<script>
+{
+const E = MFTEngine;
+const RAW = document.getElementById("catalog").textContent;
+let mats = null, worker = null, last = null, sel = 0, runId = 0;
+const MATS = E.FERRITES.concat(E.CUTCORES);
+const SHORT = { "Nanocrystalline FT-3 type": "Nanocrystalline", "Amorphous 2605SA1": "Amorphous" };
+const PRESETS = {
+  p1: { topology: "dab", power_kw: 100, fsw_khz: 20, v1_v: 800, i2_max_a: "", v2_min_v: 600, v2_max_v: 800, turns_ratio: "",
+    max_phase_shift_deg: 30, l_series_uh: "", q: 0.3, ln: 5, lr_uh: "", integrated_leakage: false,
+    materials: ["N87", "3C95", "Nanocrystalline FT-3 type"], windings: ["litz", "foil"], construction: "both",
+    insulation_mm: 8, coil_to_core_mm: 5, ambient_c: 40, max_hot_spot_c: 155, air_speed_m_s: 2, max_height_mm: "", max_width_mm: "",
+    quantity: 50, rank_by: "price", loss_eur_per_w: "" },
+  p2: { topology: "cllc", power_kw: 30, fsw_khz: 100, v1_v: 800, i2_max_a: "", v2_min_v: 700, v2_max_v: 800, turns_ratio: "",
+    max_phase_shift_deg: 30, l_series_uh: "", q: 0.3, ln: 5, lr_uh: "", integrated_leakage: true,
+    materials: ["N87", "N97", "3C95"], windings: ["litz", "foil"], construction: "both",
+    insulation_mm: 8, coil_to_core_mm: 5, ambient_c: 40, max_hot_spot_c: 155, air_speed_m_s: 1.5, max_height_mm: "", max_width_mm: "",
+    quantity: 500, rank_by: "price", loss_eur_per_w: "" }
+};
+const DC = E.DEFAULT_COSTS;
+const COSTMAP = { c_labour: "labour.rate_eur_per_hour", c_margin: "overhead.margin_pct", c_overhead: "overhead.factory_overhead_pct",
+  c_scrap: "overhead.scrap_pct", c_setup: "overhead.order_setup_eur", c_fer: "core_eur_per_kg.ferrite",
+  c_nano: "core_eur_per_kg.nanocrystalline", c_amo: "core_eur_per_kg.amorphous", c_litz: "litz_eur_per_kg.d_0.1",
+  c_foil: "conductor_eur_per_kg.copper_foil" };
+const NUMS = ["power_kw", "v1_v", "i2_max_a", "v2_min_v", "v2_max_v", "turns_ratio", "max_phase_shift_deg", "l_series_uh", "q", "ln",
+  "lr_uh", "insulation_mm", "coil_to_core_mm", "ambient_c", "max_hot_spot_c", "air_speed_m_s", "max_height_mm", "max_width_mm", "loss_eur_per_w"];
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const eur = x => "€" + x.toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+const n0 = x => Math.round(x).toLocaleString("en-US");
+const f1 = x => x.toFixed(1), f2 = x => x.toFixed(2);
+const chip = (id, v, t) => `<label><input type="checkbox" id="${id}" value="${esc(v)}">${esc(t)}</label>`;
+$("mats").innerHTML = MATS.map((m, i) => chip("m" + i, m, SHORT[m] || m + " ferrite")).join("");
+$("wnd").innerHTML = chip("wLitz", "litz", "Litz") + chip("wFoil", "foil", "Copper foil");
+
+function setForm(p) {
+  for (const k in p) {
+    if (k === "materials") MATS.forEach((m, i) => { $("m" + i).checked = p.materials.includes(m); });
+    else if (k === "windings") { $("wLitz").checked = p.windings.includes("litz"); $("wFoil").checked = p.windings.includes("foil"); }
+    else if ($(k)) { if ($(k).type === "checkbox") $(k).checked = !!p[k]; else $(k).value = p[k]; }
+  }
+  sync();
+}
+function setCosts(c) { for (const id in COSTMAP) $(id).value = c[COSTMAP[id]]; }
+function num(id) { const v = $(id).value.trim(); return v === "" ? 0 : Number(v); }
+function readForm() {
+  const s = { topology: $("topology").value, frequency_hz: num("fsw_khz") * 1000, integrated_leakage: $("integrated_leakage").checked,
+    materials: MATS.filter((m, i) => $("m" + i).checked), windings: [["wLitz", "litz"], ["wFoil", "foil"]].filter(x => $(x[0]).checked).map(x => x[1]),
+    construction: $("construction").value, quantity: Math.max(1, Math.round(num("quantity"))), rank_by: $("rank_by").value, results: 5 };
+  for (const k of NUMS) s[k] = num(k);
+  if (!(s.max_phase_shift_deg > 0)) s.max_phase_shift_deg = 30;
+  if (!(s.q > 0)) s.q = 0.3;
+  if (!(s.ln > 0)) s.ln = 5;
+  if (!s.v2_max_v) s.v2_max_v = s.v2_min_v;
+  return s;
+}
+function readCosts() {
+  const c = Object.assign({}, DC);
+  for (const id in COSTMAP) { const v = $(id).value.trim(); if (v !== "" && isFinite(Number(v))) c[COSTMAP[id]] = Number(v); }
+  const k = c["litz_eur_per_kg.d_0.1"] / DC["litz_eur_per_kg.d_0.1"];
+  for (const d of ["d_0.05", "d_0.071", "d_0.2"]) c["litz_eur_per_kg." + d] = DC["litz_eur_per_kg." + d] * k;
+  return c;
+}
+function sync() {
+  const dab = $("topology").value === "dab";
+  for (const el of document.querySelectorAll(".dab")) el.classList.toggle("hide", !dab);
+  for (const el of document.querySelectorAll(".cllc")) el.classList.toggle("hide", dab);
+  $("max_phase_shift_deg").disabled = Number($("l_series_uh").value) > 0;
+  $("q").disabled = Number($("lr_uh").value) > 0;
+  $("loss_eur_per_w").disabled = $("rank_by").value !== "lifetime";
+}
+function formState() {
+  const s = {}; for (const el of $("f").querySelectorAll("input,select")) if (el.id) s[el.id] = el.type === "checkbox" ? el.checked : el.value;
+  return s;
+}
+function save() { try { localStorage.setItem("mf-transformer-form-v1", JSON.stringify(formState())); } catch (e) {} }
+function restore() {
+  try {
+    const s = JSON.parse(localStorage.getItem("mf-transformer-form-v1") || "null"); if (!s) return false;
+    for (const id in s) { const el = $(id); if (!el) continue; if (el.type === "checkbox") el.checked = s[id]; else el.value = s[id]; }
+    return true;
+  } catch (e) { return false; }
+}
+
+function makeWorker() {
+  try {
+    const src = $("engine").textContent + "\nlet M=null;onmessage=e=>{if(e.data.raw){M=JSON.parse(e.data.raw).mats;return;}const id=e.data.id;" +
+      "try{const r=MFTEngine.run(e.data.spec,M,e.data.costs,(i,n,m)=>postMessage({id,p:[i,n,m]}));delete r.designs;postMessage({id,r});}" +
+      "catch(err){postMessage({id,err:String(err.message||err)});}};";
+    const w = new Worker(URL.createObjectURL(new Blob([src], { type: "text/javascript" })));
+    w.postMessage({ raw: RAW });
+    return w;
+  } catch (e) { return null; }
+}
+function showProgress(p) {
+  const [i, n, m] = p, el = $("progBar"), tx = $("progTx");
+  if (el) el.style.width = (100 * i / n).toFixed(0) + "%";
+  if (tx) tx.textContent = SHORT[m] || m;
+}
+function search(spec, costs) {
+  const id = ++runId;
+  return new Promise((res, rej) => {
+    if (worker) {
+      const t = setTimeout(() => { worker.terminate(); worker = null; search(spec, costs).then(res, rej); }, 180000);
+      worker.onmessage = e => {
+        if (e.data.id !== id) return;
+        if (e.data.p) { showProgress(e.data.p); return; }
+        clearTimeout(t);
+        if (e.data.err) rej(new Error(e.data.err)); else res(e.data.r);
+      };
+      worker.onerror = () => { clearTimeout(t); worker = null; search(spec, costs).then(res, rej); };
+      worker.postMessage({ id, spec, costs });
+    } else {
+      setTimeout(() => {
+        try { if (!mats) mats = JSON.parse(RAW).mats; const r = E.run(spec, mats, costs); delete r.designs; res(r); }
+        catch (e) { rej(e); }
+      }, 30);
+    }
+  });
+}
+
+const CONS = { shell: "shell core (E-E)", core: "core type (U-U)" };
+const matName = d => SHORT[d.material] || d.material + " ferrite";
+const wName = w => w.kind === "litz" ? `litz ${n0(w.strands)} × ${+(w.d * 1e3).toFixed(3)} mm` : `foil ${f2(w.t * 1e3)} mm`;
+const sizeName = d => `${n0(d.dims_mm[0])} × ${n0(d.dims_mm[1])} × ${n0(d.dims_mm[2])} mm`;
+
+function drawCore(d, s) {
+  // Front view of the core and windings, to scale: primary inside (copper), barrier, secondary outside (darker).
+  const a = d.limb_mm, hw0 = d.window_h_mm, ww = d.window_w_mm, core = d.construction === "core";
+  const W = core ? 2 * a + ww : 2 * a + 2 * ww, H = core ? hw0 + 2 * a : hw0 + a, c0 = s.coil_to_core_mm;
+  const b1 = d.w1.build * 1e3 || 0, b2 = d.w2.build * 1e3 || 0, iso = d.insulation_mm, hw = d.hw_mm, ext = c0 + b1 + iso + b2;
+  const VW = 340, pad = 12, k = Math.min((VW - 2 * pad) / (W + (core ? 2 * ext : 0)), 300 / H), VH = H * k + 2 * pad + 18;
+  const x0 = (VW - W * k) / 2, y0 = pad;
+  const R = (x, y, w, h, st) => `<rect x="${(x0 + x * k).toFixed(1)}" y="${(y0 + y * k).toFixed(1)}" width="${Math.max(w * k, 0.6).toFixed(1)}" height="${(h * k).toFixed(1)}" ${st}/>`;
+  let g = R(0, 0, W, H, 'fill="var(--core)"');
+  const yTop = core ? a : a / 2, yc = yTop + (hw0 - hw) / 2;
+  const wins = core ? [a] : [a / 2, a / 2 + a + ww];
+  for (const x of wins) g += R(x, yTop, ww, hw0, 'fill="var(--bg)"');
+  const limbs = core ? [0, a + ww] : [a / 2 + ww];
+  const P = 'fill="var(--cu)"', S = 'fill="color-mix(in srgb,var(--cu) 55%,var(--ink))"';
+  for (const x of limbs) for (const side of [-1, 1]) {
+    const e = side < 0 ? x : x + a, dir = side;
+    const pos = off => dir < 0 ? e - off : e + off;
+    const seg = (o1, o2, st) => { const xa = Math.min(pos(o1), pos(o2)); return R(xa, yc, Math.abs(o2 - o1), hw, st); };
+    g += seg(c0, c0 + b1, P) + seg(c0 + b1 + iso, c0 + b1 + iso + b2, S);
+  }
+  if (d.gap_pieces) for (const x of (core ? [0, a + ww] : [a / 2 + ww])) {
+    const per = d.gap_pieces / (core ? 2 : 1), lim = core ? a : a;
+    for (let i = 0; i < per; i++) { const y = yTop + hw0 * (i + 1) / (per + 1); g += R(x, y - 0.4 / k, lim, 0.8 / k, 'fill="var(--bg)"'); }
+  }
+  const cap = `${n0(W)} × ${n0(H)} mm core, ${n0(d.depth_mm)} mm deep`;
+  return `<svg viewBox="0 0 ${VW} ${VH.toFixed(0)}" role="img" aria-label="Front view of the core and windings, to scale: ${cap}">${g}<text x="${VW / 2}" y="${(VH - 4).toFixed(0)}" text-anchor="middle" font-size="12" fill="var(--mute)">${cap}</text></svg>`;
+}
+
+function card(d, i, maxLoss) {
+  return `<button type="button" class="card" data-i="${i}" aria-pressed="${sel === i}">
+    <div class="top"><span class="rk">Design ${i + 1}</span><span class="pr">${eur(d.cost.price_eur)}</span></div>
+    <div class="nm">${esc(matName(d))}</div>
+    <div class="sb">${esc(CONS[d.construction])}, ${d.n1}:${d.n2} turns, ${esc(wName(d.w1))} / ${esc(wName(d.w2))}</div>
+    <div class="bar" title="core and copper loss"><i class="c" style="width:${(100 * d.core_loss_w / maxLoss).toFixed(1)}%"></i><i class="w" style="width:${(100 * d.cu_loss_w / maxLoss).toFixed(1)}%"></i></div>
+    <dl class="kv"><dt>Loss</dt><dd>${n0(d.total_loss_w)} W</dd><dt>Efficiency</dt><dd>${f2(100 * d.efficiency)}%</dd><dt>Mass</dt><dd>${f1(d.mass_kg)} kg</dd>
+    <dt>Hot spot</dt><dd class="hot${d.hot_c > d.max_c - 10 ? " warm" : ""}">${n0(d.hot_c)} °C</dd></dl>
+  </button>`;
+}
+
+function detail(d, s, name) {
+  const c = d.cost, P = c.price_eur;
+  const segs = [["Core", c.core_eur, "var(--core)"], ["Litz and foil", c.conductor_eur, "var(--cu)"],
+    ["Insulation, formers", c.insulation_eur, "#8b8f9c"], ["Frame, terminals, resin, gaps", c.frame_eur + c.terminals_eur + c.impregnation_eur + c.gaps_eur, "#b9bcc6"],
+    ["Labour", c.labour_eur, "var(--acc)"], ["Scrap, overhead, setup", c.scrap_eur + c.overhead_eur + c.setup_eur, "color-mix(in srgb,var(--acc) 45%,var(--bg))"],
+    ["Margin", c.margin_eur, "var(--ok)"]];
+  const lext = s.integrated_leakage ? "provided by the leakage" : (d.l_external_h > 0 ? `${f1(d.l_external_h * 1e6)} µH external` : "none needed");
+  const facts = [["Turns", `${d.n1}:${d.n2} (ratio ${d.ratio.toFixed(3)})`], ["Primary", `${wName(d.w1)}, ${f1(d.w1.j)} A/mm²`],
+    ["Secondary", `${wName(d.w2)}, ${f1(d.w2.j)} A/mm²`], ["Barrier", f1(d.insulation_mm) + " mm"],
+    ["Limb", `${n0(d.limb_mm)} × ${n0(d.depth_mm)} mm`], ["Window", `${n0(d.window_h_mm)} × ${n0(d.window_w_mm)} mm`],
+    ["Peak flux", f2(d.b_pk_t) + " T"], ["Magnetising inductance", n0(d.lm_h * 1e6) + " µH" + (d.gap_pieces ? `, gap ${f2(d.gap_total_mm)} mm` : "")],
+    ["Leakage", f2(d.l_leak_h * 1e6) + " µH"], ["Series inductor", lext],
+    ["Worst point", `${n0(d.worst_v2)} V battery`], ["Currents there", `${n0(d.i1_rms)} A / ${n0(d.i2_rms)} A rms`],
+    ["Core loss", n0(d.core_loss_w) + " W"], ["Copper loss", `${n0(d.cu1_loss_w)} + ${n0(d.cu2_loss_w)} W`],
+    ["Winding hot spot", n0(d.t_coil_c) + " °C"], ["Core", n0(d.t_core_c) + " °C"],
+    ["Mass with frame", f1(d.mass_kg) + " kg"], ["Outside size (W × D × H)", sizeName(d)],
+    ["Labour", f1(c.labour_h) + " h"], ["Materials share", n0(100 * c.materials_share) + "%"]];
+  return `<div class="detail" id="det">
+    <div>${drawCore(d, s)}<p class="small" style="margin:6px 0 0">Light copper: primary. Dark copper: secondary. The gap between them is the barrier.</p></div>
+    <div><h3>${esc(name)}: ${esc(matName(d))}, ${eur(P)}</h3>
+      <p class="small" style="margin:6px 0 0">${esc(CONS[d.construction])}, at ${n0(s.quantity)} pieces per order. Losses and temperatures at the battery voltage where losses are highest.</p>
+      <div class="facts">${facts.map(f => `<div><span>${f[0]}</span><b>${f[1]}</b></div>`).join("")}</div>
+      <div class="cost"><div class="bar">${segs.map(x => `<i style="width:${(100 * x[1] / P).toFixed(2)}%;background:${x[2]}" title="${x[0]}"></i>`).join("")}</div>
+        <div class="segs">${segs.map(x => `<span><i style="background:${x[2]}"></i>${x[0]} ${eur(x[1])}</span>`).join("")}</div></div>
+    </div></div>`;
+}
+
+function render(r) {
+  if (r.errors && r.errors.length) { $("out").innerHTML = `<p class="err">${esc(r.errors.join(" "))}</p>`; return; }
+  const s = r.spec, cv = r.converter, dab = s.topology === "dab";
+  const lab = { price: "price", loss: "total loss", mass: "mass", lifetime: "price plus cost of losses" }[s.rank_by];
+  const items = [["Target turns ratio", cv.n.toFixed(3)], [dab ? "Series inductance" : "Total resonant inductance (2 Lr)", f1(cv.l_series_h * 1e6) + " µH"],
+    ["Flux linkage, peak", f2(cv.lam_pk * 1e3) + " mVs"], ["Battery voltages checked", cv.ops.length]];
+  let h = `<p class="small" style="margin:0">${dab ? "DAB" : "CLLC"}, ${n0(s.power_kw)} kW, ${n0(s.v1_v)} V to ${n0(s.v2_min_v)}${s.v2_max_v > s.v2_min_v ? "–" + n0(s.v2_max_v) : ""} V at ${f1(s.frequency_hz / 1000)} kHz. Ranked by ${lab}.</p>
+    <div class="fsum">${items.map(x => `<div><b>${x[1]}</b><span>${x[0]}</span></div>`).join("")}</div>
+    <table class="ops"><thead><tr><th>Battery</th><th>Power</th>${dab ? "<th>Phase shift</th>" : ""}<th>Primary (load)</th><th>Secondary</th></tr></thead><tbody>
+    ${cv.ops.map(o => `<tr><td>${n0(o.v2)} V</td><td>${f1(o.p_w / 1000)} kW</td>${dab ? `<td>${f1(o.phi_deg)}°</td>` : ""}<td>${n0(o.i1_rms_load)} A rms</td><td>${n0(o.i2_rms)} A rms</td></tr>`).join("")}</tbody></table>
+    <p class="small" style="margin:6px 0 0">Currents for the target ratio. ${dab ? "Each design's losses use the currents for the turns ratio it is built with." : ""}</p>`;
+  if (!r.picked.length) {
+    $("out").innerHTML = h + `<p style="margin-top:20px">No design meets all the limits (${n0(r.evaluated)} tried). Try more air, a higher hot-spot limit, larger size limits, more materials, or the leakage option.</p>`;
+    return;
+  }
+  const maxLoss = Math.max(...r.picked.map(d => d.total_loss_w));
+  const leaders = [["Cheapest", r.extras.cheapest], ["Lowest loss", r.extras.lowest_loss], ["Lightest", r.extras.lightest]];
+  const shown = sel < r.picked.length ? r.picked[sel] : leaders[sel - r.picked.length][1];
+  const name = sel < r.picked.length ? "Design " + (sel + 1) : leaders[sel - r.picked.length][0];
+  h += `<div class="role"><p class="small" style="margin:0 0 10px">${n0(r.meeting)} of ${n0(r.evaluated)} designs meet the limits. Tap a design for details.</p>
+    <div class="cards">${r.picked.map((d, i) => card(d, i, maxLoss)).join("")}</div>
+    <div class="legend"><span><i style="background:var(--core)"></i>core loss</span><span><i style="background:var(--cu)"></i>copper loss</span></div>
+    <div class="leaders">${leaders.map((x, i) => `<button type="button" data-i="${r.picked.length + i}" aria-pressed="${sel === r.picked.length + i}"><span><b>${x[0]}:</b> ${esc(matName(x[1]))}, ${esc(CONS[x[1].construction])}, ${n0(x[1].total_loss_w)} W, ${f1(x[1].mass_kg)} kg</span><b>${eur(x[1].cost.price_eur)}</b></button>`).join("")}</div>
+    ${detail(shown, s, name)}</div>
+    <div class="tools"><button type="button" id="copy">Copy results as text</button><span id="copied" class="small" role="status"></span></div>`;
+  $("out").innerHTML = h;
+  for (const b of $("out").querySelectorAll("[data-i]")) b.onclick = () => {
+    sel = Number(b.dataset.i); render(last);
+    const det = $("det"); if (det && window.innerWidth < 860) det.scrollIntoView({ block: "start" });
+  };
+  $("copy").onclick = () => {
+    const lines = [`Medium-frequency transformer designs (estimates, placeholder prices)`,
+      `${dab ? "DAB" : "CLLC"}, ${n0(s.power_kw)} kW, ${n0(s.v1_v)} V to ${n0(s.v2_min_v)}-${n0(s.v2_max_v)} V, ${f1(s.frequency_hz / 1000)} kHz; series inductance ${f1(cv.l_series_h * 1e6)} uH`,
+      ...r.picked.map((d, i) => `${i + 1}. ${d.material}, ${CONS[d.construction]}, ${d.n1}:${d.n2} turns, ${wName(d.w1)} / ${wName(d.w2)}, ${n0(d.total_loss_w)} W (${f2(100 * d.efficiency)}%), ${f1(d.mass_kg)} kg, ${n0(d.hot_c)} C hot spot, ${sizeName(d)}, EUR ${n0(d.cost.price_eur)} at ${n0(s.quantity)} pcs`)];
+    navigator.clipboard.writeText(lines.join("\n")).then(() => { $("copied").textContent = "Copied"; }, () => { $("copied").textContent = "Copy isn't allowed here"; });
+  };
+}
+
+async function go(e) {
+  if (e) e.preventDefault();
+  const spec = readForm(), costs = readCosts();
+  $("formErr").textContent = "";
+  save();
+  $("go").disabled = true; $("go").textContent = "Designing…";
+  $("out").innerHTML = `<p class="busy">Working out the currents, then searching custom cores…<span class="prog"><i id="progBar"></i></span><span class="small" id="progTx" style="display:block;margin-top:4px"></span></p>`;
+  try {
+    const r = await search(spec, costs);
+    sel = 0; last = r; render(r);
+    if (r.errors && r.errors.length) $("formErr").textContent = "Check the specification: " + r.errors[0];
+    else if (e && window.innerWidth < 860) $("results").scrollIntoView({ block: "start" });
+  } catch (err) {
+    $("out").innerHTML = `<p class="err">The search stopped: ${esc(err.message || err)}</p>`;
+  } finally { $("go").disabled = false; $("go").textContent = "Design the transformer"; }
+}
+
+$("f").addEventListener("submit", go);
+$("p1").onclick = () => { setForm(PRESETS.p1); go(); };
+$("p2").onclick = () => { setForm(PRESETS.p2); go(); };
+$("resetCosts").onclick = () => { setCosts(DC); save(); };
+for (const id of ["topology", "l_series_uh", "lr_uh", "rank_by"]) $(id).addEventListener("input", sync);
+
+setForm(PRESETS.p1); setCosts(DC);
+restore();
+sync();
+worker = makeWorker();
+go();
+}
+</script>
+</body>
+</html>
