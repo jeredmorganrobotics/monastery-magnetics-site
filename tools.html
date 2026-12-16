@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Design tools · Monastery Magnetics</title>
-<meta name="claude:search" content="Index of free browser design tools for power magnetics, grouped by application: for EV charging and power supplies, a PFC choke designer, an LLC transformer designer and request forms, with validation tables against published designs; for solar and battery storage, filter reactor, medium-frequency transformer, DC inductor and common-mode choke tools marked coming soon. Branded engineering page in deep blue, parchment and copper.">
-<meta name="description" content="Monastery Magnetics design tools by application: PFC choke and LLC transformer designers and request forms for EV charging and power supplies, with solar and battery-storage tools coming soon.">
+<meta name="claude:search" content="Index of free browser design tools for power magnetics, grouped by application: for EV charging and power supplies, a PFC choke designer, an LLC transformer designer and request forms, with validation tables against published designs; for solar and battery storage, a DC inductor designer for MPPT boost and battery buck-boost inductors, with filter reactor, medium-frequency transformer and common-mode choke tools marked coming soon. Branded engineering page in deep blue, parchment and copper.">
+<meta name="description" content="Monastery Magnetics design tools by application: PFC choke and LLC transformer designers and request forms for EV charging and power supplies, and a solar and battery DC inductor designer, with more solar and battery-storage tools coming soon.">
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/fonts.css">
 <link rel="stylesheet" href="assets/site.css">
@@ -27,7 +27,7 @@
   <div>
     <p class="label">Design tools · Beta</p>
     <h1>The software behind the first working session</h1>
-    <p class="lede">Co-design starts with a calculation. These tools turn a converter specification into buildable designs, with losses, temperature, size and a price in euros, in seconds. They run in your browser and send nothing anywhere. They are grouped by application: the tools for EV charging and power supplies run today, and the tools for solar and battery storage are being built.</p>
+    <p class="lede">Co-design starts with a calculation. These tools turn a converter specification into buildable designs, with losses, temperature, size and a price in euros, in seconds. They run in your browser and send nothing anywhere. They are grouped by application: the tools for EV charging and power supplies run today, the first tool for solar and battery storage is live, and the rest are being built.</p>
   </div>
 </div>
 <div class="wrap"><div class="arcade" aria-hidden="true"></div></div>
@@ -102,10 +102,17 @@
 </div></section>
 
 <section class="band" id="solar" aria-labelledby="solarH"><div class="wrap">
-  <p class="label">Coming soon</p>
+  <p class="label">First tool live · more coming</p>
   <h2 id="solarH">Solar &amp; battery storage</h2>
-  <p style="margin-top:12px;max-width:46em">Storage converters and solar inverters need larger parts on different cores: steel, amorphous and nanocrystalline, often three-phase and air-cooled. We are extending the same design engine to cover them, so a specification or a change becomes a priced design in days. Until these tools are ready, send us your specification and we will run the design for you.</p>
+  <p style="margin-top:12px;max-width:46em">Storage converters and solar inverters need larger parts on different cores: steel, amorphous and nanocrystalline, often three-phase and air-cooled. We are extending the same design engine to cover them, so a specification or a change becomes a priced design in days. The DC inductor designer is live; until the others are ready, send us your specification and we will run the design for you.</p>
   <div class="grid g2">
+    <a class="card" href="design-tools/dc-inductor.html">
+      <span class="tag">Beta · For engineers</span>
+      <h3>DC inductor designer</h3>
+      <p>Boost inductors for solar MPPT stages and buck-boost inductors for battery-side DC/DC converters, single or interleaved. Every design is checked across the whole panel or battery voltage range, in both directions for a battery stage.</p>
+      <ul><li>Current limit and interleaved phases, as real strings and batteries run</li><li>Losses and ripple at every operating point, worst case highlighted</li><li>The same 1,800 cores and physics as the PFC choke designer</li><li>Price breakdown in euros, with adjustable cost assumptions</li></ul>
+      <span class="go">Open the designer →</span>
+    </a>
     <div class="card">
       <span class="tag lapis">Coming soon</span>
       <h3>Grid filter reactor designer</h3>
@@ -115,11 +122,6 @@
       <span class="tag lapis">Coming soon</span>
       <h3>Medium-frequency transformer designer</h3>
       <p>Isolated transformers for the dual-active-bridge and CLLC converters that link batteries to the grid, built on the LLC tool.</p>
-    </div>
-    <div class="card">
-      <span class="tag lapis">Coming soon</span>
-      <h3>DC inductor designer</h3>
-      <p>Boost inductors for solar MPPT stages and battery-side DC/DC converters.</p>
     </div>
     <div class="card">
       <span class="tag lapis">Coming soon</span>
