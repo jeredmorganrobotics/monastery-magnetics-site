@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LCL grid-filter reactor designer · Monastery Magnetics</title>
+<link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/fonts.css">
+<meta name="claude:search" content="An interactive design-and-quote tool for the LCL grid-filter reactors of solar inverters and battery-storage converters, up to about 1 MW. Enter the converter (power, grid voltage, DC link, switching frequency, 2- or 3-level) and the filter targets; it sizes the inverter-side and grid-side inductors and capacitor, then searches custom laminated, amorphous, nanocrystalline and powder cores with aluminium or copper foil windings, natural or forced air, and returns the best buildable reactor sets with losses, hot-spot temperature, mass, size and an estimated price in euros. Engineering page with a to-scale core drawing and cost breakdown bars.">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#ecebf2);--mute:light-dark(#5d6170,#a3a6b8);
+--line:light-dark(#dfe1e8,#2a2c40);--panel:light-dark(#f4f5f8,#161829);--acc:light-dark(#1d2bd8,#8a93ff);
+--acc-ink:light-dark(#ffffff,#0d0e18);--cu:light-dark(#b8692e,#e0965a);--core:light-dark(#3a3d48,#5d6272);
+--warn:light-dark(#a8321e,#ff8a73);--ok:light-dark(#1f6b45,#6fd3a0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:500;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:clamp(24px,3vw,30px)}h3{font-size:20px}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header{border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:14px;margin-bottom:18px}
+.brand svg{flex:none}
+.lede{max-width:68ch;color:var(--mute);margin:12px 0 0}
+.note{display:inline-block;margin-top:14px;padding:6px 12px;border-radius:6px;background:var(--panel);font-size:14px;color:var(--ink)}
+.note b{color:var(--warn);font-weight:600}
+main .wrap{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+@media(max-width:860px){main .wrap{grid-template-columns:minmax(0,1fr)}}
+form{display:grid;gap:18px}
+fieldset{border:0;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 12px}
+legend{font-weight:600;font-size:15px;margin-bottom:8px;padding:0}
+label{display:grid;gap:3px;font-size:13px;color:var(--mute)}
+label.full,.full{grid-column:1/-1}
+input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:9px 10px;min-height:44px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible,.card:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.mats{display:flex;flex-wrap:wrap;gap:6px}
+.mats label{display:flex;align-items:center;gap:6px;padding:0 10px;min-height:40px;border:1px solid var(--line);border-radius:20px;color:var(--ink);font-size:14px;cursor:pointer}
+.mats input{width:auto;min-height:0;margin:0;accent-color:var(--acc)}
+.mats label:has(input:checked){border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.chk{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:14px;min-height:44px}
+.chk input{width:auto;min-height:0;accent-color:var(--acc)}
+button{font:inherit;font-weight:600;border-radius:6px;min-height:44px;padding:0 16px;cursor:pointer;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+button.go{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-size:16px}
+.presets{display:flex;flex-wrap:wrap;gap:8px}
+.presets button{font-weight:500;font-size:14px}
+.or{display:flex;align-items:end;justify-content:center;color:var(--mute);font-size:13px;padding-bottom:12px}
+details.costs{border-top:1px solid var(--line);padding-top:12px}
+details.costs summary{cursor:pointer;font-weight:600;font-size:15px;min-height:32px}
+details.costs fieldset{margin-top:10px}
+.small{font-size:13px;color:var(--mute)}
+.err{color:var(--warn);font-size:14px}
+.sum{display:flex;flex-wrap:wrap;gap:8px 28px;margin:6px 0 18px}
+.sum div{display:grid}.sum b{font-size:22px;font-weight:600}.sum span{font-size:13px;color:var(--mute)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.card{text-align:left;font-weight:400;display:grid;gap:8px;align-content:start;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);min-height:0;height:100%}
+.card[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.card .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.card .rk{font-size:13px;color:var(--mute)}
+.card .pr{font-size:26px;font-weight:700;letter-spacing:-.01em}
+.card .nm{font-weight:600;line-height:1.3}
+.card .sb{font-size:13px;color:var(--mute);line-height:1.4}
+.bar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--panel)}
+.bar i{display:block;height:100%}
+.bar .c{background:var(--core)}.bar .w{background:var(--cu)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:13px}
+.kv dt{color:var(--mute)}.kv dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.hot.warm{color:var(--warn)}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--mute);margin:10px 0 0}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.detail{margin-top:28px;border-top:1px solid var(--line);padding-top:24px;display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:28px}
+@media(max-width:700px){.detail{grid-template-columns:minmax(0,1fr)}}
+.detail svg{width:100%;height:auto;max-width:300px;display:block}
+.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px 24px;margin:14px 0 0}
+.facts div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:6px 0;font-size:14px}
+.facts span{color:var(--mute)}.facts b{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.cost{margin-top:20px}
+.cost .bar{height:22px;border-radius:4px}
+.segs{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:13px}
+.segs span i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.leaders{margin-top:24px;display:grid;gap:6px}
+.leaders button{display:flex;justify-content:space-between;gap:12px;text-align:left;font-weight:400;font-size:14px;width:100%}
+.leaders b{font-weight:600}
+.busy{color:var(--mute);font-size:15px;padding:30px 0}
+.pts{border-collapse:collapse;font-size:13px;margin-top:8px;font-variant-numeric:tabular-nums;width:100%}
+.pts th,.pts td{padding:4px 8px;border-bottom:1px solid var(--line);text-align:right}
+.pts th:first-child,.pts td:first-child{text-align:left}
+.pts th{color:var(--mute);font-weight:500}
+.pts tr.hl td{background:color-mix(in srgb,var(--cu) 14%,transparent)}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px 40px}
+footer h3{color:var(--ink);font-size:18px;margin-bottom:6px}
+footer ul{margin:0;padding-left:18px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:20px}
+@media (prefers-reduced-motion:no-preference){.card{transition:border-color .15s}}
+.fsum{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px 22px;margin:8px 0 6px;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.fsum div{display:grid}.fsum b{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}.fsum span{font-size:13px;color:var(--mute)}
+.role{margin-top:30px;padding-top:22px;border-top:1px solid var(--line)}
+.role h3{font-size:24px;margin-bottom:4px}
+.flag{color:var(--warn);font-size:14px;margin:6px 0 0}
+.prog{display:block;height:6px;border-radius:3px;background:var(--panel);overflow:hidden;max-width:420px;margin-top:6px}
+.prog i{display:block;height:100%;background:var(--acc);width:0}
+.detail svg{max-width:340px}
+.detail{grid-template-columns:minmax(0,340px) minmax(0,1fr)}
+</style>
+<style id="mm-brand">
+/* Monastery Magnetics brand layer: lapis, parchment, copper, ferrite, stone. */
+:root,:root[data-theme=dark]{color-scheme:light;
+--bg:#F4EFE4;--ink:#22242A;--mute:#5E5A52;--line:#D8CFBD;--panel:#EDE6D7;--zone:#EDE6D7;--field:#FBF8F1;
+--acc:#16264A;--acc-ink:#F4EFE4;--cu:#B0632A;--core:#3A3D48;--warn:#A8321E;--ok:#1F6B45;--strip:#16264A;--on:#F4EFE4}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2,h3{font-family:"EB Garamond",Garamond,Georgia,serif!important;font-weight:500!important;letter-spacing:-.005em}
+h1{font-size:clamp(38px,5.5vw,58px)!important}
+legend{font:500 12px/1.4 "JetBrains Mono",ui-monospace,monospace!important;letter-spacing:.14em;text-transform:uppercase;color:#B0632A}
+.price b,.card .pr,.sum b{font-family:"EB Garamond",Georgia,serif!important;font-weight:500!important}
+header.band{background:#16264A;color:#F4EFE4;border-bottom:0;position:relative}
+header.band::after{content:"";position:absolute;left:max(4vw,16px);right:max(4vw,16px);bottom:14px;height:13px;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='13'%3E%3Cpath d='M1 13A11 11 0 0 1 23 13' fill='none' stroke='%23DDA06C' stroke-width='1.4'/%3E%3C/svg%3E") repeat-x left bottom;opacity:.8}
+header.band .wrap{padding-bottom:22px}
+header.band .lede,header.band p{color:#E2DCCF}
+header.band .note{background:#1E3160;color:#F4EFE4}
+header.band .note b{color:#DDA06C}
+header.band .mm-kicker{font:500 13px/1.4 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:#DDA06C;margin:0 0 12px}
+button.go,.go{background:#B0632A!important;border-color:#B0632A!important;color:#fff!important}
+button.go:hover,.go:hover{background:#97521F!important}
+.ghost{color:#16264A}
+footer.band{background:#22242A;color:#CFC8B8}
+footer.band h3{color:#DDA06C}
+footer.band a{color:#E8E1D2}
+.mm-nav{background:#16264A;color:#F4EFE4;padding:0 max(4vw,16px);border-bottom:1px solid rgba(221,160,108,.25)}
+.mm-in{max-width:1240px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;flex-wrap:wrap}
+.mm-lock{display:flex;align-items:center;gap:12px;color:#F4EFE4;text-decoration:none}
+.mm-lock svg{width:38px;height:27px;color:#DDA06C;flex:none}
+.mm-lock span{font:500 14px/1.05 "EB Garamond",Georgia,serif;letter-spacing:.2em;text-transform:uppercase}
+.mm-nav ul{display:flex;flex-wrap:wrap;gap:4px 22px;list-style:none;margin:0;padding:8px 0}
+.mm-nav nav a{color:#F4EFE4;text-decoration:none;font-size:15px;padding:6px 0;border-bottom:1px solid transparent;opacity:.88}
+.mm-nav nav a:hover{color:#DDA06C;opacity:1}
+.mm-nav nav a[aria-current=page]{opacity:1;border-bottom-color:#DDA06C}
+.mm-ph{background:#F3E1C6;border-bottom:1px dashed #B0632A;padding:0 3px;font-family:"JetBrains Mono",monospace;font-size:.9em;color:#22242A}
+</style>
+</head>
+<body>
+<div class="mm-nav" role="banner"><div class="mm-in">
+  <a class="mm-lock" href="../index.html" aria-label="Monastery Magnetics, home"><svg viewBox="0 2 120 82" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="5"><path d="M4 84V34A27 27 0 0 1 58 34V84"/><path d="M12 84V34A19 19 0 0 1 50 34V84"/><path d="M20 84V34A11 11 0 0 1 42 34V84"/><path d="M62 84V34A27 27 0 0 1 116 34V84"/><path d="M70 84V34A19 19 0 0 1 108 34V84"/><path d="M78 84V34A11 11 0 0 1 100 34V84"/></g></svg><span>Monastery<br>Magnetics</span></a>
+  <nav aria-label="Main"><ul>
+    <li><a href="../index.html">Overview</a></li>
+    <li><a href="../company.html">The company</a></li>
+    <li><a href="../tools.html" aria-current="page">Design tools</a></li>
+    <li><a href="../contact.html">Contact</a></li>
+    <li><a href="../investors.html">Investors</a></li>
+  </ul></nav>
+</div></div>
+<header class="band"><div class="wrap">
+  <p class="mm-kicker">Design tools · Beta · For engineers</p>
+  <h1>LCL grid-filter reactor designer</h1>
+  <p class="lede">For the filter reactors between a solar inverter or battery-storage converter and the grid, up to about 1 MW. Enter the converter and the filter targets. The page works out the switching ripple exactly from the PWM pattern, sizes the inverter-side and grid-side inductors and the capacitor, then designs custom reactors on laminated steel, amorphous, nanocrystalline or powder cores with aluminium or copper foil windings, and ranks the ones that stay inside your temperature and size limits, with losses, mass and a price in euros for the set of three phases.</p>
+  <p class="note"><b>Beta. Estimates only.</b> Prices are budgetary estimates from placeholder cost assumptions, not quotations, and the models are not yet checked against parts built and measured in our own lab.</p>
+</div></header>
+
+<main class="band"><div class="wrap">
+<section aria-labelledby="specH">
+  <h2 id="specH" style="margin-bottom:14px">Specification</h2>
+  <div class="presets" style="margin-bottom:16px"><button type="button" id="p1">1 MVA battery storage, 690 V, 3-level</button><button type="button" id="p2">100 kW string inverter, 400 V, SiC</button></div>
+  <form id="f" novalidate>
+    <fieldset><legend>Converter</legend>
+      <label>Rated power (kVA)<input id="power_kva" type="number" inputmode="decimal" step="any" min="1"></label>
+      <label>Grid voltage, line to line (V)<input id="grid_voltage_v" type="number" inputmode="decimal" step="any" min="1"></label>
+      <label>Grid frequency<select id="grid_frequency_hz"><option value="50">50 Hz</option><option value="60">60 Hz</option></select></label>
+      <label>Lowest DC link (V)<input id="dc_link_v" type="number" inputmode="decimal" step="any" min="1"></label>
+      <label>Switching frequency (kHz)<input id="fsw_khz" type="number" inputmode="decimal" step="any" min="0.5"></label>
+      <label>Bridge<select id="levels"><option value="2">2-level</option><option value="3">3-level</option></select></label>
+      <label>Modulation<select id="modulation"><option value="svpwm">SVPWM</option><option value="spwm">Sine PWM</option></select></label>
+      <label>Overload (× rated)<input id="overload" type="number" inputmode="decimal" step="any" min="1"></label>
+      <p class="small full" style="margin:0">Give the lowest DC link voltage the converter runs at: the ripple is largest there for a 2-level bridge, and the page checks the modulation fits. Overload sets the peak current the core must carry without saturating.</p>
+    </fieldset>
+    <fieldset><legend>Filter</legend>
+      <label>Inverter-side ripple (%)<input id="ripple_pct" type="number" inputmode="decimal" step="any" min="1" max="100"></label>
+      <label>or L1 (µH)<input id="l1_uh" type="number" inputmode="decimal" step="any" min="0" placeholder="from ripple"></label>
+      <label>Capacitor (% of rating)<input id="capacitor_pct" type="number" inputmode="decimal" step="any" min="0.5"></label>
+      <label>Grid harmonic limit (%)<input id="grid_harmonic_limit_pct" type="number" inputmode="decimal" step="any" min="0.01"></label>
+      <label>or L2 (µH)<input id="l2_uh" type="number" inputmode="decimal" step="any" min="0" placeholder="from limit"></label>
+      <label>Grid inductance (%)<input id="grid_inductance_pct" type="number" inputmode="decimal" step="any" min="0" placeholder="0"></label>
+      <label>Damping<select id="damping"><option value="active">Active</option><option value="passive">Resistor</option></select></label>
+      <label>Design<select id="reactors"><option value="both">Both reactors</option><option value="inverter">Inverter side only</option><option value="grid">Grid side only</option></select></label>
+      <p class="small full" style="margin:0">Ripple is peak to peak, as a share of the rated peak current, at the worst point of the mains cycle. The capacitor is its reactive power at rated voltage. The grid-side inductor is the smallest that keeps every grid current harmonic from the 35th upward under the limit, as in IEEE 519. The grid's own inductance, as a share of base impedance, counts towards it.</p>
+    </fieldset>
+    <fieldset><legend>Cores and winding</legend>
+      <p class="small full" style="margin:0">Laminated and tape-wound cores</p>
+      <div class="mats full" id="matsA"></div>
+      <p class="small full" style="margin:0">Powder blocks (Magnetics Inc.)</p>
+      <div class="mats full" id="matsB"></div>
+      <p class="small full" style="margin:0">Foil</p>
+      <div class="mats full" id="conds"></div>
+      <label class="full">Construction<select id="construction"><option value="both">Either</option><option value="three_phase">One three-phase, three-limb core</option><option value="single_phase">Three single-phase cores</option></select></label>
+    </fieldset>
+    <fieldset><legend>Cooling and limits</legend>
+      <label>Ambient (°C)<input id="ambient_c" type="number" inputmode="decimal" step="any"></label>
+      <label>Hot spot allowed (°C)<input id="max_hot_spot_c" type="number" inputmode="decimal" step="any"></label>
+      <label class="full">Air speed past the reactor (m/s)<input id="air_speed_m_s" type="number" inputmode="decimal" step="any" min="0" placeholder="0 = still air"></label>
+      <label>Max height (mm)<input id="max_height_mm" type="number" inputmode="decimal" step="any" min="0" placeholder="no limit"></label>
+      <label>Max width (mm)<input id="max_width_mm" type="number" inputmode="decimal" step="any" min="0" placeholder="no limit"></label>
+      <label>Max depth (mm)<input id="max_depth_mm" type="number" inputmode="decimal" step="any" min="0" placeholder="no limit"></label>
+      <p class="small full" style="margin:0">155 °C is insulation class F, 180 °C class H. Each core material also has its own ceiling: amorphous 150 °C, nanocrystalline 130 °C.</p>
+    </fieldset>
+    <fieldset><legend>Quote</legend>
+      <label>Quantity (sets)<input id="quantity" type="number" inputmode="numeric" step="1" min="1"></label>
+      <label>Rank by<select id="rank_by"><option value="price">Lowest price</option><option value="loss">Lowest loss</option><option value="mass">Lightest</option><option value="lifetime">Price plus cost of losses</option></select></label>
+      <label class="full">Cost of losses (€ per W)<input id="loss_eur_per_w" type="number" inputmode="decimal" step="any" min="0" placeholder="for the lifetime ranking"></label>
+    </fieldset>
+    <details class="costs"><summary>Price assumptions (placeholders)</summary>
+      <fieldset>
+        <label>Labour (€/hour)<input id="c_labour" type="number" inputmode="decimal" step="any"></label>
+        <label>Margin (%)<input id="c_margin" type="number" inputmode="decimal" step="any"></label>
+        <label>Factory overhead (%)<input id="c_overhead" type="number" inputmode="decimal" step="any"></label>
+        <label>Scrap (%)<input id="c_scrap" type="number" inputmode="decimal" step="any"></label>
+        <label>Setup per order (€)<input id="c_setup" type="number" inputmode="decimal" step="any"></label>
+        <label>Foil winding (min/turn)<input id="c_turn" type="number" inputmode="decimal" step="any"></label>
+        <label>NO 0.35 steel (€/kg)<input id="c_s035" type="number" inputmode="decimal" step="any"></label>
+        <label>NO 0.20 steel (€/kg)<input id="c_s020" type="number" inputmode="decimal" step="any"></label>
+        <label>6.5% Si steel (€/kg)<input id="c_s65" type="number" inputmode="decimal" step="any"></label>
+        <label>Amorphous core (€/kg)<input id="c_amo" type="number" inputmode="decimal" step="any"></label>
+        <label>Nanocrystalline core (€/kg)<input id="c_nano" type="number" inputmode="decimal" step="any"></label>
+        <label>Powder blocks (€/kg)<input id="c_pow" type="number" inputmode="decimal" step="any"></label>
+        <label>Copper foil (€/kg)<input id="c_cu" type="number" inputmode="decimal" step="any"></label>
+        <label>Aluminium foil (€/kg)<input id="c_al" type="number" inputmode="decimal" step="any"></label>
+        <p class="small full" style="margin:0">Every figure here is a guess until supplier quotes replace it. Powder blocks use one price for Kool Mµ; Kool Mµ MAX and XFlux keep their own placeholder ratio to it.</p>
+        <button type="button" id="resetCosts" class="full">Reset price assumptions</button>
+      </fieldset>
+    </details>
+    <div id="formErr" class="err" role="alert"></div>
+    <button class="go" id="go" type="submit">Design the filter</button>
+  </form>
+</section>
+
+<section aria-labelledby="resH" id="results">
+  <h2 id="resH">Filter and reactors</h2>
+  <div id="out" aria-live="polite"><p class="busy">Working out the filter…</p></div>
+</section>
+</div></main>
+
+<footer class="band"><div class="wrap cols">
+  <div><h3>How the designs are worked out</h3>
+    <ul>
+      <li>Ripple: the inverter-side flux linkage is worked out exactly from the switching instants of every switching period over a mains cycle (regular-sampled, centre-aligned PWM; 2-level, or 3-level with phase-disposed carriers; space vector or sine). It agrees with a brute-force simulation within 0.5%.</li>
+      <li>Filter: L1 from the ripple limit, C from its reactive power, L2 as the smallest that meets the grid harmonic limit; the resonance must sit between 10 times the grid frequency and half the switching ripple frequency.</li>
+      <li>Reactors: custom cores, not catalogue parts. About 300 core shapes per material (limb width 20 to 260 mm, four depths, four window heights), five turn counts each, foil from 0.2 to 3 mm. Laminated and tape cores get distributed air gaps of up to 3 mm a piece; powder blocks use their DC-bias curve.</li>
+      <li>Core loss: the iGSE on the real ripple waveform plus the mains flux; steel adds classical eddy loss from the real dB/dt. Foil loss with Dowell's method at every harmonic. Temperature from natural and forced convection plus radiation, with the hot spot inside the coil.</li>
+    </ul></div>
+  <div><h3>How close it gets</h3>
+    <ul>
+      <li>Against a catalogue 250 A LCL filter (Schaffner FN 6840, 400 V, 3 kHz): about 1,300 W of reactor loss at a 155 °C hot spot against 1,595 W published for the whole filter.</li>
+      <li>A 1 MVA, 690 V, 3-level inverter-side reactor set comes out at about €2,450 with 54% materials and 9.5 hours of labour, close to our business plan's €2,400, 60% and 12 hours.</li>
+      <li>Not included yet: stray flux heating in the frame and nearby steel, liquid cooling, the grid-side transformer, measured noise. Small reactors carry high fixed per-coil costs in this model.</li>
+    </ul></div>
+  <div><h3>About the prices</h3>
+    <p style="margin:0">Every cost figure is a placeholder until supplier quotes and our own labour and overhead figures replace it. The price is core, foil, insulation, gap spacers, frame, terminals and impregnation, plus labour, scrap, factory overhead and order setup, plus margin, for a set of three phases.</p>
+    <p class="small" style="margin-top:10px">Design preview, version 0.1</p></div>
+</div></footer>
+
+<script type="application/json" id="catalog">{"src":"OpenMagnetics (PyOpenMagnetics )","mats":{"MPP 125":{"mu":125.0,"rho":8190.0,"bias":[0.01,6.656360924587128e-12,2.51757308069497],"loss":[1.291011190560444,2.103,1.561]},"High Flux 125":{"mu":125.0,"rho":7980.0,"bias":[0.01,2.889483124066913e-12,2.465366663033853],"loss":[9.616073660359493,2.218,1.4276184399742191]},"MPP 14":{"mu":14.0,"rho":6630.0,"bias":[0.01,1.278261007374622e-13,2.384588614675588],"loss":[30.008250678304428,2.103,1.316]},"High Flux 14":{"mu":14.0,"rho":6460.0,"bias":[0.01,3.797235881415799e-14,2.441],"loss":[262.49913375590893,2.218,1.189]},"Kool Mµ 14":{"mu":14.0,"rho":4930.0,"bias":[0.01,6.111809037543461e-12,2.034326862],"loss":[1.53493499253623,1.988,1.541]},"MPP 19":{"mu":19.0,"rho":6942.0,"bias":[0.01,1.4053904971430291e-14,2.64524226019233],"loss":[30.008250678304428,2.103,1.316]},"MPP 26":{"mu":26.0,"rho":7098.0,"bias":[0.01,1.886226392216258e-13,2.505116265239042],"loss":[12.477857900183595,2.103,1.357]},"High Flux 26":{"mu":26.0,"rho":6916.0,"bias":[0.01,1.029006563707211e-13,2.426],"loss":[93.80849879033582,2.218,1.24]},"Kool Mµ 26":{"mu":26.0,"rho":5278.0,"bias":[0.01,1.8367793571795752e-10,1.818949624018169],"loss":[1.24738247415621,1.988,1.541]},"MPP 40":{"mu":40.0,"rho":7488.0,"bias":[0.01,4.556587062730408e-13,2.511090841910042],"loss":[12.477857900183595,2.103,1.357]},"High Flux 40":{"mu":40.0,"rho":7296.0,"bias":[0.01,6.062037569857404e-13,2.358499169678752],"loss":[11.840770031760638,2.218,1.397943618713469]},"Kool Mµ 40":{"mu":40.0,"rho":5568.0,"bias":[0.01,1.256394774462745e-09,1.703915585105366],"loss":[1.24738247415621,1.988,1.541]},"Kool Mµ 60":{"mu":60.0,"rho":5800.0,"bias":[0.01,6.371745710213364e-10,1.855283246313657],"loss":[1.0553675249259,1.988,1.541]},"MPP 60":{"mu":60.0,"rho":7800.0,"bias":[0.01,2.730030858775994e-12,2.435964999551126],"loss":[3.245161653055071,2.103,1.449]},"High Flux 60":{"mu":60.0,"rho":7600.0,"bias":[0.01,2.839653013895906e-12,2.290504771041697],"loss":[28.76605757517416,2.218,1.311]},"Kool Mµ 75":{"mu":75.0,"rho":5916.0,"bias":[0.01,1.3549289330615991e-09,1.818949624018169],"loss":[1.0553675249259,1.988,1.541]},"Kool Mµ 90":{"mu":90.0,"rho":5974.0,"bias":[0.01,2.0332507842887594e-09,1.818949624018169],"loss":[1.0553675249259,1.988,1.541]},"Kool Mµ 125":{"mu":125.0,"rho":6090.0,"bias":[0.01,1.714718921570743e-08,1.636135798202503],"loss":[1.0553675249259,1.988,1.541]},"Edge 14":{"mu":14.0,"rho":6630.0,"bias":[0.01,1.461674099234098e-17,3.10628371950539],"loss":[14.4267857494776,2.2626297986747,1.389711651287274]},"Kool Mµ MAX 14":{"mu":14.0,"rho":5525.0,"bias":[0.01,4.581616692474205e-13,2.239429009172197],"loss":[10.539931565668264,2.072,1.379]},"Edge 19":{"mu":19.0,"rho":6942.0,"bias":[0.01,1.582255637384222e-16,2.949539694713896],"loss":[15.641589660417488,2.2626297986747,1.369300032117224]},"XFlux 19":{"mu":19.0,"rho":6141.0,"bias":[0.01,2.802885974068592e-13,2.235518590379107],"loss":[133.33620605956833,2.015,1.194]},"Kool Mµ MAX 19":{"mu":19.0,"rho":5785.0,"bias":[0.01,3.049596873959372e-12,2.11074536326397],"loss":[10.539931565668264,2.072,1.379]},"Edge 26":{"mu":26.0,"rho":7098.0,"bias":[0.01,3.1203443492853356e-17,3.192126405849248],"loss":[22.507518158266663,2.2626297986747,1.321841857415707]},"Kool Mµ Hƒ 26":{"mu":26.0,"rho":5460.0,"bias":[0.01,2.211205904479635e-12,2.212916454292226],"loss":[1.736874348455666,1.601999999999999,1.3940000000000001]},"XFlux 26":{"mu":26.0,"rho":6279.0,"bias":[0.01,4.377305933098937e-15,2.7138308977134473],"loss":[152.25781465996693,2.015,1.194]},"Kool Mµ MAX 26":{"mu":26.0,"rho":5915.0,"bias":[0.01,2.214252076831389e-12,2.2053376776478872],"loss":[8.281531113920119,2.072,1.379]},"Edge 40":{"mu":40.0,"rho":7488.0,"bias":[0.01,2.059306068166437e-14,2.683025347976764],"loss":[11.731192245312304,2.2626297986747,1.36930003211723]},"Kool Mµ Hƒ 40":{"mu":40.0,"rho":5760.0,"bias":[0.01,9.652841495703377e-12,2.169203306986408],"loss":[11.693809167176573,1.602,1.209]},"XFlux 40":{"mu":40.0,"rho":6624.0,"bias":[0.01,6.062037569857403e-13,2.358499169678752],"loss":[164.94652536391536,2.015,1.194]},"Kool Mµ MAX 40":{"mu":40.0,"rho":6240.0,"bias":[0.01,3.947841760440473e-11,2.0],"loss":[8.281531113920119,2.072,1.379]},"Edge 60":{"mu":60.0,"rho":7800.0,"bias":[0.01,1.5087506282227952e-15,3.043619851825779],"loss":[16.950203800018045,2.2626297986747,1.321482814213529]},"Kool Mµ Hƒ 60":{"mu":60.0,"rho":6000.0,"bias":[0.01,3.620138410576533e-11,2.130834392274758],"loss":[11.693809167176573,1.602,1.209]},"XFlux 60":{"mu":60.0,"rho":6900.0,"bias":[0.01,1.610347253854835e-13,2.612552871704276],"loss":[145.91423397577125,2.015,1.194]},"Kool Mµ MAX 60":{"mu":60.0,"rho":6500.0,"bias":[0.01,9.344004166723014e-11,2.0],"loss":[8.281531113920119,2.072,1.379]},"Edge 75":{"mu":75.0,"rho":7956.0,"bias":[0.01,2.337455075310447e-15,3.067123868235906],"loss":[7.492965468556982,2.2626297986747,1.403272998352581]},"XFlux 75":{"mu":75.0,"rho":7038.0,"bias":[0.01,2.088982063375867e-13,2.649401393277942],"loss":[142.10711913710193,2.015,1.194]},"Kool Mµ MAX 75":{"mu":75.0,"rho":6630.0,"bias":[0.01,1.579136704176189e-10,2.0],"loss":[8.281531113920119,2.072,1.379]},"Edge 90":{"mu":90.0,"rho":8034.0,"bias":[0.01,2.0062742522872282e-15,3.137599813434331],"loss":[183.94619572403704,2.2626297986747,1.139381772952244]},"XFlux 90":{"mu":90.0,"rho":7107.0,"bias":[0.01,1.924746359539198e-12,2.477225251693333],"loss":[142.10711913710193,2.015,1.194]},"Kool Mµ MAX 90":{"mu":90.0,"rho":6695.0,"bias":[0.01,1.354628561654637e-09,1.819],"loss":[8.281531113920119,2.072,1.379]},"Edge 125":{"mu":125.0,"rho":8190.0,"bias":[0.01,3.896401866153875e-16,3.419022582702909],"loss":[183.94619572403704,2.2626297986747,1.139381772952244]},"XFlux 125":{"mu":125.0,"rho":7245.0,"bias":[0.01,5.26029983674134e-12,2.477],"loss":[139.57013684638991,2.015,1.194]},"High Flux 75":{"mu":75.0,"rho":7752.0,"bias":[0.01,1.120579672762771e-12,2.4407276777761933],"loss":[103.32015975620257,2.218,1.20978259329013]}}}</script>
+<script id="engine">// LCL grid-filter reactor designer: a line-by-line JavaScript port of the Python tool
+// (../reactor/pwm.py, materials.py, design.py). All results are estimates. See ../README.md.
+var ReactorEngine = (function () {
+  "use strict";
+  var MU0 = 4e-7 * Math.PI, SIGMA = 5.670e-8, TWO_PI = 2 * Math.PI;
+  var COND = {
+    copper: { rho20: 1.724e-8, alpha: 0.00393, density: 8960.0, k: 400.0, j: [1.0, 4.5], key: "copper_foil" },
+    aluminium: { rho20: 2.82e-8, alpha: 0.00403, density: 2700.0, k: 237.0, j: [0.6, 3.0], key: "aluminium_foil" }
+  };
+  var FOILS_MM = [0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1.0, 1.2, 1.5, 2.0, 2.5, 3.0];
+  var LIMB_MM = [20, 25, 30, 35, 40, 50, 60, 70, 80, 90, 100, 115, 130, 150, 170, 200, 230, 260];
+  var DEPTH_RATIOS = [1.0, 1.5, 2.0, 2.5], HEIGHT_RATIOS = [2.0, 3.0, 4.0, 5.0];
+  var MATERIAL_MAX_C = { laminated: 180.0, amorphous: 150.0, nanocrystalline: 130.0, powder: 200.0 };
+
+  var DEFAULT_SPEC = {
+    name: "LCL filter reactors", power_kva: 1000, grid_voltage_v: 690, grid_frequency_hz: 50, dc_link_v: 1100,
+    switching_frequency_hz: 3000, levels: 3, modulation: "svpwm", ripple_pct: 30, l1_uh: 0, l2_uh: 0,
+    capacitor_pct: 5, grid_inductance_pct: 0, grid_harmonic_limit_pct: 0.3, damping: "active", overload: 1.1,
+    reactors: "both", construction: "both",
+    materials: ["NO 0.20 mm silicon steel", "6.5% Si steel 0.10 mm", "Amorphous 2605SA1", "Nanocrystalline FT-3 type"],
+    conductors: ["copper", "aluminium"], ambient_c: 50, max_hot_spot_c: 155, air_speed_m_s: 0, coil_to_core_mm: 10,
+    phase_clearance_mm: 15, end_clearance_mm: 10, foil_insulation_mm: 0.13, max_gap_piece_mm: 3.0,
+    inductance_margin: 1.15, max_height_mm: 0, max_width_mm: 0, max_depth_mm: 0, quantity: 200, rank_by: "price",
+    loss_eur_per_w: 0, results: 5
+  };
+
+  // Placeholder costs: ../../costs.ini (labour, overhead, margin) and ../costs_reactor.ini.
+  var DEFAULT_COSTS = {
+    "labour.rate_eur_per_hour": 10, "overhead.scrap_pct": 3, "overhead.factory_overhead_pct": 35,
+    "overhead.order_setup_eur": 150, "overhead.margin_pct": 25,
+    "core_eur_per_kg.steel_035": 3.2, "core_eur_per_kg.steel_020": 5.5, "core_eur_per_kg.steel_65si": 16,
+    "core_eur_per_kg.amorphous": 11, "core_eur_per_kg.nanocrystalline": 32, "core_eur_per_kg.powder_kool_mu": 9,
+    "core_eur_per_kg.powder_kool_mu_max": 11, "core_eur_per_kg.powder_xflux": 8,
+    "conductor_eur_per_kg.copper_foil": 12.5, "conductor_eur_per_kg.aluminium_foil": 5.0,
+    "materials.interlayer_insulation_eur_per_m2": 6, "materials.coil_insulation_eur_per_coil": 15,
+    "materials.gap_spacer_eur": 0.8, "materials.frame_pct_of_core_mass": 10, "materials.frame_steel_eur_per_kg": 3.0,
+    "materials.terminals_eur_per_coil": 18, "materials.thermal_switch_eur": 12, "materials.impregnation_eur_per_kg": 0.9,
+    "labour_minutes.core_min_per_kg_laminated": 1.2, "labour_minutes.core_min_per_kg_cut_core": 0.4,
+    "labour_minutes.core_min_per_kg_powder": 0.8, "labour_minutes.gap_min_per_piece": 3,
+    "labour_minutes.coil_setup_min": 20, "labour_minutes.foil_min_per_turn": 1.2,
+    "labour_minutes.terminals_min_per_coil": 15, "labour_minutes.assembly_min_per_coil": 20,
+    "labour_minutes.impregnation_handling_min": 45, "labour_minutes.test_min": 45
+  };
+
+  // ------------------------------------------------------------ materials
+  function steel(name, grade, dMm, rhoUohm, density, w400, w800, beta, bsat, bdesign, stack, eurKey, source) {
+    var d = dMm * 1e-3, rho = rhoUohm * 1e-6, ke = Math.PI * Math.PI * d * d / (6 * rho * density);
+    var r400 = w400 - ke * 400 * 400, r800 = w800 - ke * 800 * 800, x = Math.log(r800 / r400) / Math.log(2.0);
+    return { name: name, kind: "laminated", grade: grade, density: density, bsat_t: bsat, b_design_t: bdesign,
+      stacking: stack, loss: { form: "steel", a: r400 / Math.pow(400, x), x: x, beta: beta, d_m: d, rho_ohm_m: rho },
+      mu_r: 4000.0, eur_key: eurKey, source: source };
+  }
+  var MATERIALS = {
+    "NO 0.35 mm silicon steel": steel("NO 0.35 mm silicon steel", "Nippon Steel 35HX300 (typical)", 0.35, 0.50, 7700,
+      18.4, 55.1, 1.9, 1.64, 1.30, 0.96, "steel_035", "Nippon Steel HIEXCORE: W10/400 18.4, W10/800 55.1 W/kg"),
+    "NO 0.20 mm silicon steel": steel("NO 0.20 mm silicon steel", "Nippon Steel 20HX1200 (typical)", 0.20, 0.52, 7600,
+      10.8, 29.0, 1.9, 1.53, 1.25, 0.94, "steel_020", "Nippon Steel HIEXCORE: W10/400 10.8, W10/800 29.0 W/kg"),
+    "6.5% Si steel 0.10 mm": { name: "6.5% Si steel 0.10 mm", kind: "laminated", grade: "6.5% Si CRNGO 0.10 mm",
+      density: 7490, bsat_t: 1.27, b_design_t: 1.05, stacking: 0.90, mu_r: 15000.0,
+      loss: { form: "steinmetz", k: 0.00664025234195815, alpha: 1.15395156893757, beta: 1.80303874841542 },
+      eur_key: "steel_65si", source: "US DOE NETL core-loss datasheet, sine fit" },
+    "Amorphous 2605SA1": { name: "Amorphous 2605SA1", kind: "amorphous", grade: "Metglas 2605SA1 cut core",
+      density: 7180, bsat_t: 1.56, b_design_t: 1.30, stacking: 0.82, mu_r: 10000.0,
+      loss: { form: "steinmetz", k: 0.00336922369454695, alpha: 1.30103359460677, beta: 2.13595976775746 },
+      loss_mains: { form: "steinmetz", k: 0.17 / (Math.pow(60, 1.3) * Math.pow(1.3, 2.19)), alpha: 1.3, beta: 2.19 },
+      eur_key: "amorphous", source: "US DOE NETL (sine fit); Metglas 2605SA1 datasheet" },
+    "Nanocrystalline FT-3 type": { name: "Nanocrystalline FT-3 type", kind: "nanocrystalline", grade: "FINEMET / VITROPERM class",
+      density: 7300, bsat_t: 1.23, b_design_t: 1.00, stacking: 0.78, mu_r: 20000.0,
+      loss: { form: "steinmetz", k: 0.000384131650964337, alpha: 1.20766039986774, beta: 1.64556336546660 },
+      eur_key: "nanocrystalline", source: "US DOE NETL core-loss datasheet, sine fit" }
+  };
+  var POWDER = ["Kool Mµ 26", "Kool Mµ 40", "Kool Mµ 60", "Kool Mµ MAX 26", "Kool Mµ MAX 40", "Kool Mµ MAX 60",
+    "XFlux 26", "XFlux 40", "XFlux 60"];
+  var POWDER_KEY = { "Kool Mµ": "powder_kool_mu", "Kool Mµ MAX": "powder_kool_mu_max", "XFlux": "powder_xflux" };
+
+  // raw: the shared catalog's material table as the web pages carry it ({mu, rho, bias:[a,b,c], loss:[a,b,c]}).
+  function loadMaterials(names, raw) {
+    var out = {};
+    names.forEach(function (n) {
+      if (MATERIALS[n]) { out[n] = MATERIALS[n]; return; }
+      var m = raw && raw[n];
+      if (!m || !m.loss) throw new Error("Unknown core material " + n);
+      var fam = n.slice(0, n.lastIndexOf(" "));
+      out[n] = { name: n, kind: "powder", grade: "Magnetics Inc. " + n + " blocks / E-cores", density: m.rho,
+        bsat_t: null, b_design_t: null, stacking: 1.0, mu_r: m.mu,
+        dc_bias: { a: m.bias[0], b: m.bias[1], c: m.bias[2] },
+        loss: { form: "steinmetz", k: m.loss[0] / m.rho, alpha: m.loss[2], beta: m.loss[1] },
+        eur_key: POWDER_KEY[fam], source: "Magnetics Inc. curve fits via OpenMagnetics" };
+    });
+    return out;
+  }
+
+  var kiCache = {};
+  function igseKi(k, alpha, beta) {
+    var key = k + "|" + alpha + "|" + beta;
+    if (kiCache[key] === undefined) {
+      var n = 20000, s = 0;
+      for (var i = 0; i < n; i++) s += Math.pow(Math.abs(Math.cos((i + 0.5) / n * TWO_PI)), alpha);
+      var integral = s / n * TWO_PI * Math.pow(2, beta - alpha);
+      kiCache[key] = k / (Math.pow(TWO_PI, alpha - 1) * integral);
+    }
+    return kiCache[key];
+  }
+  function sineLoss(mat, f, b, mains) {
+    if (b <= 0 || f <= 0) return 0.0;
+    var lm = mains && mat.loss_mains ? mat.loss_mains : mat.loss;
+    if (lm.form === "steinmetz") return lm.k * Math.pow(f, lm.alpha) * Math.pow(b, lm.beta);
+    var ke = Math.PI * Math.PI * lm.d_m * lm.d_m / (6 * lm.rho_ohm_m * mat.density);
+    return lm.a * Math.pow(f, lm.x) * Math.pow(b, lm.beta) + ke * f * f * b * b;
+  }
+
+  // ------------------------------------------------------------ PWM ripple
+  function modulationIndex(vll, vdc) { return Math.sqrt(2.0 / 3.0) * vll / (vdc / 2.0); }
+  function ripple(vll, vdc, f1, fs, levels, modulation, samples) {
+    samples = samples || 64;
+    var m = modulationIndex(vll, vdc), limit = modulation === "svpwm" ? 2 / Math.sqrt(3) : 1.0;
+    if (m > limit) throw new Error("DC link too low: modulation index " + m.toFixed(3) + " is above " + limit.toFixed(3) +
+      ". Raise the DC link to at least " + Math.round(vdc * m / limit) + " V.");
+    var nPer = Math.max(Math.round(fs / f1), 3), period = 1.0 / (nPer * f1), half = vdc / 2.0;
+    var periods = [], lam = new Float64Array(nPer * samples), k, i;
+    for (k = 0; k < nPer; k++) {
+      var th = TWO_PI * (k + 0.5) / nPer, refs = [0, 1, 2].map(function (p) { return m * Math.cos(th - p * TWO_PI / 3); });
+      if (modulation === "svpwm") {
+        var mx = Math.max(refs[0], refs[1], refs[2]), mn = Math.min(refs[0], refs[1], refs[2]), z = (mx + mn) / 2;
+        refs = refs.map(function (r) { return r - z; });
+      }
+      var edges = [0.0, period], bounds = refs.map(function (r) {
+        var d = levels === 2 ? (1.0 + r) / 2.0 : Math.abs(r);
+        var lo = (1 - d) * period / 2, hi = (1 + d) * period / 2;
+        edges.push(lo, hi);
+        return [lo, hi];
+      });
+      edges = edges.map(function (e) { return Math.min(Math.max(e, 0.0), period); }).sort(function (a, b) { return a - b; });
+      var ue = [];
+      for (i = 0; i < edges.length; i++) if (i === 0 || edges[i] !== edges[i - 1]) ue.push(edges[i]);
+      var sl = [], dt = [], pts = [0.0], avg = m * Math.cos(th) * half;
+      for (i = 0; i < ue.length - 1; i++) {
+        var mid = (ue[i] + ue[i + 1]) / 2, lv = refs.map(function (r, p) {
+          var on = mid >= bounds[p][0] && mid < bounds[p][1];
+          if (levels === 2) return on ? 1.0 : -1.0;
+          return on ? (r >= 0 ? 1.0 : -1.0) : 0.0;
+        });
+        var mean = (lv[0] + lv[1] + lv[2]) / 3, s = (lv[0] - mean) * half - avg, d2 = ue[i + 1] - ue[i];
+        sl.push(s); dt.push(d2); pts.push(pts[pts.length - 1] + s * d2);
+      }
+      var pmax = -Infinity, pmin = Infinity, msum = 0;
+      for (i = 0; i < pts.length; i++) { if (pts[i] > pmax) pmax = pts[i]; if (pts[i] < pmin) pmin = pts[i]; }
+      for (i = 0; i < dt.length; i++) msum += (pts[i] + pts[i + 1]) / 2 * dt[i];
+      var pmean = msum / period;
+      for (var q = 0; q < samples; q++) {
+        var t = (q + 0.5) / samples * period, j = 0;
+        while (j < ue.length - 2 && t > ue[j + 1]) j++;
+        var v = pts[j] + (pts[j + 1] - pts[j]) * (t - ue[j]) / (ue[j + 1] - ue[j]);
+        lam[k * samples + q] = v - pmean;
+      }
+      periods.push({ slopes: sl, dts: dt, swing: pmax - pmin });
+    }
+    return { m: m, levels: levels, modulation: modulation, periods: nPer, period_s: period, f1: f1, fs_eff: 1.0 / period,
+      per: periods, lam: lam, samples: samples };
+  }
+  // Amplitude of harmonics 0..hmax of lam (one fundamental cycle), as numpy's rfft gives them.
+  function spectrum(lam, hmax) {
+    var n = lam.length, out = new Float64Array(hmax + 1);
+    for (var h = 1; h <= hmax && h <= n / 2; h++) {
+      var re = 0, im = 0, w = TWO_PI * h / n;
+      for (var i = 0; i < n; i++) { var a = w * i; re += lam[i] * Math.cos(a); im -= lam[i] * Math.sin(a); }
+      out[h] = 2 * Math.sqrt(re * re + im * im) / n;
+    }
+    return out;
+  }
+
+  // ------------------------------------------------------------ the filter
+  function makeSpec(over) {
+    var s = {}, k;
+    for (k in DEFAULT_SPEC) s[k] = Array.isArray(DEFAULT_SPEC[k]) ? DEFAULT_SPEC[k].slice() : DEFAULT_SPEC[k];
+    for (k in (over || {})) if (over[k] !== undefined && over[k] !== null && over[k] !== "") s[k] = over[k];
+    return s;
+  }
+  function checkSpec(s) {
+    var e = [];
+    if (s.levels !== 2 && s.levels !== 3) e.push("Levels must be 2 or 3.");
+    if (!(s.power_kva > 0)) e.push("Power must be above zero.");
+    if (!(s.grid_voltage_v > 0) || !(s.dc_link_v > 0)) e.push("Give the grid and DC link voltages.");
+    if (!(s.switching_frequency_hz > 10 * s.grid_frequency_hz)) e.push("Switching frequency must be well above the grid frequency.");
+    if (!(s.l1_uh > 0) && !(s.ripple_pct > 0)) e.push("Give a ripple limit or an inverter-side inductance.");
+    if (!(s.capacitor_pct > 0)) e.push("The filter capacitor must be above zero.");
+    if (!s.materials.length) e.push("Pick at least one core material.");
+    if (!s.conductors.length) e.push("Pick copper, aluminium or both.");
+    if (["three_phase", "single_phase", "both"].indexOf(s.construction) < 0) e.push("Pick a construction.");
+    if (!e.length) {
+      var m = modulationIndex(s.grid_voltage_v, s.dc_link_v), lim = s.modulation === "svpwm" ? 2 / Math.sqrt(3) : 1.0;
+      if (m > lim) e.push("DC link too low for this grid voltage: raise it to at least " + Math.ceil(s.dc_link_v * m / lim) + " V.");
+    }
+    return e;
+  }
+  function iRated(s) { return s.power_kva * 1e3 / (Math.sqrt(3) * s.grid_voltage_v); }
+
+  function sizeFilter(s) {
+    var f1 = s.grid_frequency_hz, w1 = TWO_PI * f1, ib = iRated(s), ipk = Math.SQRT2 * ib;
+    var rip = ripple(s.grid_voltage_v, s.dc_link_v, f1, s.switching_frequency_hz, s.levels, s.modulation);
+    var swingMax = -Infinity; rip.per.forEach(function (p) { if (p.swing > swingMax) swingMax = p.swing; });
+    var l1 = s.l1_uh > 0 ? s.l1_uh * 1e-6 : swingMax / (s.ripple_pct / 100 * ipk);
+    var zb = s.grid_voltage_v * s.grid_voltage_v / (s.power_kva * 1e3), c = s.capacitor_pct / 100 / (w1 * zb);
+    var amp = spectrum(rip.lam, Math.min(rip.lam.length >> 1, 6 * rip.periods)), i, amax = 0;
+    for (i = 0; i < amp.length; i++) if (amp[i] > amax) amax = amp[i];
+    var hh = [], lamh = [];
+    for (i = 1; i < amp.length; i++) if (amp[i] > amax * 1e-4) { hh.push(i); lamh.push(amp[i]); }
+    var fh = hh.map(function (h) { return h * f1; }), iinv = lamh.map(function (x) { return x / l1; });
+    var lGrid = s.grid_inductance_pct / 100 * zb / w1;
+    function gridH(l2) { return iinv.map(function (x, j) { return x / Math.abs(1 - Math.pow(TWO_PI * fh[j], 2) * (l2 + lGrid) * c); }); }
+    function worstHigh(arr) { var w = -Infinity; for (var j = 0; j < arr.length; j++) if (hh[j] >= 35 && arr[j] > w) w = arr[j]; return w; }
+    var limit = s.grid_harmonic_limit_pct / 100 * ib * Math.SQRT2, l2;
+    if (s.l2_uh > 0) l2 = s.l2_uh * 1e-6;
+    else {
+      var lo = 1e-7, hi = 10 * l1;
+      if (worstHigh(gridH(hi)) > limit) l2 = hi;
+      else {
+        for (var it = 0; it < 60; it++) { var mid = Math.sqrt(lo * hi); if (worstHigh(gridH(mid)) > limit) lo = mid; else hi = mid; }
+        l2 = hi;
+      }
+      if (l2 <= 2e-7) l2 = 0.0;
+    }
+    var ig = gridH(l2), l2t = l2 + lGrid;
+    var fres = l2t > 0 ? Math.sqrt((l1 + l2t) / (l1 * l2t * c)) / TWO_PI : Infinity;
+    var anyHigh = hh.some(function (h) { return h >= 35; }), ripRms2 = 0, gRms2 = 0, capH = [];
+    iinv.forEach(function (x, j) { ripRms2 += x * x / 2; gRms2 += ig[j] * ig[j] / 2; capH.push(Math.abs(x - ig[j])); });
+    var out = { ripple: rip, i_rated_a: ib, i_peak_a: ipk, l1_h: l1, l2_h: l2, c_f: c, l_grid_h: lGrid, f_res_hz: fres,
+      res_ok: 10 * f1 <= fres && fres <= 0.5 * rip.fs_eff, ripple_pp_max_a: swingMax / l1, ripple_pct: swingMax / l1 / ipk * 100,
+      ripple_rms_a: Math.sqrt(ripRms2), harm_h: hh, harm_f: fh, lam_h: lamh, i_inv_h: iinv, i_grid_h: ig,
+      grid_worst_pct: anyHigh ? worstHigh(ig) / Math.SQRT2 / ib * 100 : 0.0, grid_thd_hf_pct: Math.sqrt(gRms2) / ib * 100,
+      cap_fund_a: s.grid_voltage_v / Math.sqrt(3) * w1 * c };
+    if (s.damping === "passive") {
+      var r = 1 / (3 * TWO_PI * fres * c), i2 = out.cap_fund_a * out.cap_fund_a;
+      capH.forEach(function (x) { i2 += x * x / 2; });
+      out.damping_r_ohm = r; out.damping_loss_w = 3 * i2 * r;
+    }
+    return out;
+  }
+
+  // ------------------------------------------------------------ loads
+  function makeLoad(role, f1, irms, l, filt) {
+    var rip = filt.ripple, L = { role: role, f1: f1, i_rms: irms, l: l, rip: rip, q: {} };
+    if (role === "inverter") {
+      var sm = -Infinity; rip.per.forEach(function (p) { if (p.swing > sm) sm = p.swing; });
+      L.i_h_peak = filt.i_inv_h; L.swing_max = sm; L.ripple_pk = sm / l / 2;
+    } else {
+      L.i_h_peak = filt.i_grid_h; L.swing_max = 0.0;
+      L.ripple_pk = Math.max.apply(null, filt.i_grid_h.length ? filt.i_grid_h : [0]);
+    }
+    L.f_h = filt.harm_f;
+    var i2 = L.i_h_peak.map(function (x) { return Math.pow(x / Math.SQRT2, 2); });
+    var order = i2.map(function (_, j) { return j; }).sort(function (a, b) { return i2[b] - i2[a]; });
+    var tot = 0; i2.forEach(function (x) { tot += x; });
+    var cum = 0, n = 0;
+    for (var j = 0; j < order.length; j++) { cum += i2[order[j]]; n = j + 1; if (cum >= tot * 0.9999) break; }
+    var idx = order.slice(0, n).sort(function (a, b) { return a - b; });
+    L.cu_f = idx.map(function (j) { return L.f_h[j]; }); L.cu_i2 = idx.map(function (j) { return i2[j]; });
+    return L;
+  }
+  function rippleQ(L, alpha, beta) {
+    var key = alpha + "|" + beta;
+    if (L.q[key] === undefined) {
+      var tot = 0;
+      L.rip.per.forEach(function (p) {
+        var s = 0; for (var j = 0; j < p.slopes.length; j++) s += Math.pow(Math.abs(p.slopes[j]), alpha) * p.dts[j];
+        tot += s * Math.pow(p.swing, beta - alpha);
+      });
+      L.q[key] = tot * L.rip.f1;
+    }
+    return L.q[key];
+  }
+  function eddyQ(L) {
+    if (L.q.eddy === undefined) {
+      var tot = 0;
+      L.rip.per.forEach(function (p) { for (var j = 0; j < p.slopes.length; j++) tot += p.slopes[j] * p.slopes[j] * p.dts[j]; });
+      L.q.eddy = tot * L.rip.f1;
+    }
+    return L.q.eddy;
+  }
+  function coreLossPerKg(mat, L, n, aCore, b1) {
+    var p = sineLoss(mat, L.f1, b1, true), lm = mat.loss, na = n * aCore;
+    if (L.role === "inverter") {
+      if (lm.form === "steinmetz") p += igseKi(lm.k, lm.alpha, lm.beta) * rippleQ(L, lm.alpha, lm.beta) / Math.pow(na, lm.beta);
+      else {
+        p += igseKi(lm.a, lm.x, lm.beta) * rippleQ(L, lm.x, lm.beta) / Math.pow(na, lm.beta);
+        p += lm.d_m * lm.d_m / (12 * lm.rho_ohm_m * mat.density) * eddyQ(L) / (na * na);
+      }
+    } else {
+      for (var j = 0; j < L.f_h.length; j++) { var b = L.l * L.i_h_peak[j] / na; if (b > 1e-6) p += sineLoss(mat, L.f_h[j], b); }
+    }
+    return p;
+  }
+
+  // ------------------------------------------------------------ copper, thermal
+  function rhoT(cond, t) { var c = COND[cond]; return c.rho20 * (1 + c.alpha * (t - 20.0)); }
+  function foilFr(t, layers, f, rho, por) {
+    var delta = Math.sqrt(rho / (Math.PI * f * MU0)), x = Math.max(Math.min(t / delta * Math.sqrt(por), 30.0), 1e-4);
+    var m = Math.max(layers, 1.0);
+    var skin = (Math.sinh(2 * x) + Math.sin(2 * x)) / (Math.cosh(2 * x) - Math.cos(2 * x));
+    var prox = (Math.sinh(x) - Math.sin(x)) / (Math.cosh(x) + Math.cos(x));
+    return x * (skin + 2 * (m * m - 1) / 3 * prox);
+  }
+  function hTotal(dt, len, air, ta) {
+    dt = Math.max(dt, 0.5);
+    var hn = 1.42 * Math.pow(dt / len, 0.25), hf = air > 0 ? 3.86 * Math.sqrt(air / len) : 0.0;
+    var hc = Math.pow(hn * hn * hn + hf * hf * hf, 1 / 3), ts = ta + dt + 273.15, tA = ta + 273.15;
+    return hc + 0.9 * SIGMA * (Math.pow(ts, 4) - Math.pow(tA, 4)) / dt;
+  }
+  function surfaceRise(p, area, len, air, ta) {
+    if (p <= 0) return 0.0;
+    var dt = 40.0;
+    for (var i = 0; i < 30; i++) {
+      var dn = p / (hTotal(dt, len, air, ta) * area);
+      if (Math.abs(dn - dt) < 0.05) return dn;
+      dt = 0.5 * dt + 0.5 * dn;
+    }
+    return dt;
+  }
+
+  // ------------------------------------------------------------ geometry
+  function gapFor(n, l, aCore, aGross, le, mur, hWin, gMax) {
+    var need = n * n / l - le / (MU0 * mur * aCore);
+    if (need <= 0) return null;
+    var lg = need * MU0 * aGross, pieces = 1;
+    for (var i = 0; i < 40; i++) {
+      pieces = Math.max(1, Math.ceil(lg / gMax));
+      var g = lg / pieces, sec = hWin / pieces;
+      if (g >= sec) return null;
+      var fr = 1.0 + g / Math.sqrt(aGross) * Math.log(2 * sec / g), lgNew = need * MU0 * aGross * fr;
+      if (Math.abs(lgNew - lg) < 1e-9) { lg = lgNew; break; }
+      lg = lgNew;
+    }
+    pieces = Math.max(1, Math.ceil(lg / gMax));
+    if (lg > 0.6 * hWin) return null;
+    return [lg, pieces];
+  }
+  function powderL(mat, n, aCore, le, i) {
+    var h = n * i / le, b = mat.dc_bias;
+    var frac = Math.min(1.0 / (b.a + b.b * Math.pow(Math.max(h, 0.0), b.c)) / 100.0, 1.0);
+    return [MU0 * mat.mu_r * frac * n * n * aCore / le, frac, h];
+  }
+
+  function evaluate(s, L, mat, cons, a, depth, hWin, n, cond, tFoil, costs) {
+    var sf = mat.stacking, aGross = a * depth, aCore = aGross * sf, c0 = s.coil_to_core_mm * 1e-3;
+    var hc = hWin - 2 * s.end_clearance_mm * 1e-3;
+    if (hc <= 0.02) return null;
+    var ti = s.foil_insulation_mm * 1e-3, cd = COND[cond], j = L.i_rms / (hc * tFoil * 1e6);
+    if (!(cd.j[0] <= j && j <= cd.j[1])) return null;
+    var cpp = cons === "three_phase" ? 1 : 2, nCoil = n / cpp;
+    if (cons === "single_phase" && n % 2) return null;
+    var build = nCoil * (tFoil + ti) + 2e-3, wWin, width, le, coreVol, units;
+    if (cons === "three_phase") {
+      wWin = 2 * (c0 + build) + s.phase_clearance_mm * 1e-3; width = 3 * a + 2 * wWin; le = hWin + a + wWin + a;
+      coreVol = (3 * a * hWin + 2 * a * (3 * a + 2 * wWin)) * depth; units = 1;
+    } else {
+      wWin = 2 * (c0 + build) + 0.010; width = 2 * a + wWin; le = 2 * (hWin + a) + 2 * (wWin + a) - 4 * a;
+      coreVol = (2 * a * hWin + 2 * a * (2 * a + wWin)) * depth; units = 3;
+    }
+    var height = hWin + 2 * a, outW = width + 2 * (c0 + build), outD = depth + 2 * (c0 + build);
+    if (s.max_height_mm && height * 1e3 > s.max_height_mm) return null;
+    if (s.max_width_mm && outW * 1e3 > s.max_width_mm) return null;
+    if (s.max_depth_mm && outD * 1e3 > s.max_depth_mm) return null;
+    var irms = L.i_rms, ipkSat = Math.SQRT2 * irms * s.overload + L.ripple_pk;
+    var gaps = 0, lg = 0.0, lEff, b1, bpk, satOk, pieces = 0;
+    if (mat.kind === "powder") {
+      var at = powderL(mat, n, aCore, le, Math.SQRT2 * irms);
+      if (at[0] < L.l * s.inductance_margin) return null;
+      lEff = at[0];
+      var st = powderL(mat, n, aCore, le, ipkSat);
+      b1 = MU0 * mat.mu_r * at[1] * n * Math.SQRT2 * irms / le;
+      bpk = st[0] * ipkSat / (n * aCore);
+      satOk = st[0] >= 0.5 * lEff;
+    } else {
+      var g = gapFor(n, L.l, aCore, aGross, le, mat.mu_r, hWin, s.max_gap_piece_mm * 1e-3);
+      if (g === null) return null;
+      lg = g[0]; pieces = g[1];
+      gaps = pieces * (cons === "three_phase" ? 3 : 2) * units;
+      lEff = L.l; b1 = lEff * Math.SQRT2 * irms / (n * aCore); bpk = lEff * ipkSat / (n * aCore);
+      satOk = bpk <= mat.b_design_t;
+      if (lg / pieces * 2 > c0) return null;
+    }
+    var coreMass = coreVol * sf * mat.density * units, fw = hc, area = fw * tFoil;
+    var mlt = 2 * (a + depth) + 2 * Math.PI * (c0 + build / 2), condLen = n * mlt;
+    var condMass = condLen * area * 1.03 * cd.density * 3;
+    var pCore = coreLossPerKg(mat, L, n, aCore, b1) * coreMass, por = fw / hWin, tCu = s.ambient_c + 60.0;
+    var rdc, fr1, pCu, pCuPhase;
+    for (var it = 0; it < 4; it++) {
+      var rho = rhoT(cond, tCu);
+      rdc = rho * condLen / area; fr1 = foilFr(tFoil, nCoil, L.f1, rho, por);
+      var sh = 0; for (var q = 0; q < L.cu_f.length; q++) sh += L.cu_i2[q] * foilFr(tFoil, nCoil, L.cu_f[q], rho, por);
+      pCuPhase = rdc * (irms * irms * fr1 + sh); pCu = 3 * pCuPhase;
+      var pCoil = pCuPhase / cpp, perIn = 2 * (a + depth) + 2 * Math.PI * c0, perOut = 2 * (a + depth) + 2 * Math.PI * (c0 + build);
+      var coilArea = perOut * hc + 2 * (mlt * build) + 0.5 * perIn * hc;
+      var dtCoil = surfaceRise(pCoil, coilArea, hc, s.air_speed_m_s, s.ambient_c);
+      var kRad = (tFoil + ti) / (tFoil / cd.k + ti / 0.15), qv = pCoil / (mlt * build * hc);
+      var tNew = s.ambient_c + dtCoil + qv * build * build / (8 * kRad);
+      if (Math.abs(tNew - tCu) < 0.5) { tCu = tNew; break; }
+      tCu = tNew;
+    }
+    var acs;
+    if (cons === "three_phase") acs = (2 * (width * height - 2 * wWin * hWin) + 2 * depth * (width + height)
+      + 2 * depth * 2 * (hWin + wWin) - 3 * 2 * (a + depth) * hc) * 0.8;
+    else acs = (2 * (width * height - wWin * hWin) + 2 * depth * (width + height)
+      + 2 * depth * (hWin + wWin) - 2 * 2 * (a + depth) * hc) * 0.8;
+    acs = Math.max(acs, 0.2 * (2 * width * height));
+    var tCore = s.ambient_c + surfaceRise(pCore / units, acs, height, s.air_speed_m_s, s.ambient_c);
+    var maxC = Math.min(s.max_hot_spot_c, MATERIAL_MAX_C[mat.kind]);
+    var d = { material: mat.name, kind: mat.kind, construction: cons, conductor: cond, limb_mm: a * 1e3, depth_mm: depth * 1e3,
+      window_h_mm: hWin * 1e3, window_w_mm: wWin * 1e3, turns: n, foil_mm: tFoil * 1e3, foil_width_mm: fw * 1e3,
+      current_density: j, gap_total_mm: lg * 1e3, gap_pieces_per_limb: gaps ? gaps / ((cons === "three_phase" ? 3 : 2) * units) : 0,
+      gap_pieces: gaps, l_h: lEff, b1_t: b1, b_pk_t: bpk, core_mass_kg: coreMass, cond_mass_kg: condMass,
+      mass_kg: coreMass * (1 + costs["materials.frame_pct_of_core_mass"] / 100) + condMass,
+      core_loss_w: pCore, cu_loss_w: pCu, total_loss_w: pCore + pCu, rdc_mohm: rdc * 1e3, fr1: fr1,
+      t_coil_c: tCu, t_core_c: tCore, hot_c: Math.max(tCu, tCore), build_mm: build * 1e3, mlt_m: mlt, units: units,
+      dims_mm: [outW * 1e3, outD * 1e3, height * 1e3], checks: { saturation: satOk, temperature: Math.max(tCu, tCore) <= maxC },
+      max_c: maxC, coils_per_phase: cpp };
+    d.ok = d.checks.saturation && d.checks.temperature;
+    d.cost = cost(d, mat, costs, s.quantity, cpp);
+    return d;
+  }
+
+  function cost(d, mat, c, qty, cpp) {
+    var coils = 3 * cpp;
+    var coreEur = d.core_mass_kg * c["core_eur_per_kg." + mat.eur_key];
+    var condEur = d.cond_mass_kg * c["conductor_eur_per_kg." + COND[d.conductor].key];
+    var insArea = 3 * d.turns * d.mlt_m * (d.foil_width_mm * 1e-3 + 0.02);
+    var insEur = insArea * c["materials.interlayer_insulation_eur_per_m2"] + coils * c["materials.coil_insulation_eur_per_coil"];
+    var gapEur = d.gap_pieces * c["materials.gap_spacer_eur"];
+    var frameEur = d.core_mass_kg * c["materials.frame_pct_of_core_mass"] / 100 * c["materials.frame_steel_eur_per_kg"];
+    var termEur = coils * c["materials.terminals_eur_per_coil"] + c["materials.thermal_switch_eur"];
+    var impEur = d.mass_kg * c["materials.impregnation_eur_per_kg"];
+    var materials = coreEur + condEur + insEur + gapEur + frameEur + termEur + impEur;
+    var perKg = { laminated: c["labour_minutes.core_min_per_kg_laminated"], amorphous: c["labour_minutes.core_min_per_kg_cut_core"],
+      nanocrystalline: c["labour_minutes.core_min_per_kg_cut_core"], powder: c["labour_minutes.core_min_per_kg_powder"] }[mat.kind];
+    var minutes = d.core_mass_kg * perKg + d.gap_pieces * c["labour_minutes.gap_min_per_piece"]
+      + coils * (c["labour_minutes.coil_setup_min"] + c["labour_minutes.terminals_min_per_coil"] + c["labour_minutes.assembly_min_per_coil"])
+      + 3 * d.turns * c["labour_minutes.foil_min_per_turn"] + c["labour_minutes.impregnation_handling_min"] + c["labour_minutes.test_min"];
+    var labour = minutes / 60 * c["labour.rate_eur_per_hour"];
+    var direct = (materials + labour) * (1 + c["overhead.scrap_pct"] / 100), setup = c["overhead.order_setup_eur"] / Math.max(qty, 1);
+    var full = direct * (1 + c["overhead.factory_overhead_pct"] / 100) + setup, price = full * (1 + c["overhead.margin_pct"] / 100);
+    return { core_eur: coreEur, conductor_eur: condEur, insulation_eur: insEur, gaps_eur: gapEur, frame_eur: frameEur,
+      terminals_eur: termEur, impregnation_eur: impEur, materials_eur: materials, labour_h: minutes / 60, labour_eur: labour,
+      overhead_eur: direct * c["overhead.factory_overhead_pct"] / 100, scrap_eur: direct - (materials + labour), setup_eur: setup,
+      margin_eur: price - full, cost_eur: full, price_eur: price, materials_share: materials / price };
+  }
+
+  // ------------------------------------------------------------ search
+  function keyFn(s) {
+    return { price: function (d) { return d.cost.price_eur; }, loss: function (d) { return d.total_loss_w; },
+      mass: function (d) { return d.mass_kg; },
+      lifetime: function (d) { return d.cost.price_eur + s.loss_eur_per_w * d.total_loss_w; } }[s.rank_by] ||
+      function (d) { return d.cost.price_eur; };
+  }
+  function search(s, L, costs, mats, progress) {
+    var key = keyFn(s), conss = s.construction === "both" ? ["three_phase", "single_phase"] : [s.construction];
+    var ipkSat = Math.SQRT2 * L.i_rms * s.overload + L.ripple_pk, designs = [], names = Object.keys(mats);
+    names.forEach(function (mname, mi) {
+      var mat = mats[mname];
+      if (progress) progress(mi, names.length, mname);
+      conss.forEach(function (cons) {
+        LIMB_MM.forEach(function (aMm) {
+          var a = aMm * 1e-3;
+          DEPTH_RATIOS.forEach(function (dr) {
+            var depth = a * dr, aCore = a * depth * mat.stacking;
+            HEIGHT_RATIOS.forEach(function (hr) {
+              var hWin = a * hr, nList = [];
+              if (mat.kind === "powder") {
+                var le0 = hWin + 2 * a + 0.05;
+                for (var nn = 2; nn < 400; nn++) {
+                  if (powderL(mat, nn, aCore, le0, Math.SQRT2 * L.i_rms)[0] >= L.l * s.inductance_margin) {
+                    nList = [nn, nn + 1, nn + 2, Math.floor(nn * 1.15) + 1, Math.floor(nn * 1.3) + 1]; break;
+                  }
+                }
+              } else {
+                var n0 = Math.max(2, Math.ceil(L.l * ipkSat / (mat.b_design_t * aCore))), set = {};
+                [n0, Math.floor(n0 * 1.12) + 1, Math.floor(n0 * 1.25) + 1, Math.floor(n0 * 1.45) + 1, Math.floor(n0 * 1.7) + 1]
+                  .forEach(function (x) { set[x] = 1; });
+                nList = Object.keys(set).map(Number).sort(function (x, y) { return x - y; });
+              }
+              nList.forEach(function (n) {
+                if (cons === "single_phase" && n % 2) n += 1;
+                if (n > 300) return;
+                var best = null, bk = null;
+                s.conductors.forEach(function (cond) {
+                  FOILS_MM.forEach(function (tMm) {
+                    var d = evaluate(s, L, mat, cons, a, depth, hWin, n, cond, tMm * 1e-3, costs);
+                    if (!d) return;
+                    var k0 = d.ok ? 0 : 1, k1 = key(d);
+                    if (!best || k0 < bk[0] || (k0 === bk[0] && k1 < bk[1])) { best = d; bk = [k0, k1]; }
+                  });
+                });
+                if (best) designs.push(best);
+              });
+            });
+          });
+        });
+      });
+    });
+    return designs;
+  }
+  function minBy(arr, f) { var b = arr[0]; for (var i = 1; i < arr.length; i++) if (f(arr[i]) < f(b)) b = arr[i]; return b; }
+  function rank(s, designs) {
+    var key = keyFn(s), ok = designs.filter(function (d) { return d.ok; });
+    ok.sort(function (x, y) { return key(x) - key(y); });
+    var picked = [], seen = {};
+    for (var i = 0; i < ok.length && picked.length < s.results; i++) {
+      var tag = ok[i].material + "|" + ok[i].construction + "|" + ok[i].conductor;
+      if (seen[tag]) continue;
+      seen[tag] = 1; picked.push(ok[i]);
+    }
+    var ex = {};
+    if (ok.length) {
+      ex.cheapest = minBy(ok, function (d) { return d.cost.price_eur; });
+      var cap = ex.cheapest.cost.price_eur * 1.5;
+      ex.lowest_loss = minBy(ok.filter(function (d) { return d.cost.price_eur <= cap; }), function (d) { return d.total_loss_w; });
+      ex.lightest = minBy(ok, function (d) { return d.mass_kg; });
+    }
+    return { picked: picked, extras: ex, evaluated: designs.length, meeting: ok.length };
+  }
+
+  function run(over, rawMats, costs, progress) {
+    var s = makeSpec(over), errs = checkSpec(s);
+    if (errs.length) return { spec: s, errors: errs };
+    costs = costs || DEFAULT_COSTS;
+    var filt = sizeFilter(s), mats = loadMaterials(s.materials, rawMats), out = { spec: s, errors: [], filter: filt };
+    var roles = s.reactors === "both" ? ["inverter", "grid"] : [s.reactors];
+    if (filt.l2_h <= 0) roles = roles.filter(function (r) { return r !== "grid"; });
+    roles.forEach(function (role, ri) {
+      var L = makeLoad(role, s.grid_frequency_hz, filt.i_rated_a, role === "inverter" ? filt.l1_h : filt.l2_h, filt);
+      var ds = search(s, L, costs, mats, progress ? function (i, n, m) { progress(ri, roles.length, i, n, m); } : null);
+      var r = rank(s, ds);
+      r.designs = ds; r.l_h = L.l;
+      out[role] = r;
+    });
+    delete filt.ripple.lam;
+    return out;
+  }
+
+  return { run: run, makeSpec: makeSpec, sizeFilter: sizeFilter, ripple: ripple, loadMaterials: loadMaterials, sineLoss: sineLoss,
+    DEFAULT_SPEC: DEFAULT_SPEC, DEFAULT_COSTS: DEFAULT_COSTS, MATERIALS: MATERIALS, POWDER: POWDER };
+})();
+if (typeof module !== "undefined") module.exports = ReactorEngine;
+</script>
+<script>
+{
+const E = ReactorEngine;
+const RAW = document.getElementById("catalog").textContent;
+let mats = null, worker = null, last = null, sel = {}, runId = 0;
+const MATS_A = ["NO 0.35 mm silicon steel", "NO 0.20 mm silicon steel", "6.5% Si steel 0.10 mm", "Amorphous 2605SA1", "Nanocrystalline FT-3 type"];
+const MATS_B = E.POWDER;
+const ALLM = MATS_A.concat(MATS_B);
+const SHORT = { "NO 0.35 mm silicon steel": "NO 0.35 mm steel", "NO 0.20 mm silicon steel": "NO 0.20 mm steel",
+  "6.5% Si steel 0.10 mm": "6.5% Si steel", "Amorphous 2605SA1": "Amorphous", "Nanocrystalline FT-3 type": "Nanocrystalline" };
+const PRESETS = {
+  p1: { power_kva: 1000, grid_voltage_v: 690, grid_frequency_hz: 50, dc_link_v: 1150, fsw_khz: 3, levels: 3, modulation: "svpwm",
+    overload: 1.1, ripple_pct: 30, l1_uh: "", capacitor_pct: 5, grid_harmonic_limit_pct: 0.3, l2_uh: "", grid_inductance_pct: "",
+    damping: "active", reactors: "both", construction: "both",
+    materials: ["NO 0.35 mm silicon steel", "NO 0.20 mm silicon steel", "Amorphous 2605SA1"], conductors: ["copper", "aluminium"],
+    ambient_c: 50, max_hot_spot_c: 155, air_speed_m_s: 2, max_height_mm: "", max_width_mm: "", max_depth_mm: "",
+    quantity: 200, rank_by: "price", loss_eur_per_w: "" },
+  p2: { power_kva: 100, grid_voltage_v: 400, grid_frequency_hz: 50, dc_link_v: 720, fsw_khz: 16, levels: 2, modulation: "svpwm",
+    overload: 1.1, ripple_pct: 35, l1_uh: "", capacitor_pct: 5, grid_harmonic_limit_pct: 0.3, l2_uh: "", grid_inductance_pct: "",
+    damping: "active", reactors: "both", construction: "both",
+    materials: ["Amorphous 2605SA1", "Nanocrystalline FT-3 type", "Kool Mµ 60", "XFlux 60"], conductors: ["copper", "aluminium"],
+    ambient_c: 60, max_hot_spot_c: 155, air_speed_m_s: 1.5, max_height_mm: "", max_width_mm: "", max_depth_mm: "",
+    quantity: 1000, rank_by: "price", loss_eur_per_w: "" }
+};
+const DC = E.DEFAULT_COSTS;
+const COSTMAP = { c_labour: "labour.rate_eur_per_hour", c_margin: "overhead.margin_pct", c_overhead: "overhead.factory_overhead_pct",
+  c_scrap: "overhead.scrap_pct", c_setup: "overhead.order_setup_eur", c_turn: "labour_minutes.foil_min_per_turn",
+  c_s035: "core_eur_per_kg.steel_035", c_s020: "core_eur_per_kg.steel_020", c_s65: "core_eur_per_kg.steel_65si",
+  c_amo: "core_eur_per_kg.amorphous", c_nano: "core_eur_per_kg.nanocrystalline", c_pow: "core_eur_per_kg.powder_kool_mu",
+  c_cu: "conductor_eur_per_kg.copper_foil", c_al: "conductor_eur_per_kg.aluminium_foil" };
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const eur = x => "€" + x.toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+const n0 = x => Math.round(x).toLocaleString("en-US");
+const f1 = x => x.toFixed(1), f2 = x => x.toFixed(2);
+const uh = h => h * 1e6 >= 100 ? n0(h * 1e6) : f1(h * 1e6);
+
+const chip = (id, v, t) => `<label><input type="checkbox" id="${id}" value="${esc(v)}">${esc(t)}</label>`;
+$("matsA").innerHTML = MATS_A.map((m, i) => chip("ma" + i, m, SHORT[m])).join("");
+$("matsB").innerHTML = MATS_B.map((m, i) => chip("mb" + i, m, m)).join("");
+$("conds").innerHTML = chip("cAl", "aluminium", "Aluminium") + chip("cCu", "copper", "Copper");
+const matBox = m => $(MATS_A.includes(m) ? "ma" + MATS_A.indexOf(m) : "mb" + MATS_B.indexOf(m));
+
+function setForm(p) {
+  for (const k in p) {
+    if (k === "materials") ALLM.forEach(m => { matBox(m).checked = p.materials.includes(m); });
+    else if (k === "conductors") { $("cAl").checked = p.conductors.includes("aluminium"); $("cCu").checked = p.conductors.includes("copper"); }
+    else if ($(k)) $(k).value = p[k];
+  }
+  syncDisabled();
+}
+function setCosts(c) { for (const id in COSTMAP) $(id).value = c[COSTMAP[id]]; }
+function num(id) { const v = $(id).value.trim(); return v === "" ? 0 : Number(v); }
+function readForm() {
+  return {
+    power_kva: num("power_kva"), grid_voltage_v: num("grid_voltage_v"), grid_frequency_hz: num("grid_frequency_hz"),
+    dc_link_v: num("dc_link_v"), switching_frequency_hz: num("fsw_khz") * 1000, levels: Number($("levels").value),
+    modulation: $("modulation").value, overload: num("overload") || 1.0, ripple_pct: num("ripple_pct"), l1_uh: num("l1_uh"),
+    capacitor_pct: num("capacitor_pct"), grid_harmonic_limit_pct: num("grid_harmonic_limit_pct"), l2_uh: num("l2_uh"),
+    grid_inductance_pct: num("grid_inductance_pct"), damping: $("damping").value, reactors: $("reactors").value,
+    construction: $("construction").value, materials: ALLM.filter(m => matBox(m).checked),
+    conductors: [["cAl", "aluminium"], ["cCu", "copper"]].filter(x => $(x[0]).checked).map(x => x[1]),
+    ambient_c: num("ambient_c"), max_hot_spot_c: num("max_hot_spot_c"), air_speed_m_s: num("air_speed_m_s"),
+    max_height_mm: num("max_height_mm"), max_width_mm: num("max_width_mm"), max_depth_mm: num("max_depth_mm"),
+    quantity: Math.max(1, Math.round(num("quantity"))), rank_by: $("rank_by").value, loss_eur_per_w: num("loss_eur_per_w"), results: 5
+  };
+}
+function readCosts() {
+  const c = Object.assign({}, DC);
+  for (const id in COSTMAP) { const v = $(id).value.trim(); if (v !== "" && isFinite(Number(v))) c[COSTMAP[id]] = Number(v); }
+  // Kool Mµ MAX and XFlux keep their placeholder ratio to Kool Mµ.
+  const k = c["core_eur_per_kg.powder_kool_mu"] / DC["core_eur_per_kg.powder_kool_mu"];
+  c["core_eur_per_kg.powder_kool_mu_max"] = DC["core_eur_per_kg.powder_kool_mu_max"] * k;
+  c["core_eur_per_kg.powder_xflux"] = DC["core_eur_per_kg.powder_xflux"] * k;
+  return c;
+}
+function syncDisabled() {
+  $("ripple_pct").disabled = Number($("l1_uh").value) > 0;
+  $("grid_harmonic_limit_pct").disabled = Number($("l2_uh").value) > 0;
+  $("loss_eur_per_w").disabled = $("rank_by").value !== "lifetime";
+}
+function formState() {
+  const s = {}; for (const el of $("f").querySelectorAll("input,select")) if (el.id) s[el.id] = el.type === "checkbox" ? el.checked : el.value;
+  return s;
+}
+function save() { try { localStorage.setItem("lcl-reactor-form-v1", JSON.stringify(formState())); } catch (e) {} }
+function restore() {
+  try {
+    const s = JSON.parse(localStorage.getItem("lcl-reactor-form-v1") || "null"); if (!s) return false;
+    for (const id in s) { const el = $(id); if (!el) continue; if (el.type === "checkbox") el.checked = s[id]; else el.value = s[id]; }
+    return true;
+  } catch (e) { return false; }
+}
+function slim(r) {
+  for (const role of ["inverter", "grid"]) if (r[role]) delete r[role].designs;
+  if (r.filter && r.filter.ripple) delete r.filter.ripple.per;
+  return r;
+}
+
+// Run the search in a worker so the page stays responsive; fall back to the page itself.
+function makeWorker() {
+  try {
+    const src = $("engine").textContent + "\nlet M=null;onmessage=e=>{if(e.data.raw){M=JSON.parse(e.data.raw).mats;return;}const id=e.data.id;" +
+      "try{const r=ReactorEngine.run(e.data.spec,M,e.data.costs,(a,b,i,n,m)=>postMessage({id,p:[a,b,i,n,m]}));" +
+      "for(const k of['inverter','grid'])if(r[k])delete r[k].designs;if(r.filter&&r.filter.ripple)delete r.filter.ripple.per;" +
+      "postMessage({id,r});}catch(err){postMessage({id,err:String(err.message||err)});}};";
+    const w = new Worker(URL.createObjectURL(new Blob([src], { type: "text/javascript" })));
+    w.postMessage({ raw: RAW });
+    return w;
+  } catch (e) { return null; }
+}
+function showProgress(p) {
+  const [ri, nr, i, n, m] = p, frac = (ri + i / n) / nr, el = $("progBar"), tx = $("progTx");
+  if (el) el.style.width = (100 * frac).toFixed(0) + "%";
+  if (tx) tx.textContent = `${nr > 1 ? (ri === 0 ? "Inverter-side reactor: " : "Grid-side reactor: ") : ""}${m}`;
+}
+function search(spec, costs) {
+  const id = ++runId;
+  return new Promise((res, rej) => {
+    if (worker) {
+      const t = setTimeout(() => { worker.terminate(); worker = null; search(spec, costs).then(res, rej); }, 180000);
+      worker.onmessage = e => {
+        if (e.data.id !== id) return;
+        if (e.data.p) { showProgress(e.data.p); return; }
+        clearTimeout(t);
+        if (e.data.err) rej(new Error(e.data.err)); else res(e.data.r);
+      };
+      worker.onerror = () => { clearTimeout(t); worker = null; search(spec, costs).then(res, rej); };
+      worker.postMessage({ id, spec, costs });
+    } else {
+      setTimeout(() => {
+        try { if (!mats) mats = JSON.parse(RAW).mats; res(slim(E.run(spec, mats, costs))); }
+        catch (e) { rej(e); }
+      }, 30);
+    }
+  });
+}
+
+const CONS = { three_phase: "three-phase core", single_phase: "3 single-phase cores" };
+const COND = { aluminium: "aluminium", copper: "copper" };
+const matName = d => SHORT[d.material] || d.material;
+function sizeName(d) { return `${n0(d.dims_mm[0])} × ${n0(d.dims_mm[1])} × ${n0(d.dims_mm[2])} mm`; }
+
+function drawCore(d, s) {
+  // Front view of the core and coils, to scale (one of three for single-phase cores).
+  const a = d.limb_mm, hw = d.window_h_mm, ww = d.window_w_mm, three = d.construction === "three_phase";
+  const W = three ? 3 * a + 2 * ww : 2 * a + ww, H = hw + 2 * a, c0 = s.coil_to_core_mm, b = d.build_mm, hc = d.foil_width_mm;
+  const ext = c0 + b, VW = 340, pad = 12, k = Math.min((VW - 2 * pad) / (W + 2 * ext), 300 / H), VH = H * k + 2 * pad + 18;
+  const x0 = (VW - W * k) / 2, y0 = pad, R = (x, y, w, h, cls) => `<rect x="${(x0 + x * k).toFixed(1)}" y="${(y0 + y * k).toFixed(1)}" width="${(w * k).toFixed(1)}" height="${(h * k).toFixed(1)}" ${cls}/>`;
+  let g = R(0, 0, W, H, 'fill="var(--core)"');
+  const wins = three ? [a, 2 * a + ww] : [a];
+  for (const x of wins) g += R(x, a, ww, hw, 'fill="var(--bg)"');
+  const limbs = three ? [0, a + ww, 2 * (a + ww)] : [0, a + ww];
+  const yc = a + (hw - hc) / 2;
+  for (const x of limbs) {
+    g += R(x - ext, yc, ext, hc, 'fill="var(--cu)" opacity=".9"') + R(x + a, yc, ext, hc, 'fill="var(--cu)" opacity=".9"');
+    const pc = d.gap_pieces_per_limb;
+    for (let i = 0; i < pc; i++) {
+      const y = a + hw * (i + 1) / (pc + 1), t = Math.max(d.gap_total_mm / Math.max(pc, 1), 0.6 / k);
+      g += R(x, y - t / 2, a, t, 'fill="var(--bg)"');
+    }
+  }
+  const cap = `${n0(W)} × ${n0(H)} mm core${three ? "" : ", one of three"}`;
+  return `<svg viewBox="0 0 ${VW} ${VH.toFixed(0)}" role="img" aria-label="Front view of the core and coils, to scale: ${cap}">${g}<text x="${VW / 2}" y="${(VH - 4).toFixed(0)}" text-anchor="middle" font-size="12" fill="var(--mute)">${cap}</text></svg>`;
+}
+
+function card(d, i, maxLoss, role) {
+  const on = sel[role] === i;
+  return `<button type="button" class="card" data-role="${role}" data-i="${i}" aria-pressed="${on}">
+    <div class="top"><span class="rk">Design ${i + 1}</span><span class="pr">${eur(d.cost.price_eur)}</span></div>
+    <div class="nm">${esc(matName(d))}</div>
+    <div class="sb">${esc(CONS[d.construction])}, ${d.turns} turns of ${f1(d.foil_mm)} mm ${COND[d.conductor]} foil</div>
+    <div class="bar" title="core and copper loss"><i class="c" style="width:${(100 * d.core_loss_w / maxLoss).toFixed(1)}%"></i><i class="w" style="width:${(100 * d.cu_loss_w / maxLoss).toFixed(1)}%"></i></div>
+    <dl class="kv"><dt>Loss</dt><dd>${n0(d.total_loss_w)} W</dd><dt>Mass</dt><dd>${n0(d.mass_kg)} kg</dd>
+    <dt>Hot spot</dt><dd class="hot${d.hot_c > d.max_c - 10 ? " warm" : ""}">${n0(d.hot_c)} °C</dd></dl>
+  </button>`;
+}
+
+function detail(d, s, name, roleName) {
+  const c = d.cost, P = c.price_eur;
+  const segs = [["Core", c.core_eur, "var(--core)"], ["Foil", c.conductor_eur, "var(--cu)"],
+    ["Insulation, gaps, terminals, varnish", c.insulation_eur + c.gaps_eur + c.terminals_eur + c.impregnation_eur, "#8b8f9c"],
+    ["Frame", c.frame_eur, "#b9bcc6"], ["Labour", c.labour_eur, "var(--acc)"],
+    ["Scrap, overhead, setup", c.scrap_eur + c.overhead_eur + c.setup_eur, "color-mix(in srgb,var(--acc) 45%,var(--bg))"],
+    ["Margin", c.margin_eur, "var(--ok)"]];
+  const gap = d.kind === "powder" ? "none (powder)" : `${f1(d.gap_total_mm)} mm in ${d.gap_pieces_per_limb} pieces per limb`;
+  const facts = [
+    ["Inductance per phase", uh(d.l_h) + " µH"], ["Turns per phase", d.turns + (d.coils_per_phase > 1 ? " (two coils)" : "")],
+    ["Foil", `${f1(d.foil_mm)} × ${n0(d.foil_width_mm)} mm ${COND[d.conductor]}`], ["Current density", f2(d.current_density) + " A/mm²"],
+    ["Limb", `${n0(d.limb_mm)} × ${n0(d.depth_mm)} mm`], ["Window", `${n0(d.window_h_mm)} × ${n0(d.window_w_mm)} mm`],
+    ["Air gap", gap], ["Mains flux, peak", f2(d.b1_t) + " T"], ["Flux at overload peak", f2(d.b_pk_t) + " T"],
+    ["Core loss, set", n0(d.core_loss_w) + " W"], ["Foil loss, set", n0(d.cu_loss_w) + " W"],
+    ["Resistance per phase", f2(d.rdc_mohm) + " mΩ"], ["Coil hot spot", n0(d.t_coil_c) + " °C"], ["Core surface", n0(d.t_core_c) + " °C"],
+    ["Core mass", n0(d.core_mass_kg) + " kg"], ["Foil mass", n0(d.cond_mass_kg) + " kg"], ["Mass with frame", n0(d.mass_kg) + " kg"],
+    ["Outside size (W × D × H)", sizeName(d)], ["Labour", f1(c.labour_h) + " h"], ["Materials share", n0(100 * c.materials_share) + "%"]];
+  return `<div class="detail" id="det-${d.role}">
+    <div>${drawCore(d, s)}<p class="small" style="margin:6px 0 0">Copper colour: foil coils. Light lines across the limbs: air-gap pieces.</p></div>
+    <div><h3>${esc(roleName)}: ${esc(name)}, ${eur(P)} per set</h3>
+      <p class="small" style="margin:6px 0 0">${esc(d.material)}, ${esc(CONS[d.construction])}, at ${n0(s.quantity)} sets per order. Losses and temperatures at rated current with the real ripple.</p>
+      <div class="facts">${facts.map(f => `<div><span>${f[0]}</span><b>${f[1]}</b></div>`).join("")}</div>
+      <div class="cost"><div class="bar">${segs.map(x => `<i style="width:${(100 * x[1] / P).toFixed(2)}%;background:${x[2]}" title="${x[0]}"></i>`).join("")}</div>
+        <div class="segs">${segs.map(x => `<span><i style="background:${x[2]}"></i>${x[0]} ${eur(x[1])}</span>`).join("")}</div></div>
+    </div></div>`;
+}
+
+function filterBlock(f, s) {
+  const items = [["L1, inverter side", uh(f.l1_h) + " µH"], ["L2, grid side", f.l2_h > 0 ? uh(f.l2_h) + " µH" : "not needed"],
+    ["C per phase (star)", f1(f.c_f * 1e6) + " µF"], ["Resonance", n0(f.f_res_hz) + " Hz"],
+    ["Ripple, peak to peak", f1(f.ripple_pct) + "%"], ["Worst grid harmonic", f2(f.grid_worst_pct) + "%"],
+    ["Rated current", n0(f.i_rated_a) + " A"], ["Modulation index", f2(f.ripple.m)]];
+  if (f.damping_r_ohm) items.push(["Damping resistor", f2(f.damping_r_ohm * 1e3) + " mΩ, " + n0(f.damping_loss_w) + " W"]);
+  let flags = "";
+  if (!f.res_ok) flags += `<p class="flag">The resonance at ${n0(f.f_res_hz)} Hz is outside the safe band of ${n0(10 * s.grid_frequency_hz)} Hz to ${n0(f.ripple.fs_eff / 2)} Hz. Change the capacitor or the ripple target.</p>`;
+  if (f.l2_h > 0 && f.grid_worst_pct > s.grid_harmonic_limit_pct * 1.001 && !(s.l2_uh > 0)) flags += `<p class="flag">Even a large grid-side inductor can't meet the harmonic limit with this capacitor. Raise the capacitor or the switching frequency.</p>`;
+  return `<div class="fsum">${items.map(x => `<div><b>${x[1]}</b><span>${x[0]}</span></div>`).join("")}</div>${flags}`;
+}
+
+function roleBlock(r, role, s) {
+  const R = r[role], roleName = role === "inverter" ? "Inverter-side reactor" : "Grid-side reactor";
+  const L = role === "inverter" ? r.filter.l1_h : r.filter.l2_h;
+  let h = `<div class="role"><h3>${roleName}, ${uh(L)} µH</h3>`;
+  if (!R.picked.length) return h + `<p>No design meets all the limits (${n0(R.evaluated)} tried). Try a higher hot-spot limit, more air, larger size limits or more core materials.</p></div>`;
+  R.picked.forEach(d => { d.role = role; }); Object.values(R.extras).forEach(d => { d.role = role; });
+  const maxLoss = Math.max(...R.picked.map(d => d.total_loss_w));
+  const leaders = [["Cheapest", R.extras.cheapest], ["Lowest loss", R.extras.lowest_loss], ["Lightest", R.extras.lightest]];
+  const si = sel[role] || 0, shown = si < R.picked.length ? R.picked[si] : leaders[si - R.picked.length][1];
+  const name = si < R.picked.length ? "design " + (si + 1) : leaders[si - R.picked.length][0].toLowerCase();
+  h += `<p class="small" style="margin:0 0 10px">${n0(R.meeting)} of ${n0(R.evaluated)} designs meet the limits. Prices are for the set of three phases. Tap a design for details.</p>
+    <div class="cards">${R.picked.map((d, i) => card(d, i, maxLoss, role)).join("")}</div>
+    <div class="legend"><span><i style="background:var(--core)"></i>core loss</span><span><i style="background:var(--cu)"></i>foil loss</span></div>
+    <div class="leaders">${leaders.map((x, i) => `<button type="button" data-role="${role}" data-i="${R.picked.length + i}" aria-pressed="${si === R.picked.length + i}"><span><b>${x[0]}:</b> ${esc(matName(x[1]))}, ${esc(CONS[x[1].construction])}, ${n0(x[1].total_loss_w)} W, ${n0(x[1].mass_kg)} kg</span><b>${eur(x[1].cost.price_eur)}</b></button>`).join("")}</div>
+    ${detail(shown, s, name, roleName)}</div>`;
+  return h;
+}
+
+function render(r) {
+  if (r.errors && r.errors.length) { $("out").innerHTML = `<p class="err">${esc(r.errors.join(" "))}</p>`; return; }
+  const s = r.spec, roles = ["inverter", "grid"].filter(x => r[x]);
+  const lab = { price: "price", loss: "total loss", mass: "mass", lifetime: "price plus cost of losses" }[s.rank_by];
+  $("out").innerHTML = `<p class="small" style="margin:0">${n0(s.power_kva)} kVA, ${n0(s.grid_voltage_v)} V ${s.grid_frequency_hz} Hz, ${n0(s.dc_link_v)} V DC link, ${s.levels}-level ${s.modulation.toUpperCase()} at ${f1(s.switching_frequency_hz / 1000)} kHz. Ranked by ${lab}.</p>
+    ${filterBlock(r.filter, s)}${roles.map(x => roleBlock(r, x, s)).join("")}
+    <div class="tools"><button type="button" id="copy">Copy results as text</button><span id="copied" class="small" role="status"></span></div>`;
+  for (const b of $("out").querySelectorAll("[data-role]")) b.onclick = () => {
+    sel[b.dataset.role] = Number(b.dataset.i); render(last);
+    const det = $("det-" + b.dataset.role); if (det && window.innerWidth < 860) det.scrollIntoView({ block: "start" });
+  };
+  $("copy").onclick = () => {
+    const f = r.filter, lines = [`LCL filter reactors (estimates, placeholder prices)`,
+      `${n0(s.power_kva)} kVA, ${n0(s.grid_voltage_v)} V, ${n0(s.dc_link_v)} V DC, ${s.levels}-level at ${f1(s.switching_frequency_hz / 1000)} kHz`,
+      `L1 ${uh(f.l1_h)} uH, L2 ${f.l2_h > 0 ? uh(f.l2_h) + " uH" : "none"}, C ${f1(f.c_f * 1e6)} uF per phase, resonance ${n0(f.f_res_hz)} Hz, ripple ${f1(f.ripple_pct)}%`];
+    for (const role of roles) {
+      lines.push(role === "inverter" ? "Inverter-side reactor:" : "Grid-side reactor:");
+      r[role].picked.forEach((d, i) => lines.push(`${i + 1}. ${d.material}, ${CONS[d.construction]}, ${d.turns} turns ${f1(d.foil_mm)} mm ${d.conductor} foil, ${n0(d.total_loss_w)} W, ${n0(d.mass_kg)} kg, ${n0(d.hot_c)} C hot spot, ${sizeName(d)}, EUR ${n0(d.cost.price_eur)} per set at ${n0(s.quantity)} sets`));
+    }
+    navigator.clipboard.writeText(lines.join("\n")).then(() => { $("copied").textContent = "Copied"; }, () => { $("copied").textContent = "Copy isn't allowed here"; });
+  };
+}
+
+async function go(e) {
+  if (e) e.preventDefault();
+  const spec = readForm(), costs = readCosts();
+  $("formErr").textContent = "";
+  save();
+  $("go").disabled = true; $("go").textContent = "Designing…";
+  $("out").innerHTML = `<p class="busy">Working out the ripple and the filter, then searching custom cores…<span class="prog"><i id="progBar"></i></span><span class="small" id="progTx" style="display:block;margin-top:4px"></span></p>`;
+  try {
+    const r = await search(spec, costs);
+    sel = {}; last = r; render(r);
+    if (r.errors && r.errors.length) $("formErr").textContent = "Check the specification: " + r.errors[0];
+    else if (e && window.innerWidth < 860) $("results").scrollIntoView({ block: "start" });
+  } catch (err) {
+    $("out").innerHTML = `<p class="err">The search stopped: ${esc(err.message || err)}</p>`;
+  } finally { $("go").disabled = false; $("go").textContent = "Design the filter"; }
+}
+
+$("f").addEventListener("submit", go);
+$("p1").onclick = () => { setForm(PRESETS.p1); go(); };
+$("p2").onclick = () => { setForm(PRESETS.p2); go(); };
+$("resetCosts").onclick = () => { setCosts(DC); save(); };
+for (const id of ["l1_uh", "l2_uh", "rank_by"]) $(id).addEventListener("input", syncDisabled);
+
+setForm(PRESETS.p1); setCosts(DC);
+restore();
+syncDisabled();
+worker = makeWorker();
+go();
+}
+</script>
+</body>
+</html>
