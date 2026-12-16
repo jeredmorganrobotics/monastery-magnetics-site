@@ -291,14 +291,16 @@ var MFTEngine = (function () {
     "materials.barrier_eur_per_m2": 25, "materials.coil_former_eur": 15, "materials.interlayer_insulation_eur_per_m2": 6,
     "materials.gap_spacer_eur": 0.8, "materials.frame_pct_of_core_mass": 10, "materials.frame_steel_eur_per_kg": 3.0,
     "materials.terminals_eur_per_winding_end": 15, "materials.thermal_switch_eur": 12, "materials.impregnation_eur_per_kg": 1.5,
-    "labour_minutes.core_min_per_kg_ferrite": 1.5, "labour_minutes.core_min_per_kg_cut_core": 0.5,
-    "labour_minutes.gap_min_per_piece": 3, "labour_minutes.coil_setup_min": 10, "labour_minutes.coil_setup_min_per_kg": 0.15,
+    "labour_minutes.core_min_per_kg_ferrite": 3.0, "labour_minutes.core_min_per_kg_cut_core": 0.5,
+    "labour_minutes.gap_min_per_piece": 3, "labour_minutes.coil_setup_min": 10, "labour_minutes.coil_setup_min_per_kg": 0.3,
     "labour_minutes.barrier_min_per_limb": 8, "labour_minutes.barrier_min_per_kg": 0.1,
     "labour_minutes.litz_min_per_turn": 1.0, "labour_minutes.foil_min_per_turn": 1.2,
-    "labour_minutes.termination_min_per_end": 8, "labour_minutes.termination_min_per_kg": 0.05,
+    "labour_minutes.litz_min_per_turn_per_mm2": 0.02, "labour_minutes.foil_min_per_turn_per_mm2": 0.005,
+    "labour_minutes.termination_min_per_end": 15, "labour_minutes.termination_min_per_kg": 0.05,
     "labour_minutes.assembly_min": 15, "labour_minutes.assembly_min_per_kg": 0.25,
+    "labour_minutes.accessories_min": 20, "labour_minutes.accessories_min_per_kg": 0.3,
     "labour_minutes.impregnation_handling_min": 20, "labour_minutes.impregnation_min_per_kg": 0.3,
-    "labour_minutes.test_min": 30, "labour_minutes.test_min_per_kg": 0.4
+    "labour_minutes.test_min": 30, "labour_minutes.test_min_per_kg": 0.6
   };
 
   // ------------------------------------------------------------ waveforms
@@ -559,13 +561,14 @@ var MFTEngine = (function () {
     var impEur = d.mass_kg * c["materials.impregnation_eur_per_kg"];
     var materials = coreEur + cuEur + insEur + gapEur + frameEur + termEur + impEur;
     var perKg = d.kind === "ferrite" ? L("core_min_per_kg_ferrite") : L("core_min_per_kg_cut_core");
-    var turnMin = { litz: L("litz_min_per_turn"), foil: L("foil_min_per_turn") }, kg = d.mass_kg;
+    var turnMin = function (w) { return L(w.kind + "_min_per_turn") + w.a_cu * 1e6 * L(w.kind + "_min_per_turn_per_mm2"); }, kg = d.mass_kg;
     var minutes = d.core_mass_kg * perKg + d.gap_pieces * L("gap_min_per_piece")
       + limbs * 2 * (L("coil_setup_min") + kg * L("coil_setup_min_per_kg") / (2 * limbs))
       + limbs * L("barrier_min_per_limb") + kg * L("barrier_min_per_kg")
-      + d.n1 * turnMin[d.w1.kind] + d.n2 * turnMin[d.w2.kind]
+      + d.n1 * turnMin(d.w1) + d.n2 * turnMin(d.w2)
       + 4 * L("termination_min_per_end") + kg * L("termination_min_per_kg")
       + L("assembly_min") + kg * L("assembly_min_per_kg")
+      + L("accessories_min") + kg * L("accessories_min_per_kg")
       + L("impregnation_handling_min") + kg * L("impregnation_min_per_kg")
       + L("test_min") + kg * L("test_min_per_kg");
     var labour = minutes / 60 * c["labour.rate_eur_per_hour"];
