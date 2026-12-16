@@ -113,6 +113,7 @@ footer.band a{color:#E8E1D2}
 .mm-nav nav a[aria-current=page]{opacity:1;border-bottom-color:#DDA06C}
 .mm-ph{background:#F3E1C6;border-bottom:1px dashed #B0632A;padding:0 3px;font-family:"JetBrains Mono",monospace;font-size:.9em;color:#22242A}
 </style>
+<script data-goatcounter="https://monasterymagnetics.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
 <div class="mm-nav" role="banner"><div class="mm-in">
@@ -192,7 +193,7 @@ footer.band a{color:#E8E1D2}
 
 <section class="band send" aria-labelledby="sh"><div class="wrap">
   <h2 id="sh">Send us your request</h2>
-  <p class="fine" style="margin-top:8px">Add your details if you like, then copy the summary into an email to Monastery Magnetics at <a href="mailto:jered@monasterymagnetics.com">jered@monasterymagnetics.com</a>. Nothing you enter leaves this page until you send it yourself.</p>
+  <p class="fine" style="margin-top:8px">Add your details if you like, then copy the summary into an email to Monastery Magnetics at <a href="mailto:requests@monasterymagnetics.com">requests@monasterymagnetics.com</a>. Nothing you enter leaves this page until you send it yourself.</p>
   <div class="grid" style="margin-top:14px">
     <label class="f">Name<input id="c_name" autocomplete="name"></label>
     <label class="f">Company<input id="c_company" autocomplete="organization"></label>
@@ -984,7 +985,7 @@ $("copy").addEventListener("click", () => {
   updateSummary();
   const t = $("sum").textContent;
   try {
-    navigator.clipboard.writeText(t).then(() => { $("copied").textContent = "Copied. Paste it into an email to Monastery Magnetics."; },
+    navigator.clipboard.writeText(t).then(() => { $("copied").textContent = "Copied. Paste it into an email to requests@monasterymagnetics.com."; },
       () => { $("copied").textContent = "Copying isn't allowed here. Select the summary and copy it by hand."; });
   } catch (err) { $("copied").textContent = "Copying isn't allowed here. Select the summary and copy it by hand."; }
 });
@@ -1009,6 +1010,38 @@ worker = makeWorker();
 if (!restore()) setAnswers(F.DEFAULTS);
 go();
 }
+</script>
+<script id="mm-send-js">
+(function () {
+  // Sends the request summary to our requests inbox through the Web3Forms service, only when the visitor presses Send.
+  var KEY = "", btn = document.getElementById("mm-send"), msg = document.getElementById("copied");
+  if (!KEY || !btn || window.claude) return;
+  btn.hidden = false;
+  function val(id) { var e = document.getElementById(id); return e ? e.value.trim() : ""; }
+  btn.addEventListener("click", function () {
+    if (typeof updateSummary === "function") updateSummary();
+    var email = val("c_email");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      msg.textContent = "Add your email address above so we can reply."; document.getElementById("c_email").focus(); return;
+    }
+    var who = [val("c_name"), val("c_company")].filter(Boolean).join(", ");
+    var body = { access_key: KEY, subject: document.title.split(" · ")[0] + " from " + (who || email),
+      from_name: who || email, email: email, replyto: email, message: document.getElementById("sum").textContent,
+      page: location.pathname, botcheck: "" };
+    btn.disabled = true; msg.textContent = "Sending…";
+    fetch("https://api.web3forms.com/submit", { method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return r.ok && j.success; }); })
+      .then(function (ok) {
+        btn.disabled = false;
+        if (ok) {
+          msg.textContent = "Sent. Thank you, we will reply by email.";
+          if (window.goatcounter && window.goatcounter.count)
+            window.goatcounter.count({ path: "request-sent" + location.pathname.replace(/\.html$/, ""), title: "Request sent", event: true });
+        } else msg.textContent = "That didn't go through. Copy the summary and email it to requests@monasterymagnetics.com instead.";
+      }, function () { btn.disabled = false; msg.textContent = "That didn't go through. Copy the summary and email it to requests@monasterymagnetics.com instead."; });
+  });
+})();
 </script>
 </body>
 </html>
