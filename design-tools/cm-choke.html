@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Common-mode choke designer · Monastery Magnetics</title>
+<link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/fonts.css">
+<meta name="claude:search" content="An interactive design-and-quote tool for the nanocrystalline common-mode chokes on the AC (grid) side and DC (PV string or battery) side of solar inverters and battery-storage converters, from a few amps to about 1 MW. Enter the current, the converter's DC link, switching frequency and modulation, the capacitance to earth and the inductance needed; it works out the common-mode voltage of the bridge, solves the earth-current loop harmonic by harmonic, checks saturation including leakage flux, core loss and temperature, and returns the best toroid designs with inductance, impedance, earth current, losses, mass, size and an estimated price in euros.">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#ecebf2);--mute:light-dark(#5d6170,#a3a6b8);
+--line:light-dark(#dfe1e8,#2a2c40);--panel:light-dark(#f4f5f8,#161829);--acc:light-dark(#1d2bd8,#8a93ff);
+--acc-ink:light-dark(#ffffff,#0d0e18);--cu:light-dark(#b8692e,#e0965a);--core:light-dark(#3a3d48,#5d6272);
+--warn:light-dark(#a8321e,#ff8a73);--ok:light-dark(#1f6b45,#6fd3a0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:500;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:clamp(24px,3vw,30px)}h3{font-size:20px}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header{border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:14px;margin-bottom:18px}
+.brand svg{flex:none}
+.lede{max-width:68ch;color:var(--mute);margin:12px 0 0}
+.note{display:inline-block;margin-top:14px;padding:6px 12px;border-radius:6px;background:var(--panel);font-size:14px;color:var(--ink)}
+.note b{color:var(--warn);font-weight:600}
+main .wrap{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+@media(max-width:860px){main .wrap{grid-template-columns:minmax(0,1fr)}}
+form{display:grid;gap:18px}
+fieldset{border:0;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 12px}
+legend{font-weight:600;font-size:15px;margin-bottom:8px;padding:0}
+label{display:grid;gap:3px;font-size:13px;color:var(--mute)}
+label.full,.full{grid-column:1/-1}
+input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:9px 10px;min-height:44px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible,.card:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.mats{display:flex;flex-wrap:wrap;gap:6px}
+.mats label{display:flex;align-items:center;gap:6px;padding:0 10px;min-height:40px;border:1px solid var(--line);border-radius:20px;color:var(--ink);font-size:14px;cursor:pointer}
+.mats input{width:auto;min-height:0;margin:0;accent-color:var(--acc)}
+.mats label:has(input:checked){border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.chk{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:14px;min-height:44px}
+.chk input{width:auto;min-height:0;accent-color:var(--acc)}
+button{font:inherit;font-weight:600;border-radius:6px;min-height:44px;padding:0 16px;cursor:pointer;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+button.go{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-size:16px}
+.presets{display:flex;flex-wrap:wrap;gap:8px}
+.presets button{font-weight:500;font-size:14px}
+.or{display:flex;align-items:end;justify-content:center;color:var(--mute);font-size:13px;padding-bottom:12px}
+details.costs{border-top:1px solid var(--line);padding-top:12px}
+details.costs summary{cursor:pointer;font-weight:600;font-size:15px;min-height:32px}
+details.costs fieldset{margin-top:10px}
+.small{font-size:13px;color:var(--mute)}
+.err{color:var(--warn);font-size:14px}
+.sum{display:flex;flex-wrap:wrap;gap:8px 28px;margin:6px 0 18px}
+.sum div{display:grid}.sum b{font-size:22px;font-weight:600}.sum span{font-size:13px;color:var(--mute)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.card{text-align:left;font-weight:400;display:grid;gap:8px;align-content:start;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);min-height:0;height:100%}
+.card[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.card .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.card .rk{font-size:13px;color:var(--mute)}
+.card .pr{font-size:26px;font-weight:700;letter-spacing:-.01em}
+.card .nm{font-weight:600;line-height:1.3}
+.card .sb{font-size:13px;color:var(--mute);line-height:1.4}
+.bar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--panel)}
+.bar i{display:block;height:100%}
+.bar .c{background:var(--core)}.bar .w{background:var(--cu)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:13px}
+.kv dt{color:var(--mute)}.kv dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.hot.warm{color:var(--warn)}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--mute);margin:10px 0 0}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.detail{margin-top:28px;border-top:1px solid var(--line);padding-top:24px;display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:28px}
+@media(max-width:700px){.detail{grid-template-columns:minmax(0,1fr)}}
+.detail svg{width:100%;height:auto;max-width:300px;display:block}
+.facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px 24px;margin:14px 0 0}
+.facts div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:6px 0;font-size:14px}
+.facts span{color:var(--mute)}.facts b{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.cost{margin-top:20px}
+.cost .bar{height:22px;border-radius:4px}
+.segs{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:13px}
+.segs span i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.leaders{margin-top:24px;display:grid;gap:6px}
+.leaders button{display:flex;justify-content:space-between;gap:12px;text-align:left;font-weight:400;font-size:14px;width:100%}
+.leaders b{font-weight:600}
+.busy{color:var(--mute);font-size:15px;padding:30px 0}
+.pts{border-collapse:collapse;font-size:13px;margin-top:8px;font-variant-numeric:tabular-nums;width:100%}
+.pts th,.pts td{padding:4px 8px;border-bottom:1px solid var(--line);text-align:right}
+.pts th:first-child,.pts td:first-child{text-align:left}
+.pts th{color:var(--mute);font-weight:500}
+.pts tr.hl td{background:color-mix(in srgb,var(--cu) 14%,transparent)}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px 40px}
+footer h3{color:var(--ink);font-size:18px;margin-bottom:6px}
+footer ul{margin:0;padding-left:18px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:20px}
+@media (prefers-reduced-motion:no-preference){.card{transition:border-color .15s}}
+.fsum{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px 22px;margin:8px 0 6px;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.fsum div{display:grid}.fsum b{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}.fsum span{font-size:13px;color:var(--mute)}
+.role{margin-top:30px;padding-top:22px;border-top:1px solid var(--line)}
+.role h3{font-size:24px;margin-bottom:4px}
+.flag{color:var(--warn);font-size:14px;margin:6px 0 0}
+.prog{display:block;height:6px;border-radius:3px;background:var(--panel);overflow:hidden;max-width:420px;margin-top:6px}
+.prog i{display:block;height:100%;background:var(--acc);width:0}
+.detail svg{max-width:340px}
+.detail{grid-template-columns:minmax(0,340px) minmax(0,1fr)}
+.optrow{display:contents}.hide{display:none!important}
+.ops{border-collapse:collapse;font-size:13px;margin:10px 0 0;font-variant-numeric:tabular-nums;width:100%}
+.ops th,.ops td{padding:4px 8px;border-bottom:1px solid var(--line);text-align:right}
+.ops th{color:var(--mute);font-weight:500}
+</style>
+<style id="mm-brand">
+/* Monastery Magnetics brand layer: lapis, parchment, copper, ferrite, stone. */
+:root,:root[data-theme=dark]{color-scheme:light;
+--bg:#F4EFE4;--ink:#22242A;--mute:#5E5A52;--line:#D8CFBD;--panel:#EDE6D7;--zone:#EDE6D7;--field:#FBF8F1;
+--acc:#16264A;--acc-ink:#F4EFE4;--cu:#B0632A;--core:#3A3D48;--warn:#A8321E;--ok:#1F6B45;--strip:#16264A;--on:#F4EFE4}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+h1,h2,h3{font-family:"EB Garamond",Garamond,Georgia,serif!important;font-weight:500!important;letter-spacing:-.005em}
+h1{font-size:clamp(38px,5.5vw,58px)!important}
+legend{font:500 12px/1.4 "JetBrains Mono",ui-monospace,monospace!important;letter-spacing:.14em;text-transform:uppercase;color:#B0632A}
+.price b,.card .pr,.sum b{font-family:"EB Garamond",Georgia,serif!important;font-weight:500!important}
+header.band{background:#16264A;color:#F4EFE4;border-bottom:0;position:relative}
+header.band::after{content:"";position:absolute;left:max(4vw,16px);right:max(4vw,16px);bottom:14px;height:13px;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='13'%3E%3Cpath d='M1 13A11 11 0 0 1 23 13' fill='none' stroke='%23DDA06C' stroke-width='1.4'/%3E%3C/svg%3E") repeat-x left bottom;opacity:.8}
+header.band .wrap{padding-bottom:22px}
+header.band .lede,header.band p{color:#E2DCCF}
+header.band .note{background:#1E3160;color:#F4EFE4}
+header.band .note b{color:#DDA06C}
+header.band .mm-kicker{font:500 13px/1.4 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:#DDA06C;margin:0 0 12px}
+button.go,.go{background:#B0632A!important;border-color:#B0632A!important;color:#fff!important}
+button.go:hover,.go:hover{background:#97521F!important}
+.ghost{color:#16264A}
+footer.band{background:#22242A;color:#CFC8B8}
+footer.band h3{color:#DDA06C}
+footer.band a{color:#E8E1D2}
+.mm-nav{background:#16264A;color:#F4EFE4;padding:0 max(4vw,16px);border-bottom:1px solid rgba(221,160,108,.25)}
+.mm-in{max-width:1240px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;flex-wrap:wrap}
+.mm-lock{display:flex;align-items:center;gap:12px;color:#F4EFE4;text-decoration:none}
+.mm-lock svg{width:38px;height:27px;color:#DDA06C;flex:none}
+.mm-lock span{font:500 14px/1.05 "EB Garamond",Georgia,serif;letter-spacing:.2em;text-transform:uppercase}
+.mm-nav ul{display:flex;flex-wrap:wrap;gap:4px 22px;list-style:none;margin:0;padding:8px 0}
+.mm-nav nav a{color:#F4EFE4;text-decoration:none;font-size:15px;padding:6px 0;border-bottom:1px solid transparent;opacity:.88}
+.mm-nav nav a:hover{color:#DDA06C;opacity:1}
+.mm-nav nav a[aria-current=page]{opacity:1;border-bottom-color:#DDA06C}
+.mm-ph{background:#F3E1C6;border-bottom:1px dashed #B0632A;padding:0 3px;font-family:"JetBrains Mono",monospace;font-size:.9em;color:#22242A}
+</style>
+</head>
+<body>
+<div class="mm-nav" role="banner"><div class="mm-in">
+  <a class="mm-lock" href="../index.html" aria-label="Monastery Magnetics, home"><svg viewBox="0 2 120 82" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="5"><path d="M4 84V34A27 27 0 0 1 58 34V84"/><path d="M12 84V34A19 19 0 0 1 50 34V84"/><path d="M20 84V34A11 11 0 0 1 42 34V84"/><path d="M62 84V34A27 27 0 0 1 116 34V84"/><path d="M70 84V34A19 19 0 0 1 108 34V84"/><path d="M78 84V34A11 11 0 0 1 100 34V84"/></g></svg><span>Monastery<br>Magnetics</span></a>
+  <nav aria-label="Main"><ul>
+    <li><a href="../index.html">Overview</a></li>
+    <li><a href="../company.html">The company</a></li>
+    <li><a href="../tools.html" aria-current="page">Design tools</a></li>
+    <li><a href="../contact.html">Contact</a></li>
+    <li><a href="../investors.html">Investors</a></li>
+  </ul></nav>
+</div></div>
+<header class="band"><div class="wrap">
+  <p class="mm-kicker">Design tools · Beta · For engineers</p>
+  <h1>Common-mode choke designer</h1>
+  <p class="lede">For the common-mode choke on the AC (grid) side or the DC (PV string or battery) side of a solar inverter or battery-storage converter, from a few amps to the 1 MW class. Enter the current, the converter and the capacitance to earth. The page works out the common-mode voltage the bridge makes, solves the earth-current loop harmonic by harmonic with the core's frequency-dependent permeability, and designs nanocrystalline toroid chokes that do not saturate. It ranks them with inductance, impedance, earth current, losses, temperature, mass and a price in euros.</p>
+  <p class="note"><b>Beta. Estimates only.</b> Prices are budgetary estimates from placeholder cost assumptions, not quotations, and the models are not yet checked against parts built and measured in our own lab.</p>
+</div></header>
+
+<main class="band"><div class="wrap">
+<section aria-labelledby="specH">
+  <h2 id="specH" style="margin-bottom:14px">Specification</h2>
+  <div class="presets" style="margin-bottom:16px"><button type="button" id="p1">100 kW storage, AC side</button><button type="button" id="p2">50 kW PV string, DC side</button><button type="button" id="p3">1 MW storage, AC side</button></div>
+  <form id="f" novalidate>
+    <fieldset><legend>Choke</legend>
+      <label class="full">Where it sits<select id="application"><option value="ac3">AC side, three phases (3 windings)</option><option value="dc2">DC side, PV string or battery (2 windings)</option></select></label>
+      <label>Current per winding (A)<input id="current_a" type="number" inputmode="decimal" step="any" min="0.1"></label>
+      <label>Inductance at 10 kHz (mH)<input id="l_cm_min_mh" type="number" inputmode="decimal" step="any" min="0.001"></label>
+      <label class="full">Impedance at 150 kHz, at least (Ω)<input id="z_min_ohm_150khz" type="number" inputmode="decimal" step="any" min="0" placeholder="no requirement"></label>
+      <label class="full">Stage<select id="cm_source"><option value="inverter">Next to the bridge</option><option value="none">Later EMC stage</option></select></label>
+      <p class="small full" style="margin:0">Current is rms on the AC side, DC on the DC side. Next to the bridge, the choke takes the bridge's common-mode voltage. A later EMC stage, where an earlier stage takes it, is checked for leakage flux only, like a catalogue choke.</p>
+    </fieldset>
+    <fieldset class="src"><legend>Converter</legend>
+      <label>DC link (V)<input id="vdc_v" type="number" inputmode="decimal" step="any" min="1"></label>
+      <label>Grid, line to line (V)<input id="v_ll_rms" type="number" inputmode="decimal" step="any" min="1"></label>
+      <label>Switching frequency (kHz)<input id="fs_khz" type="number" inputmode="decimal" step="any" min="0.5"></label>
+      <label>Grid frequency (Hz)<input id="f1_hz" type="number" inputmode="decimal" step="any" min="1"></label>
+      <label>Bridge<select id="levels"><option value="2">2-level</option><option value="3">3-level (NPC, T-type)</option></select></label>
+      <label>Modulation<select id="modulation"><option value="svpwm">Space vector</option><option value="spwm">Sine</option></select></label>
+    </fieldset>
+    <fieldset class="src"><legend>Loop to earth</legend>
+      <label>Capacitance to earth (nF)<input id="ground_capacitance_nf" type="number" inputmode="decimal" step="any" min="0.1"></label>
+      <label>Loop resistance (Ω)<input id="loop_resistance_ohm" type="number" inputmode="decimal" step="any" min="0"></label>
+      <label class="full">Earth current limit (mA rms)<input id="max_ground_current_ma" type="number" inputmode="decimal" step="any" min="0" placeholder="report only"></label>
+      <p class="small full" style="margin:0">PV modules have roughly 50 to 150 nF per kWp to earth (more when wet); battery racks and Y capacitors add to it. Transformerless PV inverters up to 30 kVA trip at 300 mA residual current.</p>
+    </fieldset>
+    <fieldset><legend>Cores and cooling</legend>
+      <div class="mats full" id="mats"></div>
+      <label>Cores per stack, up to<input id="max_stack" type="number" inputmode="numeric" step="1" min="1" max="6"></label>
+      <label>Saturation margin (% of Bs)<input id="sat_pct" type="number" inputmode="decimal" step="any" min="30" max="95"></label>
+      <label>Ambient (°C)<input id="ambient_c" type="number" inputmode="decimal" step="any"></label>
+      <label>Hot spot allowed (°C)<input id="max_temp_c" type="number" inputmode="decimal" step="any"></label>
+      <label class="full">Air speed past the choke (m/s)<input id="air_speed_m_s" type="number" inputmode="decimal" step="any" min="0" placeholder="0 = still air"></label>
+      <label>Max outer diameter (mm)<input id="max_od_mm" type="number" inputmode="decimal" step="any" min="0" placeholder="no limit"></label>
+      <label>Max height (mm)<input id="max_height_mm" type="number" inputmode="decimal" step="any" min="0" placeholder="no limit"></label>
+      <p class="small full" style="margin:0">Nanocrystalline toroids in plastic cases, 16 to 500 mm across; the largest are made to order. VAC rates epoxy-coated cores for 120 °C continuous and plastic cases for 130 or 155 °C.</p>
+    </fieldset>
+    <fieldset><legend>Quote</legend>
+      <label>Quantity (pcs)<input id="quantity" type="number" inputmode="numeric" step="1" min="1"></label>
+      <label>Rank by<select id="rank_by"><option value="price">Lowest price</option><option value="loss">Lowest loss</option><option value="mass">Lightest</option></select></label>
+    </fieldset>
+    <details class="costs"><summary>Price assumptions (placeholders)</summary>
+      <fieldset>
+        <label>Labour (€/hour)<input id="c_labour" type="number" inputmode="decimal" step="any"></label>
+        <label>Margin (%)<input id="c_margin" type="number" inputmode="decimal" step="any"></label>
+        <label>Factory overhead (%)<input id="c_overhead" type="number" inputmode="decimal" step="any"></label>
+        <label>Scrap (%)<input id="c_scrap" type="number" inputmode="decimal" step="any"></label>
+        <label>Setup per order (€)<input id="c_setup" type="number" inputmode="decimal" step="any"></label>
+        <label>Nanocrystalline cores (€/kg)<input id="c_nano" type="number" inputmode="decimal" step="any"></label>
+        <label>Enamelled wire (€/kg)<input id="c_wire" type="number" inputmode="decimal" step="any"></label>
+        <label>Cable, per kg copper (€/kg)<input id="c_cable" type="number" inputmode="decimal" step="any"></label>
+        <p class="small full" style="margin:0">Every figure here is a guess until supplier quotes replace it.</p>
+        <button type="button" id="resetCosts" class="full">Reset price assumptions</button>
+      </fieldset>
+    </details>
+    <div id="formErr" class="err" role="alert"></div>
+    <button class="go" id="go" type="submit">Design the choke</button>
+  </form>
+</section>
+
+<section aria-labelledby="resH" id="results">
+  <h2 id="resH">Common-mode voltage and chokes</h2>
+  <div id="out" aria-live="polite"><p class="busy">Working out the common-mode voltage…</p></div>
+</section>
+</div></main>
+
+<footer class="band"><div class="wrap cols">
+  <div><h3>How the designs are worked out</h3>
+    <ul>
+      <li>The common-mode voltage is the average of the three bridge legs, worked out exactly from the switching instants of a 2-level or 3-level bridge with sine or space-vector PWM.</li>
+      <li>It drives a current through the choke and the capacitance to earth. The loop is solved harmonic by harmonic with the core's permeability at each frequency, so resonance is included. The core flux adds the leakage flux of the load current.</li>
+      <li>Permeability falls with frequency in nanocrystalline tape. The tool uses a relaxation model fitted to the maker's values at 10 and 100 kHz for five grades, from µ 5,000 to µ 100,000.</li>
+      <li>Core loss with the improved Steinmetz equation, one minor loop per switching period. Copper loss at the hot-spot temperature. Temperature from natural or forced convection plus radiation.</li>
+      <li>Windings sit in their own sectors, at most two layers, with a gap between them; heavy currents use cable, several in parallel above 300 mm².</li>
+    </ul></div>
+  <div><h3>How close it gets</h3>
+    <ul>
+      <li>Permeability model against VAC's 26 standard chokes: impedance at 100 kHz predicted from their inductances within 0.5% on average (spread 6%, worst 12%).</li>
+      <li>Grades against the FINEMET core tables: inside the catalogue's ±30%. Core sizes against VAC's table: within 8%.</li>
+      <li>The loop solution agrees with a step-by-step simulation within 1.5% (peak flux) and 0.05% (earth current).</li>
+      <li>For VAC's 63 to 110 A standard chokes the tool finds designs of about the same size and winding resistance.</li>
+      <li>Not included yet: winding capacitance (which limits the impedance above a few MHz), ferrite cores, 4-wire chokes with a neutral, common-mode capacitors to the DC midpoint.</li>
+    </ul></div>
+  <div><h3>About the prices</h3>
+    <p style="margin:0">Every cost figure is a placeholder until supplier quotes and our own labour and overhead figures replace it. The price is cores and cases, wire or cable, lugs, separators, base and varnish, plus labour, scrap, factory overhead and order setup, plus margin.</p>
+    <p class="small" style="margin-top:10px">Design preview, version 0.1</p></div>
+</div></footer>
+
+<script type="application/json" id="catalog">{}
+</script>
+<script id="engine">// Common-mode choke designer for solar inverters and battery-storage converters: a line-by-line
+// JavaScript port of the Python tool (../cmc/materials.py, waveform.py, design.py). All results are
+// estimates. See ../README.md.
+var CMCEngine = (function () {
+  "use strict";
+  var MU0 = 4e-7 * Math.PI, SIGMA = 5.670e-8, TWO_PI = 2 * Math.PI;
+  var RHO20 = 1.724e-8, ALPHA_CU = 0.00393, DENS_CU = 8960.0;
+
+  // ------------------------------------------------------------ materials
+  var COLE_A = 0.8, LOSS_SCALE = 80.0 / 57.856;
+  var LOSS = { k: 0.000384131650964337 * LOSS_SCALE, alpha: 1.20766039986774, beta: 1.64556336546660 };
+  var DENSITY = 7300.0, STACKING = 0.74;
+  var GRADES_DATA = [
+    ["Nano µ100k", 100000.0, 20000.0, 1.23, "FINEMET FT-3KS class: highest inductance, single-phase and low-unbalance filters"],
+    ["Nano µ70k", 70000.0, 15000.0, 1.23, "FINEMET FT-3KM / VITROPERM 500 F high-µ class: the common EMC grade"],
+    ["Nano µ50k field-annealed", 50000.0, 31000.0, 1.23, "FINEMET FT-3K50T class: flatter µ, better above 100 kHz"],
+    ["Nano µ27k", 27000.0, 17000.0, 1.23, "FINEMET FT-3KL / VITROPERM 500 F mid-µ class: three-phase, higher unbalance"],
+    ["Nano µ5k", 5000.0, 4900.0, 1.32, "FINEMET FT-8K50D / VITROPERM 250 F class: flat µ, hardest to saturate"]
+  ];
+  var CA = Math.cos(COLE_A * Math.PI / 2), SA = Math.sin(COLE_A * Math.PI / 2);
+  // 1 / (1 + (j f / fr)^A), as [re, im]
+  function muNorm(f, fr) {
+    var p = Math.pow(f / fr, COLE_A), re = 1 + p * CA, im = p * SA, d = re * re + im * im;
+    return [re / d, -im / d];
+  }
+  function fit(m10, m100) {
+    var r = m10 / m100, lo = 1e2, hi = 1e10;
+    for (var i = 0; i < 200; i++) {
+      var mid = Math.sqrt(lo * hi), rr = muNorm(1e4, mid)[0] / muNorm(1e5, mid)[0];
+      if (rr > r) lo = mid; else hi = mid;
+    }
+    var fr = Math.sqrt(lo * hi);
+    return [m10 / muNorm(1e4, fr)[0], fr];
+  }
+  var GRADES = {}, GRADE_NAMES = [];
+  GRADES_DATA.forEach(function (g) {
+    var x = fit(g[1], g[2]);
+    GRADES[g[0]] = { name: g[0], mu_i: x[0], f_r: x[1], bsat_t: g[3], what: g[4], mu10: g[1], mu100: g[2] };
+    GRADE_NAMES.push(g[0]);
+  });
+  function mu(g, f) {
+    if (f <= 0) return [g.mu_i, 0.0];
+    var m = muNorm(f, g.f_r);
+    return [g.mu_i * m[0], g.mu_i * m[1]];
+  }
+  function igseKi(k, alpha, beta) {
+    var n = 20000, s = 0.0;
+    for (var i = 0; i < n; i++) s += Math.pow(Math.abs(Math.cos((i + 0.5) / n * 2 * Math.PI)), alpha);
+    var integral = s / n * 2 * Math.PI * Math.pow(2, beta - alpha);
+    return k / (Math.pow(2 * Math.PI, alpha - 1) * integral);
+  }
+  var KI = igseKi(LOSS.k, LOSS.alpha, LOSS.beta);
+  function sineLoss(f, b) {
+    if (b <= 0 || f <= 0) return 0.0;
+    return LOSS.k * Math.pow(f, LOSS.alpha) * Math.pow(b, LOSS.beta);
+  }
+
+  // ------------------------------------------------------------ FFT (radix 2, in place)
+  var TW = {};
+  function twiddles(n) {
+    if (!TW[n]) {
+      var c = new Float64Array(n / 2), sn = new Float64Array(n / 2);
+      for (var k = 0; k < n / 2; k++) { c[k] = Math.cos(-2 * Math.PI * k / n); sn[k] = Math.sin(-2 * Math.PI * k / n); }
+      TW[n] = [c, sn];
+    }
+    return TW[n];
+  }
+  function fft(re, im, inverse) {
+    var n = re.length, i, j, k, len, tw = twiddles(n), tc = tw[0], ts = tw[1];
+    for (i = 1, j = 0; i < n; i++) {
+      var bit = n >> 1;
+      for (; j & bit; bit >>= 1) j ^= bit;
+      j ^= bit;
+      if (i < j) { var t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; }
+    }
+    for (len = 2; len <= n; len <<= 1) {
+      var half = len >> 1, step = n / len, sg = inverse ? -1 : 1;
+      for (i = 0; i < n; i += len) {
+        for (k = 0; k < half; k++) {
+          var a = i + k, b = a + half, wr = tc[k * step], wi = sg * ts[k * step];
+          var xr = re[b] * wr - im[b] * wi, xi = re[b] * wi + im[b] * wr;
+          re[b] = re[a] - xr; im[b] = im[a] - xi; re[a] += xr; im[a] += xi;
+        }
+      }
+    }
+  }
+  // rfft: returns [re, im] of length n/2+1, numpy convention (no scaling)
+  function rfft(v) {
+    var n = v.length, re = Float64Array.from(v), im = new Float64Array(n);
+    fft(re, im, false);
+    return [re.slice(0, n / 2 + 1), im.slice(0, n / 2 + 1)];
+  }
+  // Two inverse real FFTs at once (numpy irfft convention, imaginary parts of DC and Nyquist ignored).
+  function irfft2(ar, ai, br, bi, n) {
+    var re = new Float64Array(n), im = new Float64Array(n), h = n / 2, k;
+    for (k = 0; k <= h; k++) {
+      var arr = ar[k], aii = (k === 0 || k === h) ? 0 : ai[k], brr = br[k], bii = (k === 0 || k === h) ? 0 : bi[k];
+      re[k] = arr - bii; im[k] = aii + brr;                         // A + jB
+      if (k > 0 && k < h) { re[n - k] = arr + bii; im[n - k] = -aii + brr; }   // conj(A) + j conj(B)
+    }
+    fft(re, im, true);
+    for (k = 0; k < n; k++) { re[k] /= n; im[k] /= n; }
+    return [re, im];
+  }
+
+  // ------------------------------------------------------------ waveform
+  function modulationIndex(vll, vdc) { return Math.sqrt(2.0 / 3.0) * vll / (vdc / 2.0); }
+  function nSamples(fs, f1) {
+    var need = 64 * fs / f1, n = 8192;
+    while (n < need && n < 131072) n *= 2;
+    return n;
+  }
+  function cmVoltage(vll, vdc, f1, fs, levels, modulation) {
+    var m = modulationIndex(vll, vdc), limit = modulation === "svpwm" ? 2 / Math.sqrt(3) : 1.0;
+    if (m > limit) throw new Error("DC link too low: modulation index " + m.toFixed(3) + " is above " + limit.toFixed(3) +
+      ". Raise the DC link to at least " + Math.round(vdc * m / limit) + " V.");
+    var nPer = Math.max(Math.round(fs / f1), 3), T1 = 1.0 / f1, period = T1 / nPer, half = vdc / 2.0;
+    var tE = [0.0], integ = [0.0], acc = 0.0;
+    for (var k = 0; k < nPer; k++) {
+      var th = 2 * Math.PI * (k + 0.5) / nPer;
+      var refs = [0.0, 2 * Math.PI / 3, 4 * Math.PI / 3].map(function (p) { return m * Math.cos(th - p); });
+      if (modulation === "svpwm") {
+        var zs = (Math.max.apply(null, refs) + Math.min.apply(null, refs)) / 2;
+        refs = refs.map(function (r) { return r - zs; });
+      }
+      var e = [0.0, period];
+      refs.forEach(function (r) {
+        var d = levels === 2 ? (1.0 + r) / 2.0 : Math.abs(r);
+        e.push((1 - d) * period / 2, (1 + d) * period / 2);
+      });
+      e = e.map(function (x) { return Math.min(Math.max(x, 0.0), period); }).sort(function (a, b) { return a - b; });
+      e = e.filter(function (x, i) { return i === 0 || x !== e[i - 1]; });
+      var t0 = k * period;
+      for (var i = 0; i < e.length - 1; i++) {
+        var a = e[i], b = e[i + 1];
+        if (b - a <= 0) continue;
+        var mid = (a + b) / 2, s = 0.0;
+        for (var q = 0; q < 3; q++) {
+          var r = refs[q], d2, on;
+          if (levels === 2) {
+            d2 = (1.0 + r) / 2.0; on = (1 - d2) * period / 2 <= mid && mid < (1 + d2) * period / 2;
+            s += on ? 1.0 : -1.0;
+          } else {
+            d2 = Math.abs(r); on = (1 - d2) * period / 2 <= mid && mid < (1 + d2) * period / 2;
+            s += on ? (r < 0 || (r === 0 && 1 / r < 0) ? -1.0 : 1.0) : 0.0;
+          }
+        }
+        var v = s / 3.0 * half;
+        acc += v * (b - a);
+        tE.push(t0 + b); integ.push(acc);
+      }
+    }
+    var n = nSamples(fs, f1), out = new Float64Array(n), prev = 0.0, j = 0, dtb = T1 / n;
+    function interp(t) {
+      if (t <= tE[0]) return integ[0];
+      var last = tE.length - 1;
+      if (t >= tE[last]) return integ[last];
+      while (j < last && tE[j + 1] < t) j++;
+      while (j > 0 && tE[j] > t) j--;
+      // numpy.interp: right-closed search
+      var x0 = tE[j], x1 = tE[j + 1];
+      if (t === x1) return integ[j + 1];
+      return integ[j] + (integ[j + 1] - integ[j]) * (t - x0) / (x1 - x0);
+    }
+    for (var b2 = 0; b2 <= n; b2++) {
+      var tb = b2 / n * T1, ib = interp(tb);
+      if (b2 > 0) out[b2 - 1] = (ib - prev) / dtb;
+      prev = ib;
+    }
+    return { v: out, nPer: nPer };
+  }
+
+  // ------------------------------------------------------------ spec
+  var SIZES = [[16, 10, 6], [20, 12.5, 8], [25, 16, 10], [25, 20, 10], [30, 20, 10], [40, 25, 15], [40, 32, 15],
+    [45, 32, 15], [50, 40, 20], [60, 45, 20], [63, 50, 20], [75, 55, 20], [80, 63, 20], [100, 80, 20],
+    [102, 76, 25], [130, 100, 25], [140, 100, 30], [160, 130, 25], [194, 155, 25], [200, 160, 30],
+    [250, 200, 30], [300, 240, 35], [400, 320, 40], [500, 400, 50]];
+  var DEFAULT_SPEC = {
+    name: "Common-mode choke", application: "ac3", current_a: 150.0, cm_source: "inverter", v_ll_rms: 400.0, f1_hz: 50.0,
+    vdc_v: 750.0, fs_hz: 16000.0, levels: 2, modulation: "svpwm", ground_capacitance_nf: 470.0, loop_resistance_ohm: 10.0,
+    max_ground_current_ma: 0.0, l_cm_min_mh: 1.0, z_min_ohm_150khz: 0.0, grades: GRADE_NAMES.slice(), max_stack: 6,
+    max_layers: 2, sector_gap_mm: 8.0, case_mm: 2.5, sat_fraction: 0.70, current_densities: [2.5, 3.5, 5.0],
+    ambient_c: 50.0, max_temp_c: 120.0, air_speed_m_s: 0.0, max_od_mm: 0.0, max_height_mm: 0.0, quantity: 500,
+    rank_by: "price", results: 5
+  };
+  // Placeholder costs: ../../costs.ini (labour, overhead, margin) and ../costs_cmc.ini.
+  var DEFAULT_COSTS = {
+    "labour.rate_eur_per_hour": 10.0, "overhead.scrap_pct": 3.0, "overhead.factory_overhead_pct": 35.0,
+    "overhead.order_setup_eur": 150.0, "overhead.margin_pct": 25.0,
+    "core.nano_eur_per_kg": 40.0, "core.case_eur": 0.4, "core.case_eur_per_mm_od": 0.02,
+    "conductor.magnet_wire_eur_per_kg": 12.0, "conductor.cable_eur_per_kg": 16.0,
+    "materials.separator_eur": 0.5, "materials.base_eur": 2.0, "materials.base_eur_per_kg": 1.5,
+    "materials.varnish_eur_per_kg": 1.5, "materials.wire_end_eur": 0.3, "materials.lug_eur": 0.8, "materials.lug_eur_per_mm2": 0.01,
+    "labour_minutes.per_core": 2.0, "labour_minutes.winding_setup": 5.0, "labour_minutes.turn_wire": 0.15,
+    "labour_minutes.turn_cable": 0.6, "labour_minutes.turn_cable_per_mm2": 0.003, "labour_minutes.termination_wire": 1.5,
+    "labour_minutes.termination_lug": 5.0, "labour_minutes.mount": 5.0, "labour_minutes.mount_per_kg": 0.5,
+    "labour_minutes.varnish": 4.0, "labour_minutes.varnish_per_kg": 0.5, "labour_minutes.test": 4.0
+  };
+  function makeSpec(over) {
+    var s = JSON.parse(JSON.stringify(DEFAULT_SPEC));
+    for (var k in over) if (Object.prototype.hasOwnProperty.call(s, k) && over[k] !== undefined && over[k] !== null && over[k] !== "") s[k] = over[k];
+    ["current_a", "v_ll_rms", "f1_hz", "vdc_v", "fs_hz", "ground_capacitance_nf", "loop_resistance_ohm", "max_ground_current_ma",
+      "l_cm_min_mh", "z_min_ohm_150khz", "sector_gap_mm", "case_mm", "sat_fraction", "ambient_c", "max_temp_c", "air_speed_m_s",
+      "max_od_mm", "max_height_mm"].forEach(function (k) { s[k] = Number(s[k]); });
+    ["levels", "max_stack", "max_layers", "quantity", "results"].forEach(function (k) { s[k] = Math.trunc(Number(s[k])); });
+    s.current_densities = s.current_densities.map(Number);
+    return s;
+  }
+  function checkSpec(s) {
+    var e = [];
+    if (s.application !== "ac3" && s.application !== "dc2") e.push("Pick the AC side or the DC side.");
+    if (s.cm_source !== "inverter" && s.cm_source !== "none") e.push("Pick where the choke sits.");
+    if (s.levels !== 2 && s.levels !== 3) e.push("Levels must be 2 or 3.");
+    if (s.modulation !== "svpwm" && s.modulation !== "spwm") e.push("Pick a modulation.");
+    if (!(s.ground_capacitance_nf > 0)) e.push("Capacitance to earth must be above 0: the common-mode loop needs a path to earth.");
+    if (!(s.current_a > 0) || !(s.l_cm_min_mh > 0)) e.push("Current and inductance must be above 0.");
+    if (!(s.f1_hz > 0 && s.fs_hz > s.f1_hz)) e.push("Switching frequency must be above the grid frequency.");
+    if (!(s.vdc_v > 0 && s.v_ll_rms > 0)) e.push("Voltages must be above 0.");
+    if (!s.grades.length) e.push("Pick at least one core grade.");
+    s.grades.forEach(function (g) { if (!GRADES[g]) e.push("Unknown core grade " + g + "."); });
+    if (!s.current_densities.length) e.push("Pick at least one current density.");
+    return e;
+  }
+  function windings(s) { return s.application === "ac3" ? 3 : 2; }
+  function iPeak(s) { return s.current_a * (s.application === "ac3" ? Math.sqrt(2) : 1.0); }
+
+  // ------------------------------------------------------------ source
+  function makeSource(s) {
+    var cv = cmVoltage(s.v_ll_rms, s.vdc_v, s.f1_hz, s.fs_hz, s.levels, s.modulation), v = cv.v, n = v.length, nPer = cv.nPer;
+    var X = rfft(v), H = n / 2 + 1, f = new Float64Array(H), w = new Float64Array(H), zr = new Float64Array(H), zi = new Float64Array(H);
+    var hfStart = Math.max(Math.floor(nPer / 2), 1), C = s.ground_capacitance_nf * 1e-9;
+    for (var h = 0; h < H; h++) {
+      f[h] = h * s.f1_hz; w[h] = 2 * Math.PI * f[h];
+      if (h === 0) { zr[h] = s.loop_resistance_ohm; zi[h] = 0; }
+      else { zr[h] = s.loop_resistance_ohm; zi[h] = -1.0 / (w[h] * C); }
+    }
+    var periodOf = new Int32Array(n);
+    for (var i = 0; i < n; i++) periodOf[i] = Math.floor(i * nPer / n);
+    var sq = 0, pk = 0;
+    for (i = 0; i < n; i++) { sq += v[i] * v[i]; pk = Math.max(pk, Math.abs(v[i])); }
+    // switching-frequency volt-seconds
+    var lr = new Float64Array(H), li = new Float64Array(H);
+    for (h = hfStart; h < H; h++) { var ww = h === 0 ? 1.0 : w[h]; lr[h] = X[1][h] / ww; li[h] = -X[0][h] / ww; }
+    var lam = irfft2(lr, li, new Float64Array(H), new Float64Array(H), n)[0], lp = 0;
+    for (i = 0; i < n; i++) lp = Math.max(lp, Math.abs(lam[i]));
+    return { n: n, nPer: nPer, v: v, vr: X[0], vi: X[1], f: f, w: w, zr: zr, zi: zi, hfStart: hfStart, periodOf: periodOf,
+      mu: {}, v_rms: Math.sqrt(sq / n), v_pk: pk, lam_hf_pk: lp };
+  }
+  function muOf(src, g) {
+    if (!src.mu[g.name]) {
+      var H = src.f.length, r = new Float64Array(H), im = new Float64Array(H);
+      for (var h = 0; h < H; h++) { var m = mu(g, src.f[h]); r[h] = m[0]; im[h] = m[1]; }
+      src.mu[g.name] = [r, im];
+    }
+    return src.mu[g.name];
+  }
+  function loop(src, g, N, ae, le) {
+    var m = muOf(src, g), H = src.f.length, n = src.n, k = MU0 * N * N * ae / le;
+    var br = new Float64Array(H), bi = new Float64Array(H), hr = new Float64Array(H), hi = new Float64Array(H);
+    var p = 0, ampLf = new Float64Array(H), c = MU0 * N / le;
+    for (var h = 1; h < H; h++) {
+      // z = j w k mu + z_ext
+      var zr = -src.w[h] * k * m[1][h] + src.zr[h], zi = src.w[h] * k * m[0][h] + src.zi[h], d = zr * zr + zi * zi;
+      var ir = (src.vr[h] * zr + src.vi[h] * zi) / d, ii = (src.vi[h] * zr - src.vr[h] * zi) / d;
+      var q = ir * ir + ii * ii;
+      p += (h === H - 1) ? q : 2 * q;
+      var bR = c * (m[0][h] * ir - m[1][h] * ii), bI = c * (m[0][h] * ii + m[1][h] * ir);
+      br[h] = bR; bi[h] = bI;
+      if (h >= src.hfStart) { hr[h] = bR; hi[h] = bI; }
+      else ampLf[h] = 2 * Math.sqrt(bR * bR + bI * bI) / n;
+    }
+    var iRms = Math.sqrt(p) / n, t = irfft2(br, bi, hr, hi, n);
+    return { iRms: iRms, b: t[0], bHf: t[1], ampLf: ampLf };
+  }
+  function coreLossPerKg(src, f1, bHf, ampLf) {
+    var n = src.n, dt = 1.0 / (f1 * n), nPer = src.nPer, per = src.periodOf;
+    var bmax = new Float64Array(nPer).fill(-1e9), bmin = new Float64Array(nPer).fill(1e9), i;
+    for (i = 0; i < n; i++) { var k = per[i]; if (bHf[i] > bmax[k]) bmax[k] = bHf[i]; if (bHf[i] < bmin[k]) bmin[k] = bHf[i]; }
+    var a = LOSS.alpha, b = LOSS.beta, p = 0.0, swp = new Float64Array(nPer);
+    for (i = 0; i < nPer; i++) swp[i] = Math.pow(bmax[i] - bmin[i], b - a);
+    for (i = 0; i < n; i++) {
+      var db = (i + 1 < n ? bHf[i + 1] : bHf[0]) - bHf[i];
+      p += KI * Math.pow(Math.abs(db / dt), a) * swp[per[i]] * dt;
+    }
+    p *= f1;
+    for (var h = 1; h < ampLf.length; h++) if (ampLf[h] > 1e-7) p += sineLoss(h * f1, ampLf[h]);
+    return p;
+  }
+
+  // ------------------------------------------------------------ conductor and leakage
+  function conductor(iRms, j) {
+    var a = iRms / j;
+    if (a <= Math.PI * 4.0) {
+      var d = Math.sqrt(4 * a / Math.PI);
+      return { kind: "wire", area_mm2: a, n_par: 1, d_mm: d, do_mm: 1.03 * d + 0.06, j: j, label: d.toFixed(2) + " mm wire" };
+    }
+    var nPar = 8, opts = [1, 2, 3, 4, 6, 8];
+    for (var i = 0; i < opts.length; i++) if (a / opts[i] <= 300 || opts[i] === 8) { nPar = opts[i]; break; }
+    var ac = a / nPar, dcu = Math.sqrt(4 * ac / (Math.PI * 0.85)), t = ac <= 35 ? 1.0 : (ac <= 120 ? 1.4 : 1.8);
+    return { kind: "cable", area_mm2: a, n_par: nPar, d_mm: dcu, do_mm: dcu + 2 * t, j: j,
+      label: Math.round(ac) + " mm² cable" + (nPar > 1 ? " x " + nPar : "") };
+  }
+  function leakageDm(N, aGross, lw, mur) {
+    var dEff = Math.sqrt(4 * aGross / Math.PI), m = Math.max(lw / dEff, 1.01), s = Math.sqrt(m * m - 1);
+    var nd = (m / s * Math.log(m + s) - 1) / (m * m - 1), muApp = mur / (1 + nd * (mur - 1));
+    return MU0 * muApp * N * N * aGross / lw;
+  }
+
+  // ------------------------------------------------------------ thermal (as the LCL tool)
+  function hTotal(dt, len, air, ta) {
+    dt = Math.max(dt, 0.5);
+    var hn = 1.42 * Math.pow(dt / len, 0.25), hf = air > 0 ? 3.86 * Math.sqrt(air / len) : 0.0;
+    var hc = Math.pow(hn * hn * hn + hf * hf * hf, 1 / 3), ts = ta + dt + 273.15, tA = ta + 273.15;
+    return hc + 0.9 * SIGMA * (Math.pow(ts, 4) - Math.pow(tA, 4)) / dt;
+  }
+  function surfaceRise(p, area, len, air, ta) {
+    if (p <= 0) return 0.0;
+    var dt = 40.0;
+    for (var i = 0; i < 30; i++) {
+      var dn = p / (hTotal(dt, len, air, ta) * area);
+      if (Math.abs(dn - dt) < 0.05) return dn;
+      dt = 0.5 * dt + 0.5 * dn;
+    }
+    return dt;
+  }
+
+  // ------------------------------------------------------------ evaluate
+  function fmtSize(x) { return String(+x); }
+  function evaluate(s, src, g, size, stack, N, cond, costs, memo) {
+    var dOut = size[0], dIn = size[1], h = size[2], c = s.case_mm, W = windings(s);
+    var aG1 = (dOut - dIn) / 2 * h * 1e-6, ae = aG1 * STACKING * stack, aGross = aG1 * stack;
+    var le = Math.PI * (dOut + dIn) / 2 * 1e-3, hStack = stack * h + (stack - 1) * 1.0;
+    var rIn = dIn / 2 - c, dto = cond.do_mm, wturn = cond.n_par * dto;
+    var gapAng = s.sector_gap_mm / Math.max(rIn - dto / 2, 1e-3), theta = 2 * Math.PI / W - gapAng;
+    if (theta <= 0) return null;
+    var cap1 = rIn > dto ? Math.floor(theta * (rIn - dto / 2) / wturn) : 0;
+    var cap2 = rIn > 2 * dto ? Math.floor(theta * (rIn - 1.5 * dto) / wturn) : 0, layers;
+    if (N <= cap1) layers = 1;
+    else if (s.max_layers >= 2 && N <= cap1 + cap2) layers = 2;
+    else return null;
+    var hole = rIn - layers * dto;
+    if (hole < Math.max(0.25 * rIn, 3.0)) return null;
+    var odW = dOut + 2 * c + 2 * layers * dto, idW = 2 * hole, hW = hStack + 2 * c + 2 * layers * dto;
+    if (s.max_od_mm && odW > s.max_od_mm) return null;
+    if (s.max_height_mm && hW > s.max_height_mm) return null;
+    var l0 = MU0 * N * N * ae / le, mu10 = mu(g, 1e4), mu150 = mu(g, 1.5e5);
+    var l10 = l0 * mu10[0], z150 = 2 * Math.PI * 1.5e5 * l0 * Math.sqrt(mu150[0] * mu150[0] + mu150[1] * mu150[1]);
+    var lw = theta * (dOut + dIn) / 4 * 1e-3, lDm = leakageDm(N, aGross, lw, g.mu_i), bDm = lDm * iPeak(s) / (N * ae);
+    var bLim = s.sat_fraction * g.bsat_t;
+    var mk = g.name + "|" + size.join(",") + "|" + stack + "|" + N, bCm, iG, pCoreKg;
+    if (s.cm_source === "none") { bCm = 0.0; iG = 0.0; pCoreKg = 0.0; }
+    else {
+      var ent = memo && memo[mk];
+      if (!ent) {
+        var L = loop(src, g, N, ae, le), bm = 0;
+        for (var i = 0; i < L.b.length; i++) bm = Math.max(bm, Math.abs(L.b[i]));
+        ent = { b_cm: bm, i_g: L.iRms, b_hf: L.bHf, amp_lf: L.ampLf, p: null };
+        if (memo) memo[mk] = ent;
+      }
+      bCm = ent.b_cm; iG = ent.i_g;
+      if (bCm + bDm > bLim) pCoreKg = null;
+      else {
+        if (ent.p === null) ent.p = coreLossPerKg(src, s.f1_hz, ent.b_hf, ent.amp_lf);
+        pCoreKg = ent.p;
+      }
+    }
+    var bPk = bCm + bDm, fRes = 1 / (2 * Math.PI * Math.sqrt(l0 * g.mu_i * s.ground_capacitance_nf * 1e-9));
+    var coreKg = DENSITY * ae * le, saturated = pCoreKg === null, pCore = saturated ? 0.0 : pCoreKg * coreKg;
+    var w_ = (dOut - dIn) / 2 + 2 * c, hh = hStack + 2 * c, mlt = 0.0;
+    for (var t = 0; t < N; t++) { var lay = t < cap1 ? 1 : 2; mlt += 2 * (w_ + hh) + 2 * Math.PI * dto * (lay - 0.5); }
+    mlt = mlt / N * 1e-3;
+    var lead = 2 * 0.05, length = N * mlt + lead, aCu = cond.area_mm2 * 1e-6, cuKg = W * length * aCu * DENS_CU;
+    var iRms = s.current_a, tHot = s.ambient_c + 40, pCu = 0;
+    var area = (Math.PI * odW * hW + 2 * Math.PI / 4 * (odW * odW - idW * idW) + 0.5 * Math.PI * idW * hW) * 1e-6;
+    for (var it = 0; it < 3; it++) {
+      var r = RHO20 * (1 + ALPHA_CU * (tHot - 20)) * length / aCu;
+      pCu = W * iRms * iRms * r;
+      var rise = surfaceRise(pCore + pCu, area, hW * 1e-3, s.air_speed_m_s, s.ambient_c);
+      tHot = s.ambient_c + 1.1 * rise;
+    }
+    if (saturated) { pCore = null; tHot = null; }
+    var r20 = RHO20 * length / aCu, mass = coreKg + cuKg + stack * 0.0015 * dOut;
+    var d = { grade: g.name, size: size, size_label: fmtSize(dOut) + " x " + fmtSize(dIn) + " x " + fmtSize(h), stack: stack,
+      turns: N, cond: cond, layers: layers, windings: W, ae_cm2: ae * 1e4, le_cm: le * 100, l10_mh: l10 * 1e3, z150_ohm: z150,
+      l_dm_uh: lDm * 1e6, f_res_hz: fRes, b_cm_t: bCm, b_dm_t: bDm, b_pk_t: bPk, b_lim_t: bLim,
+      i_ground_ma: iG * 1e3, core_kg: coreKg, cu_kg: cuKg, mass_kg: mass, core_loss_w: pCore, cu_loss_w: pCu,
+      total_loss_w: saturated ? null : pCore + pCu, hot_c: tHot, r20_mohm: r20 * 1e3, dims_mm: [odW, idW, hW], mlt_mm: mlt * 1e3 };
+    var fails = [];
+    if (l10 < s.l_cm_min_mh * 1e-3) fails.push("inductance");
+    if (s.z_min_ohm_150khz && z150 < s.z_min_ohm_150khz) fails.push("impedance");
+    if (bPk > d.b_lim_t) fails.push("saturation");
+    if (s.max_ground_current_ma && s.cm_source !== "none" && d.i_ground_ma > s.max_ground_current_ma) fails.push("earth current");
+    if (!saturated && tHot > s.max_temp_c) fails.push("temperature");
+    d.fails = fails; d.ok = !fails.length;
+    d.cost = cost(d, costs, s.quantity);
+    return d;
+  }
+
+  // ------------------------------------------------------------ cost
+  function cost(d, c, qty) {
+    var dOut = d.size[0], W = d.windings, N = d.turns, cond = d.cond, cable = cond.kind === "cable";
+    var coreEur = d.core_kg * c["core.nano_eur_per_kg"] + d.stack * (c["core.case_eur"] + c["core.case_eur_per_mm_od"] * dOut);
+    var cuEur = d.cu_kg * (cable ? c["conductor.cable_eur_per_kg"] : c["conductor.magnet_wire_eur_per_kg"]);
+    var ends = 2 * W * cond.n_par;
+    var termEur = ends * (cable ? (c["materials.lug_eur"] + c["materials.lug_eur_per_mm2"] * cond.area_mm2 / cond.n_par) : c["materials.wire_end_eur"]);
+    var other = W * c["materials.separator_eur"] + c["materials.base_eur"] + d.mass_kg * c["materials.base_eur_per_kg"]
+      + d.mass_kg * c["materials.varnish_eur_per_kg"];
+    var materials = coreEur + cuEur + termEur + other;
+    var turnMin = cable ? (c["labour_minutes.turn_cable"] + c["labour_minutes.turn_cable_per_mm2"] * cond.area_mm2) : c["labour_minutes.turn_wire"];
+    var minutes = d.stack * c["labour_minutes.per_core"] + W * c["labour_minutes.winding_setup"]
+      + W * N * turnMin * (cable ? cond.n_par : 1)
+      + ends * (cable ? c["labour_minutes.termination_lug"] : c["labour_minutes.termination_wire"])
+      + c["labour_minutes.mount"] + d.mass_kg * c["labour_minutes.mount_per_kg"]
+      + c["labour_minutes.varnish"] + d.mass_kg * c["labour_minutes.varnish_per_kg"]
+      + c["labour_minutes.test"];
+    var labour = minutes / 60 * c["labour.rate_eur_per_hour"];
+    var direct = (materials + labour) * (1 + c["overhead.scrap_pct"] / 100);
+    var setup = c["overhead.order_setup_eur"] / Math.max(qty, 1);
+    var full = direct * (1 + c["overhead.factory_overhead_pct"] / 100) + setup;
+    var price = full * (1 + c["overhead.margin_pct"] / 100);
+    return { core_eur: coreEur, conductor_eur: cuEur, terminals_eur: termEur, other_eur: other, materials_eur: materials,
+      labour_h: minutes / 60, labour_eur: labour, scrap_eur: direct - (materials + labour),
+      overhead_eur: direct * c["overhead.factory_overhead_pct"] / 100, setup_eur: setup, margin_eur: price - full,
+      cost_eur: full, price_eur: price, materials_share: materials / price };
+  }
+
+  // ------------------------------------------------------------ search and rank
+  function search(s, src, costs, progress) {
+    var conds = s.current_densities.map(function (j) { return conductor(s.current_a, j); }), out = [], memo = {};
+    s.grades.forEach(function (gname, gi) {
+      if (progress) progress(gi, s.grades.length, gname);
+      var g = GRADES[gname], mu10 = mu(g, 1e4)[0];
+      SIZES.forEach(function (size) {
+        var dOut = size[0], dIn = size[1], h = size[2], le = Math.PI * (dOut + dIn) / 2 * 1e-3;
+        for (var stack = 1; stack <= s.max_stack; stack++) {
+          var ae = (dOut - dIn) / 2 * h * 1e-6 * STACKING * stack;
+          var nMin = Math.max(1, Math.ceil(Math.sqrt(s.l_cm_min_mh * 1e-3 * le / (MU0 * mu10 * ae)) - 1e-9));
+          if (s.z_min_ohm_150khz) {
+            var m150 = mu(g, 1.5e5), z1 = 2 * Math.PI * 1.5e5 * MU0 * ae / le * Math.sqrt(m150[0] * m150[0] + m150[1] * m150[1]);
+            nMin = Math.max(nMin, Math.ceil(Math.sqrt(s.z_min_ohm_150khz / z1) - 1e-9));
+          }
+          if (s.cm_source === "inverter") {
+            var nFlux = src.lam_hf_pk / (s.sat_fraction * g.bsat_t * ae);
+            nMin = Math.max(nMin, Math.trunc(0.6 * nFlux));
+          }
+          for (var ci = 0; ci < conds.length; ci++) {
+            var passed = 0;
+            var N = nMin;
+            for (var tries = 0; tries < 10; tries++) {
+              var d = evaluate(s, src, g, size, stack, N, conds[ci], costs, memo);
+              if (!d) break;
+              out.push(d);
+              if (d.ok) { passed++; if (passed >= 2) break; }
+              else if (d.fails.indexOf("temperature") >= 0 && d.fails.indexOf("saturation") < 0) break;
+              // flux falls about as 1/N: jump most of the way to the turns that bring it under the limit
+              if (d.fails.indexOf("saturation") >= 0) N = Math.max(N + 1, Math.trunc(0.9 * N * d.b_pk_t / d.b_lim_t));
+              else N += 1;
+            }
+          }
+        }
+      });
+    });
+    if (progress) progress(s.grades.length, s.grades.length, "");
+    return out;
+  }
+  var RANK = { price: function (d) { return d.cost.price_eur; }, loss: function (d) { return d.total_loss_w; },
+    mass: function (d) { return d.mass_kg; } };
+  function key(d) { return [d.grade, d.size_label, String(d.stack), String(d.turns), d.cond.j.toFixed(3)].join("|"); }
+  function cmp(f) {
+    return function (a, b) {
+      var x = f(a), y = f(b); if (x !== y) return x < y ? -1 : 1;
+      if (a.total_loss_w !== b.total_loss_w) return a.total_loss_w < b.total_loss_w ? -1 : 1;
+      var ka = key(a), kb = key(b); return ka < kb ? -1 : (ka > kb ? 1 : 0);
+    };
+  }
+  function rank(s, ds) {
+    var ok = ds.filter(function (d) { return d.ok; }), by = RANK[s.rank_by] || RANK.price;
+    ok.sort(cmp(by));
+    var picked = [], seen = {};
+    for (var i = 0; i < ok.length && picked.length < s.results; i++) {
+      var k = ok[i].size_label + "|" + ok[i].stack;
+      if (seen[k]) continue;
+      seen[k] = true; picked.push(ok[i]);
+    }
+    var extras = {};
+    if (ok.length) [["cheapest", RANK.price], ["lowest_loss", RANK.loss], ["lightest", RANK.mass]].forEach(function (x) {
+      var c = cmp(x[1]), best = ok[0];
+      for (var j = 1; j < ok.length; j++) if (c(ok[j], best) < 0) best = ok[j];
+      extras[x[0]] = best;
+    });
+    return { picked: picked, extras: extras, evaluated: ds.length, meeting: ok.length };
+  }
+  function failCounts(ds) {
+    var c = {};
+    ds.forEach(function (d) { d.fails.forEach(function (f) { c[f] = (c[f] || 0) + 1; }); });
+    return c;
+  }
+
+  function run(over, costs, progress) {
+    var s = makeSpec(over || {}), errs = checkSpec(s);
+    if (errs.length) return { spec: s, errors: errs };
+    costs = costs || DEFAULT_COSTS;
+    var src;
+    try { src = makeSource(s); } catch (e) { return { spec: s, errors: [e.message] }; }
+    var ds = search(s, src, costs, progress), r = rank(s, ds);
+    return { spec: s, errors: [], source: { v_rms: src.v_rms, v_pk: src.v_pk, lam_hf_pk: src.lam_hf_pk, n_per: src.nPer, n: src.n },
+      designs: ds, picked: r.picked, extras: r.extras, evaluated: r.evaluated, meeting: r.meeting, fails: failCounts(ds) };
+  }
+
+  return { run: run, makeSpec: makeSpec, DEFAULT_SPEC: DEFAULT_SPEC, DEFAULT_COSTS: DEFAULT_COSTS, GRADES: GRADES,
+    GRADE_NAMES: GRADE_NAMES, mu: mu };
+})();
+if (typeof module !== "undefined") module.exports = CMCEngine;
+</script>
+<script>
+{
+const E = CMCEngine;
+let worker = null, last = null, sel = 0, runId = 0;
+const GR = E.GRADE_NAMES;
+const PRESETS = {
+  p1: { application: "ac3", current_a: 150, l_cm_min_mh: 1, z_min_ohm_150khz: "", cm_source: "inverter", vdc_v: 750, v_ll_rms: 400,
+    fs_khz: 16, f1_hz: 50, levels: "2", modulation: "svpwm", ground_capacitance_nf: 470, loop_resistance_ohm: 10, max_ground_current_ma: "",
+    grades: GR, max_stack: 6, sat_pct: 70, ambient_c: 50, max_temp_c: 120, air_speed_m_s: "", max_od_mm: "", max_height_mm: "",
+    quantity: 500, rank_by: "price" },
+  p2: { application: "dc2", current_a: 75, l_cm_min_mh: 1, z_min_ohm_150khz: "", cm_source: "inverter", vdc_v: 720, v_ll_rms: 400,
+    fs_khz: 20, f1_hz: 50, levels: "3", modulation: "spwm", ground_capacitance_nf: 2500, loop_resistance_ohm: 10, max_ground_current_ma: 300,
+    grades: GR, max_stack: 6, sat_pct: 70, ambient_c: 60, max_temp_c: 120, air_speed_m_s: "", max_od_mm: "", max_height_mm: "",
+    quantity: 1000, rank_by: "price" },
+  p3: { application: "ac3", current_a: 840, l_cm_min_mh: 0.5, z_min_ohm_150khz: "", cm_source: "inverter", vdc_v: 1200, v_ll_rms: 690,
+    fs_khz: 4, f1_hz: 50, levels: "3", modulation: "svpwm", ground_capacitance_nf: 2000, loop_resistance_ohm: 5, max_ground_current_ma: "",
+    grades: GR, max_stack: 6, sat_pct: 70, ambient_c: 45, max_temp_c: 120, air_speed_m_s: 2, max_od_mm: "", max_height_mm: "",
+    quantity: 50, rank_by: "price" }
+};
+const DC = E.DEFAULT_COSTS;
+const COSTMAP = { c_labour: "labour.rate_eur_per_hour", c_margin: "overhead.margin_pct", c_overhead: "overhead.factory_overhead_pct",
+  c_scrap: "overhead.scrap_pct", c_setup: "overhead.order_setup_eur", c_nano: "core.nano_eur_per_kg",
+  c_wire: "conductor.magnet_wire_eur_per_kg", c_cable: "conductor.cable_eur_per_kg" };
+const NUMS = ["current_a", "l_cm_min_mh", "z_min_ohm_150khz", "vdc_v", "v_ll_rms", "f1_hz", "ground_capacitance_nf", "loop_resistance_ohm",
+  "max_ground_current_ma", "ambient_c", "max_temp_c", "air_speed_m_s", "max_od_mm", "max_height_mm"];
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const eur = x => "€" + x.toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+const n0 = x => Math.round(x).toLocaleString("en-US");
+const f1 = x => x.toFixed(1), f2 = x => x.toFixed(2);
+const chip = (id, v, t) => `<label><input type="checkbox" id="${id}" value="${esc(v)}">${esc(t)}</label>`;
+$("mats").innerHTML = GR.map((g, i) => chip("g" + i, g, g.replace("Nano ", "µ").replace("µµ", "µ "))).join("");
+
+function setForm(p) {
+  for (const k in p) {
+    if (k === "grades") GR.forEach((g, i) => { $("g" + i).checked = p.grades.includes(g); });
+    else if ($(k)) $(k).value = p[k];
+  }
+  sync();
+}
+function setCosts(c) { for (const id in COSTMAP) $(id).value = c[COSTMAP[id]]; }
+function num(id) { const v = $(id).value.trim(); return v === "" ? 0 : Number(v); }
+function readForm() {
+  const s = { application: $("application").value, cm_source: $("cm_source").value, fs_hz: num("fs_khz") * 1000,
+    levels: Number($("levels").value), modulation: $("modulation").value, grades: GR.filter((g, i) => $("g" + i).checked),
+    max_stack: Math.min(6, Math.max(1, Math.round(num("max_stack") || 6))), sat_fraction: (num("sat_pct") || 70) / 100,
+    quantity: Math.max(1, Math.round(num("quantity"))), rank_by: $("rank_by").value, results: 5 };
+  for (const k of NUMS) s[k] = num(k);
+  if (!s.f1_hz) s.f1_hz = 50;
+  return s;
+}
+function readCosts() {
+  const c = Object.assign({}, DC);
+  for (const id in COSTMAP) { const v = $(id).value.trim(); if (v !== "" && isFinite(Number(v))) c[COSTMAP[id]] = Number(v); }
+  return c;
+}
+function sync() {
+  const inv = $("cm_source").value === "inverter";
+  for (const el of document.querySelectorAll(".src")) el.classList.toggle("hide", !inv);
+}
+function formState() {
+  const s = {}; for (const el of $("f").querySelectorAll("input,select")) if (el.id) s[el.id] = el.type === "checkbox" ? el.checked : el.value;
+  return s;
+}
+function save() { try { localStorage.setItem("cm-choke-form-v1", JSON.stringify(formState())); } catch (e) {} }
+function restore() {
+  try {
+    const s = JSON.parse(localStorage.getItem("cm-choke-form-v1") || "null"); if (!s) return false;
+    for (const id in s) { const el = $(id); if (!el) continue; if (el.type === "checkbox") el.checked = s[id]; else el.value = s[id]; }
+    return true;
+  } catch (e) { return false; }
+}
+
+function makeWorker() {
+  try {
+    const src = $("engine").textContent + "\nonmessage=e=>{const id=e.data.id;" +
+      "try{const r=CMCEngine.run(e.data.spec,e.data.costs,(i,n,m)=>postMessage({id,p:[i,n,m]}));delete r.designs;postMessage({id,r});}" +
+      "catch(err){postMessage({id,err:String(err.message||err)});}};";
+    return new Worker(URL.createObjectURL(new Blob([src], { type: "text/javascript" })));
+  } catch (e) { return null; }
+}
+function showProgress(p) {
+  const [i, n, m] = p, el = $("progBar"), tx = $("progTx");
+  if (el) el.style.width = (100 * i / n).toFixed(0) + "%";
+  if (tx) tx.textContent = m;
+}
+function search(spec, costs) {
+  const id = ++runId;
+  return new Promise((res, rej) => {
+    if (worker) {
+      const t = setTimeout(() => { worker.terminate(); worker = null; search(spec, costs).then(res, rej); }, 180000);
+      worker.onmessage = e => {
+        if (e.data.id !== id) return;
+        if (e.data.p) { showProgress(e.data.p); return; }
+        clearTimeout(t);
+        if (e.data.err) rej(new Error(e.data.err)); else res(e.data.r);
+      };
+      worker.onerror = () => { clearTimeout(t); worker = null; search(spec, costs).then(res, rej); };
+      worker.postMessage({ id, spec, costs });
+    } else {
+      setTimeout(() => { try { const r = E.run(spec, costs); delete r.designs; res(r); } catch (e) { rej(e); } }, 30);
+    }
+  });
+}
+
+const gName = g => g.replace("Nano ", "Nanocrystalline ");
+const wName = d => `${d.windings} × ${d.turns} turn${d.turns > 1 ? "s" : ""} of ${d.cond.label.replace(" x ", " × ")}`;
+const coreName = d => `${d.stack > 1 ? d.stack + " × " : ""}${d.size_label.replace(/ x /g, " × ")} mm`;
+const sizeName = d => `${n0(d.dims_mm[0])} mm across × ${n0(d.dims_mm[2])} mm high`;
+
+function drawChoke(d) {
+  // Top view to scale: core in its case (grey ring), each winding in its own sector (copper), on the inside, top and outside.
+  const VW = 340, pad = 14, R = d.dims_mm[0] / 2, k = (VW / 2 - pad) / R, cx = VW / 2, cy = VW / 2;
+  const ro = (d.size[0] / 2 + 2.5) * k, ri = (d.size[1] / 2 - 2.5) * k, t = d.cond.do_mm * d.layers * k;
+  const th = 2 * Math.PI / d.windings, gap = 8 / Math.max(d.size[1] / 2 - 2.5 - d.cond.do_mm / 2, 1e-3), span = th - gap;
+  const arc = (r1, r2, a0, a1) => {
+    const p = (r, a) => `${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`, lg = a1 - a0 > Math.PI ? 1 : 0;
+    return `M${p(r2, a0)}A${r2.toFixed(1)},${r2.toFixed(1)} 0 ${lg} 1 ${p(r2, a1)}L${p(r1, a1)}A${r1.toFixed(1)},${r1.toFixed(1)} 0 ${lg} 0 ${p(r1, a0)}Z`;
+  };
+  let g = `<circle cx="${cx}" cy="${cy}" r="${((ro + ri) / 2).toFixed(1)}" fill="none" stroke="var(--core)" stroke-width="${(ro - ri).toFixed(1)}"/>`;
+  for (let w = 0; w < d.windings; w++) {
+    const a0 = -Math.PI / 2 + w * th + gap / 2, a1 = a0 + span;
+    g += `<path d="${arc(ri - t, ri, a0, a1)}" fill="var(--cu)"/><path d="${arc(ro, ro + t, a0, a1)}" fill="var(--cu)"/>`;
+  }
+  const cap = `${n0(d.dims_mm[0])} mm across, ${n0(d.dims_mm[1])} mm hole`;
+  return `<svg viewBox="0 0 ${VW} ${VW + 16}" role="img" aria-label="Top view of the choke, to scale: ${cap}">${g}<text x="${cx}" y="${VW + 10}" text-anchor="middle" font-size="12" fill="var(--mute)">${cap}</text></svg>`;
+}
+
+function card(d, i, maxLoss) {
+  return `<button type="button" class="card" data-i="${i}" aria-pressed="${sel === i}">
+    <div class="top"><span class="rk">Design ${i + 1}</span><span class="pr">${eur(d.cost.price_eur)}</span></div>
+    <div class="nm">${esc(gName(d.grade))}</div>
+    <div class="sb">${esc(coreName(d))}, ${esc(wName(d))}</div>
+    <div class="bar" title="core and copper loss"><i class="c" style="width:${(100 * d.core_loss_w / maxLoss).toFixed(1)}%"></i><i class="w" style="width:${(100 * d.cu_loss_w / maxLoss).toFixed(1)}%"></i></div>
+    <dl class="kv"><dt>At 10 kHz</dt><dd>${f2(d.l10_mh)} mH</dd><dt>Earth current</dt><dd>${d.i_ground_ma ? n0(d.i_ground_ma) + " mA" : "–"}</dd>
+    <dt>Loss</dt><dd>${f1(d.total_loss_w)} W</dd><dt>Mass</dt><dd>${f2(d.mass_kg)} kg</dd>
+    <dt>Hot spot</dt><dd class="hot${d.hot_c > last.spec.max_temp_c - 10 ? " warm" : ""}">${n0(d.hot_c)} °C</dd></dl>
+  </button>`;
+}
+
+function detail(d, s, name) {
+  const c = d.cost, P = c.price_eur;
+  const segs = [["Cores and cases", c.core_eur, "var(--core)"], [d.cond.kind === "cable" ? "Cable" : "Wire", c.conductor_eur, "var(--cu)"],
+    ["Lugs, separators, base, varnish", c.terminals_eur + c.other_eur, "#b9bcc6"],
+    ["Labour", c.labour_eur, "var(--acc)"], ["Scrap, overhead, setup", c.scrap_eur + c.overhead_eur + c.setup_eur, "color-mix(in srgb,var(--acc) 45%,var(--bg))"],
+    ["Margin", c.margin_eur, "var(--ok)"]];
+  const inv = s.cm_source === "inverter";
+  const facts = [["Core grade", d.grade.replace("Nano ", "")], ["Toroids", coreName(d)], ["Iron area", f2(d.ae_cm2) + " cm²"],
+    ["Windings", wName(d)], ["Current density", f1(d.cond.j) + " A/mm²"], ["Layers", d.layers],
+    ["Inductance at 10 kHz", f2(d.l10_mh) + " mH"], ["Impedance at 150 kHz", n0(d.z150_ohm) + " Ω"],
+    ["Leakage inductance", f1(d.l_dm_uh) + " µH per winding"], ["Winding resistance (20 °C)", f2(d.r20_mohm) + " mΩ"],
+    ["Flux, common mode", f2(d.b_cm_t) + " T"], ["Flux, leakage", f2(d.b_dm_t) + " T"],
+    ["Peak flux / limit", `${f2(d.b_pk_t)} / ${f2(d.b_lim_t)} T`], [inv ? "Earth current" : "Earth current", inv ? n0(d.i_ground_ma) + " mA rms" : "not checked"],
+    ["Loop resonance", inv ? n0(d.f_res_hz) + " Hz" : "–"], ["Core loss", f1(d.core_loss_w) + " W"],
+    ["Copper loss", f1(d.cu_loss_w) + " W"], ["Hot spot", n0(d.hot_c) + " °C"],
+    ["Mass", f2(d.mass_kg) + " kg"], ["Outside size", sizeName(d)],
+    ["Labour", f1(c.labour_h) + " h"], ["Materials share", n0(100 * c.materials_share) + "%"]];
+  return `<div class="detail" id="det">
+    <div>${drawChoke(d)}<p class="small" style="margin:6px 0 0">Top view: core in its case, each winding in its own sector.</p></div>
+    <div><h3>${esc(name)}: ${esc(gName(d.grade))}, ${eur(P)}</h3>
+      <p class="small" style="margin:6px 0 0">At ${n0(s.quantity)} pieces per order.</p>
+      <div class="facts">${facts.map(f => `<div><span>${f[0]}</span><b>${esc(f[1])}</b></div>`).join("")}</div>
+      <div class="cost"><div class="bar">${segs.map(x => `<i style="width:${(100 * x[1] / P).toFixed(2)}%;background:${x[2]}" title="${x[0]}"></i>`).join("")}</div>
+        <div class="segs">${segs.map(x => `<span><i style="background:${x[2]}"></i>${x[0]} ${eur(x[1])}</span>`).join("")}</div></div>
+    </div></div>`;
+}
+
+const FAIL = { inductance: "inductance", impedance: "impedance", saturation: "saturation", "earth current": "earth current", temperature: "temperature" };
+function render(r) {
+  if (r.errors && r.errors.length) { $("out").innerHTML = `<p class="err">${esc(r.errors.join(" "))}</p>`; return; }
+  const s = r.spec, src = r.source, inv = s.cm_source === "inverter";
+  const lab = { price: "price", loss: "total loss", mass: "mass" }[s.rank_by];
+  const side = s.application === "ac3" ? "AC side, 3 windings" : "DC side, 2 windings";
+  const items = inv ? [["Common-mode voltage, rms", n0(src.v_rms) + " V"], ["Peak", n0(src.v_pk) + " V"],
+    ["Volt-seconds at switching frequency", f2(src.lam_hf_pk * 1e3) + " mVs"], ["Switching periods per cycle", n0(src.n_per)]]
+    : [["Stage", "later EMC stage"], ["Checked", "leakage flux only"]];
+  let h = `<p class="small" style="margin:0">${n0(s.current_a)} A ${s.application === "ac3" ? "rms" : "DC"}, ${side}, at least ${s.l_cm_min_mh} mH at 10 kHz${inv ? `; ${s.levels}-level bridge, ${s.modulation === "svpwm" ? "space vector" : "sine"} PWM, ${n0(s.vdc_v)} V DC, ${f1(s.fs_hz / 1000)} kHz, ${n0(s.ground_capacitance_nf)} nF to earth` : ""}. Ranked by ${lab}.</p>
+    <div class="fsum">${items.map(x => `<div><b>${x[1]}</b><span>${x[0]}</span></div>`).join("")}</div>`;
+  if (!r.picked.length) {
+    const fc = Object.entries(r.fails || {}).sort((a, b) => b[1] - a[1]).map(x => `${FAIL[x[0]] || x[0]} (${n0(x[1])})`).join(", ");
+    $("out").innerHTML = h + `<p style="margin-top:20px">No design meets all the limits (${n0(r.evaluated)} tried; most common reasons: ${esc(fc)}). Try more cores per stack, a lower inductance, more air, a higher temperature limit, or larger size limits.</p>`;
+    return;
+  }
+  const maxLoss = Math.max(...r.picked.map(d => d.total_loss_w));
+  const leaders = [["Cheapest", r.extras.cheapest], ["Lowest loss", r.extras.lowest_loss], ["Lightest", r.extras.lightest]];
+  const shown = sel < r.picked.length ? r.picked[sel] : leaders[sel - r.picked.length][1];
+  const name = sel < r.picked.length ? "Design " + (sel + 1) : leaders[sel - r.picked.length][0];
+  h += `<div class="role"><p class="small" style="margin:0 0 10px">${n0(r.meeting)} of ${n0(r.evaluated)} designs meet the limits. Tap a design for details.</p>
+    <div class="cards">${r.picked.map((d, i) => card(d, i, maxLoss)).join("")}</div>
+    <div class="legend"><span><i style="background:var(--core)"></i>core loss</span><span><i style="background:var(--cu)"></i>copper loss</span></div>
+    <div class="leaders">${leaders.map((x, i) => `<button type="button" data-i="${r.picked.length + i}" aria-pressed="${sel === r.picked.length + i}"><span><b>${x[0]}:</b> ${esc(gName(x[1].grade))}, ${esc(coreName(x[1]))}, ${f1(x[1].total_loss_w)} W, ${f2(x[1].mass_kg)} kg</span><b>${eur(x[1].cost.price_eur)}</b></button>`).join("")}</div>
+    ${detail(shown, s, name)}</div>
+    <div class="tools"><button type="button" id="copy">Copy results as text</button><span id="copied" class="small" role="status"></span></div>`;
+  $("out").innerHTML = h;
+  for (const b of $("out").querySelectorAll("[data-i]")) b.onclick = () => {
+    sel = Number(b.dataset.i); render(last);
+    const det = $("det"); if (det && window.innerWidth < 860) det.scrollIntoView({ block: "start" });
+  };
+  $("copy").onclick = () => {
+    const lines = [`Common-mode choke designs (estimates, placeholder prices)`,
+      `${n0(s.current_a)} A, ${side}, at least ${s.l_cm_min_mh} mH at 10 kHz` + (inv ? `; ${s.levels}-level ${s.modulation.toUpperCase()}, ${n0(s.vdc_v)} V DC, ${f1(s.fs_hz / 1000)} kHz, ${n0(s.ground_capacitance_nf)} nF to earth` : "; later EMC stage"),
+      ...r.picked.map((d, i) => `${i + 1}. ${d.grade}, ${d.stack} x ${d.size_label} mm, ${d.windings} x ${d.turns} turns of ${d.cond.label}, ${f2(d.l10_mh)} mH at 10 kHz, ${f2(d.b_pk_t)} T peak, ${inv ? n0(d.i_ground_ma) + " mA earth current, " : ""}${f1(d.total_loss_w)} W, ${n0(d.hot_c)} C hot spot, ${f2(d.mass_kg)} kg, ${n0(d.dims_mm[0])} x ${n0(d.dims_mm[2])} mm, EUR ${n0(d.cost.price_eur)} at ${n0(s.quantity)} pcs`)];
+    navigator.clipboard.writeText(lines.join("\n")).then(() => { $("copied").textContent = "Copied"; }, () => { $("copied").textContent = "Copy isn't allowed here"; });
+  };
+}
+
+async function go(e) {
+  if (e) e.preventDefault();
+  const spec = readForm(), costs = readCosts();
+  $("formErr").textContent = "";
+  save();
+  $("go").disabled = true; $("go").textContent = "Designing…";
+  $("out").innerHTML = `<p class="busy">Working out the common-mode voltage, then searching toroid stacks…<span class="prog"><i id="progBar"></i></span><span class="small" id="progTx" style="display:block;margin-top:4px"></span></p>`;
+  try {
+    const r = await search(spec, costs);
+    sel = 0; last = r; render(r);
+    if (r.errors && r.errors.length) $("formErr").textContent = "Check the specification: " + r.errors[0];
+    else if (e && window.innerWidth < 860) $("results").scrollIntoView({ block: "start" });
+  } catch (err) {
+    $("out").innerHTML = `<p class="err">The search stopped: ${esc(err.message || err)}</p>`;
+  } finally { $("go").disabled = false; $("go").textContent = "Design the choke"; }
+}
+
+$("f").addEventListener("submit", go);
+for (const p of ["p1", "p2", "p3"]) $(p).onclick = () => { setForm(PRESETS[p]); go(); };
+$("resetCosts").onclick = () => { setCosts(DC); save(); };
+$("cm_source").addEventListener("input", sync);
+
+setForm(PRESETS.p1); setCosts(DC);
+restore();
+sync();
+worker = makeWorker();
+go();
+}
+</script>
+</body>
+</html>

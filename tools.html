@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Design tools · Monastery Magnetics</title>
-<meta name="claude:search" content="Index of free browser design tools for power magnetics, grouped by application: for EV charging and power supplies, a PFC choke designer, an LLC transformer designer and request forms, with validation tables against published designs; for solar and battery storage, a DC inductor designer for MPPT boost and battery buck-boost inductors, an LCL grid filter reactor designer and a medium-frequency DAB/CLLC transformer designer, with a common-mode choke tool marked coming soon. Branded engineering page in deep blue, parchment and copper.">
-<meta name="description" content="Monastery Magnetics design tools by application: PFC choke and LLC transformer designers and request forms for EV charging and power supplies, and solar and battery DC inductor, grid filter reactor and medium-frequency transformer designers, with a common-mode choke designer coming soon.">
+<meta name="claude:search" content="Index of free browser design tools for power magnetics, grouped by application: for EV charging and power supplies, a PFC choke designer, an LLC transformer designer and request forms, with validation tables against published designs; for solar and battery storage, a DC inductor designer for MPPT boost and battery buck-boost inductors, an LCL grid filter reactor designer and a medium-frequency DAB/CLLC transformer designer, and a common-mode choke designer, with a compact index of every tool at the top. Branded engineering page in deep blue, parchment and copper.">
+<meta name="description" content="Monastery Magnetics design tools by application: PFC choke and LLC transformer designers and request forms for EV charging and power supplies, and solar and battery DC inductor, grid filter reactor and medium-frequency transformer and common-mode choke designers.">
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/fonts.css">
 <link rel="stylesheet" href="assets/site.css">
@@ -23,15 +23,75 @@
 </div></header>
 
 <main>
-<section class="hero page band tight"><div class="wrap">
+<section class="hero page tools band tight"><div class="wrap">
   <div>
     <p class="label">Design tools · Beta</p>
-    <h1>The software behind the first working session</h1>
-    <p class="lede">Co-design starts with a calculation. These tools turn a converter specification into buildable designs, with losses, temperature, size and a price in euros, in seconds. They run in your browser and send nothing anywhere. They are grouped by application: the tools for EV charging and power supplies run today, the first tool for solar and battery storage is live, and the rest are being built.</p>
+    <h1>Design tools</h1>
+    <p class="lede">Turn a converter specification into buildable designs, with losses, temperature, size and a price in euros, in seconds. Everything runs in your browser and nothing is sent anywhere.</p>
   </div>
-</div>
-<div class="wrap"><div class="arcade" aria-hidden="true"></div></div>
-</section>
+</div></section>
+
+<section class="band tight toolix-band" aria-labelledby="ixH"><div class="wrap">
+  <h2 id="ixH" class="sr">All tools</h2>
+  <div class="toolix">
+    <div>
+      <p class="label"><a href="#solar">Solar &amp; battery storage</a></p>
+      <ul>
+        <li><a href="design-tools/dc-inductor.html"><b>DC inductor</b><span>MPPT boost and battery buck-boost inductors</span></a></li>
+        <li><a href="design-tools/lcl-reactor.html"><b>Grid filter reactor</b><span>LCL filter reactors, up to 1 MW</span></a></li>
+        <li><a href="design-tools/mf-transformer.html"><b>Medium-frequency transformer</b><span>DAB and CLLC isolation transformers, 20 kW to 1 MW</span></a></li>
+        <li><a href="design-tools/cm-choke.html"><b>Common-mode choke</b><span>Nanocrystalline chokes for the grid, PV and battery sides</span></a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="label"><a href="#ev">EV charging &amp; power supplies</a></p>
+      <ul>
+        <li><a href="design-tools/choke-designer.html"><b>PFC choke</b><span>Boost PFC chokes on about 1,800 real cores</span></a></li>
+        <li><a href="design-tools/llc-transformer.html"><b>LLC transformer</b><span>Resonant transformers, litz or foil</span></a></li>
+        <li><a href="design-tools/request-a-part.html"><b>Request a PFC choke</b><span>Plain-language form for buyers, with indicative prices</span></a></li>
+        <li><a href="design-tools/request-a-transformer.html"><b>Request an LLC transformer</b><span>Plain-language form for buyers, with indicative prices</span></a></li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="solar" aria-labelledby="solarH"><div class="wrap">
+  <p class="label">Available now · Beta</p>
+  <h2 id="solarH">Solar &amp; battery storage</h2>
+  <p style="margin-top:12px;max-width:46em">Storage converters and solar inverters need larger parts on different cores: steel, amorphous and nanocrystalline, often three-phase and air-cooled. We are extending the same design engine to cover them, so a specification or a change becomes a priced design in days. All four designers are live; if your part is not covered, send us your specification and we will run the design for you.</p>
+  <div class="grid g2">
+    <a class="card" href="design-tools/dc-inductor.html">
+      <span class="tag">Beta · For engineers</span>
+      <h3>DC inductor designer</h3>
+      <p>Boost inductors for solar MPPT stages and buck-boost inductors for battery-side DC/DC converters, single or interleaved. Every design is checked across the whole panel or battery voltage range, in both directions for a battery stage.</p>
+      <ul><li>Current limit and interleaved phases, as real strings and batteries run</li><li>Losses and ripple at every operating point, worst case highlighted</li><li>The same 1,800 cores and physics as the PFC choke designer</li><li>Price breakdown in euros, with adjustable cost assumptions</li></ul>
+      <span class="go">Open the designer →</span>
+    </a>
+    <a class="card" href="design-tools/lcl-reactor.html">
+      <span class="tag">Beta · For engineers</span>
+      <h3>Grid filter reactor designer</h3>
+      <p>Inverter-side and grid-side reactors for the LCL filters of storage converters and solar inverters, up to the 1 MW class. It sizes the whole filter from the real switching ripple, then designs custom reactors and prices the set of three phases.</p>
+      <ul><li>2-level or 3-level bridges, space vector or sine PWM</li><li>Steel, amorphous, nanocrystalline or powder cores, aluminium or copper foil</li><li>Natural or forced air, with hot-spot and size limits</li><li>Price breakdown in euros, with adjustable cost assumptions</li></ul>
+      <span class="go">Open the designer →</span>
+    </a>
+    <a class="card" href="design-tools/mf-transformer.html">
+      <span class="tag">Beta · For engineers</span>
+      <h3>Medium-frequency transformer designer</h3>
+      <p>For the isolation transformer in the DAB and CLLC converters that link batteries to the DC link, from about 20 kW to 1 MW. It works out the transformer currents across the battery range, then designs custom cores with litz or foil windings and an insulation barrier.</p>
+      <ul><li>DAB with phase-shift control, or CLLC at resonance</li><li>Ferrite, nanocrystalline or amorphous; shell or core type</li><li>Leakage checked against the series inductance, or used as it</li><li>Price breakdown in euros, with adjustable cost assumptions</li></ul>
+      <span class="go">Open the designer →</span>
+    </a>
+    <a class="card" href="design-tools/cm-choke.html">
+      <span class="tag">Beta · For engineers</span>
+      <h3>Common-mode choke designer</h3>
+      <p>For the common-mode choke on the grid side or the PV and battery side of a solar inverter or storage converter, up to the 1 MW class. It works out the common-mode voltage the bridge makes and the current it drives to earth, then designs nanocrystalline toroid chokes that do not saturate.</p>
+      <ul><li>2-level or 3-level bridges, space vector or sine PWM</li><li>Five nanocrystalline grades, µ 5,000 to µ 100,000, stacks of up to six toroids</li><li>Earth current, saturation with leakage flux, and temperature checked</li><li>Price breakdown in euros, with adjustable cost assumptions</li></ul>
+      <span class="go">Open the designer →</span>
+    </a>
+  </div>
+  <p class="note"><b>Estimates only.</b> Results come from public physics and published material data and loss curves, not yet from parts built and measured in our own lab. Prices use placeholder cost assumptions and are budgetary estimates, not quotations.</p>
+  <div class="actions" style="margin-top:28px"><a class="btn" href="contact.html">Send us a specification</a></div>
+</div></section>
 
 <section class="band" id="ev" aria-labelledby="evH"><div class="wrap">
   <p class="label">Available now · Beta</p>
@@ -101,40 +161,6 @@
   <p class="source">The browser designer and the request form use a line-by-line JavaScript port of the Python calculator. On 12 December 2026 they matched it design for design on six test specifications: the same cores, turns and wire, and prices to the cent.</p>
 </div></section>
 
-<section class="band" id="solar" aria-labelledby="solarH"><div class="wrap">
-  <p class="label">Three tools live · one more coming</p>
-  <h2 id="solarH">Solar &amp; battery storage</h2>
-  <p style="margin-top:12px;max-width:46em">Storage converters and solar inverters need larger parts on different cores: steel, amorphous and nanocrystalline, often three-phase and air-cooled. We are extending the same design engine to cover them, so a specification or a change becomes a priced design in days. The DC inductor, grid filter reactor and medium-frequency transformer designers are live; until the common-mode choke designer is ready, send us your specification and we will run the design for you.</p>
-  <div class="grid g2">
-    <a class="card" href="design-tools/dc-inductor.html">
-      <span class="tag">Beta · For engineers</span>
-      <h3>DC inductor designer</h3>
-      <p>Boost inductors for solar MPPT stages and buck-boost inductors for battery-side DC/DC converters, single or interleaved. Every design is checked across the whole panel or battery voltage range, in both directions for a battery stage.</p>
-      <ul><li>Current limit and interleaved phases, as real strings and batteries run</li><li>Losses and ripple at every operating point, worst case highlighted</li><li>The same 1,800 cores and physics as the PFC choke designer</li><li>Price breakdown in euros, with adjustable cost assumptions</li></ul>
-      <span class="go">Open the designer →</span>
-    </a>
-    <a class="card" href="design-tools/lcl-reactor.html">
-      <span class="tag">Beta · For engineers</span>
-      <h3>Grid filter reactor designer</h3>
-      <p>Inverter-side and grid-side reactors for the LCL filters of storage converters and solar inverters, up to the 1 MW class. It sizes the whole filter from the real switching ripple, then designs custom reactors and prices the set of three phases.</p>
-      <ul><li>2-level or 3-level bridges, space vector or sine PWM</li><li>Steel, amorphous, nanocrystalline or powder cores, aluminium or copper foil</li><li>Natural or forced air, with hot-spot and size limits</li><li>Price breakdown in euros, with adjustable cost assumptions</li></ul>
-      <span class="go">Open the designer →</span>
-    </a>
-    <a class="card" href="design-tools/mf-transformer.html">
-      <span class="tag">Beta · For engineers</span>
-      <h3>Medium-frequency transformer designer</h3>
-      <p>For the isolation transformer in the DAB and CLLC converters that link batteries to the DC link, from about 20 kW to 1 MW. It works out the transformer currents across the battery range, then designs custom cores with litz or foil windings and an insulation barrier.</p>
-      <ul><li>DAB with phase-shift control, or CLLC at resonance</li><li>Ferrite, nanocrystalline or amorphous; shell or core type</li><li>Leakage checked against the series inductance, or used as it</li><li>Price breakdown in euros, with adjustable cost assumptions</li></ul>
-      <span class="go">Open the designer →</span>
-    </a>
-    <div class="card">
-      <span class="tag lapis">Coming soon</span>
-      <h3>Common-mode choke designer</h3>
-      <p>Chokes that keep converter noise off the grid and the battery cables.</p>
-    </div>
-  </div>
-  <div class="actions" style="margin-top:28px"><a class="btn" href="contact.html">Send us a specification</a></div>
-</div></section>
 </main>
 
 <footer class="site-foot"><div class="wrap">
