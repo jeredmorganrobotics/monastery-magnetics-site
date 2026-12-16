@@ -297,11 +297,20 @@ footer.band a{color:#E8E1D2}
       (v("ds_notes") ? "\nNotes: " + v("ds_notes") : "") + "\nPage: " + location.href.split("#")[0] + "\n\n" + res;
     var sd = null;
     try { sd = window.mmSheetData && window.mmSheetData(); } catch (e) { sd = null; }
-    if (sd && window.MMSheet) { sd.extra = res; text = MMSheet.text(sd, window.mmWho()) + "\n\nPage: " + location.href.split("#")[0]; }
     btn.disabled = true; msg.textContent = "Sending…";
-    fetch("https://api.web3forms.com/submit", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ access_key: KEY, subject: tool + ": design from " + (who || email), from_name: who || email,
-        email: email, replyto: email, message: text, botcheck: "" }) })
+    // The readable sheet with a link that reopens it on our site, then the full engineering detail.
+    var ready = Promise.resolve(text);
+    if (sd && window.MMSheet) {
+      sd.date = MMSheet.today(); sd.ref = MMSheet.ref(sd);
+      ready = MMSheet.link(sd, window.mmWho()).catch(function () { return ""; }).then(function (l) {
+        sd.link = l; sd.extra = res; return MMSheet.text(sd, window.mmWho()) + "\n\nPage: " + location.href.split("#")[0];
+      });
+    }
+    ready.then(function (message) {
+      return fetch("https://api.web3forms.com/submit", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ access_key: KEY, subject: tool + ": design from " + (who || email), from_name: who || email,
+          email: email, replyto: email, message: message, botcheck: "" }) });
+    })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return r.ok && j.success; }); })
       .then(function (ok) {
         btn.disabled = false;
@@ -1270,7 +1279,7 @@ var MMSheet = (function () {
         doc.text(M + 58, 40, "MONASTERY", "T", 14, C.parch, null, 2.6);
         doc.text(M + 58, 57, "MAGNETICS", "T", 14, C.parch, null, 2.6);
         doc.text(PW - M, 36, "DESIGN SHEET", "B", 9, C.cuL, "right", 1.6);
-        doc.text(PW - M, 52, today(), "H", 9, C.parch, "right");
+        doc.text(PW - M, 52, d.date || today(), "H", 9, C.parch, "right");
         doc.text(PW - M, 66, "Reference " + R, "H", 9, C.parch, "right");
         doc.rect(0, 84, PW, 2.5, C.cu);
         y = 118;
@@ -1424,7 +1433,8 @@ var MMSheet = (function () {
     var kv = function (p) { L.push("  " + p[0] + ": " + p[1]); };
     L.push("MONASTERY MAGNETICS · DESIGN SHEET");
     L.push(d.title);
-    L.push("Reference " + R + " · " + today());
+    L.push("Reference " + R + " · " + (d.date || today()));
+    if (d.link) { L.push(""); L.push("View or download this design sheet: " + d.link); }
     if (who) {
       var f = [who.name, who.company].filter(Boolean).join(", ");
       if (f || who.email) L.push("From: " + [f, who.email].filter(Boolean).join(", "));
@@ -1468,6 +1478,27 @@ var MMSheet = (function () {
   function eff(lossW, powerW) { return powerW > 0 ? (100 * (1 - lossW / powerW)).toFixed(powerW / lossW > 1000 ? 3 : 2) + "%" : "–"; }
   function watts(w) { return w >= 100 ? Math.round(w).toLocaleString("en-US") + " W" : w.toFixed(1) + " W"; }
 
+  // A link that rebuilds the sheet on our website from data packed into the address. The data sits after
+  // the "#", which browsers never send to any server, so nothing is stored or logged anywhere.
+  // Only what the sheet shows travels: no engineering detail, and of the sender only name and company.
+  function b64(bytes) { var s = ""; for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+  function unb64(s) { var b = atob(s.replace(/-/g, "+").replace(/_/g, "/")), out = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) out[i] = b.charCodeAt(i); return out; }
+  function pipe(bytes, stream) { return new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer().then(function (b) { return new Uint8Array(b); }); }
+  function pack(d, who) {
+    var x = {}; for (var k in d) if (k !== "extra" && k !== "link") x[k] = d[k];
+    x.ref = d.ref || ref(d); x.date = d.date || today();
+    var w = who ? { name: who.name || "", company: who.company || "" } : null;
+    var raw = new TextEncoder().encode(JSON.stringify({ v: 1, d: x, w: w }));
+    if (typeof CompressionStream === "undefined") return Promise.resolve("j" + b64(raw));
+    return pipe(raw, new CompressionStream("deflate-raw")).then(function (z) { return "z" + b64(z); });
+  }
+  function unpack(s) {
+    var kind = s.charAt(0), bytes = unb64(s.slice(1));
+    var p = kind === "z" ? pipe(bytes, new DecompressionStream("deflate-raw")) : Promise.resolve(bytes);
+    return p.then(function (b) { var o = JSON.parse(new TextDecoder().decode(b)); return { d: o.d, who: o.w }; });
+  }
+  function link(d, who) { return pack(d, who).then(function (s) { return "https://" + SITE + "/design-tools/sheet.html#d=" + s; }); }
+
   function fileName(d) { return "monastery-magnetics-" + d.code.toLowerCase() + "-design-sheet-" + new Date().toLocaleDateString("en-CA") + ".pdf"; }
   function pdf(d, who) { var o = layout(d, who); return new Blob([o.doc.bytes(d.title)], { type: "application/pdf" }); }
 
@@ -1486,7 +1517,7 @@ var MMSheet = (function () {
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
   }
 
-  return { order: order, mass: mass, eff: eff, watts: watts, pdf: pdf, text: text, layout: layout, download: download, ref: ref, eur: eur, wrap: wrap, width: width };
+  return { pack: pack, unpack: unpack, link: link, today: today, order: order, mass: mass, eff: eff, watts: watts, pdf: pdf, text: text, layout: layout, download: download, ref: ref, eur: eur, wrap: wrap, width: width };
 })();
 if (typeof module !== "undefined") module.exports = MMSheet;
 
