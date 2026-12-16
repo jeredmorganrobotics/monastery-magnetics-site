@@ -204,6 +204,7 @@ footer.band a{color:#E8E1D2}
   <pre id="sum" aria-label="Request summary"></pre>
   <div class="row">
     <button type="button" class="go" style="width:auto" id="mm-send" hidden>Send this request</button>
+    <button type="button" class="ghost mm-pdf">Download design sheet (PDF)</button>
     <button type="button" class="ghost" id="copy">Copy summary</button>
     <button type="button" class="ghost" id="dl" hidden>Download as text</button>
     <span id="copied" aria-live="polite"></span>
@@ -959,6 +960,36 @@ function updateSummary() {
   $("sum").textContent = F.summary(readAnswers(), last && !last.errors.length ? last : null, readContact(), today());
 }
 
+// Design sheet (the website's PDF and request email): performance and main dimensions only, no turns or wire sizes.
+function sheetData() {
+  const r = last;
+  if (!r || (r.errors && r.errors.length) || !r.picks || !r.picks.length) return null;
+  const a = readAnswers(), N = k => Number(a[k]) || 0, P = N("output_power_w"), q = N("quantity"), proj = $("c_project").value.trim();
+  const kw = w => w >= 1000 ? `${+(w / 1000).toFixed(1)} kW` : `${n0(w)} W`;
+  const one = (p, i) => {
+    const x = p.info;
+    return { head: i === 0 ? "Recommended design" : p.role, price: x.price_eur, priceNote: `per unit, at ${n0(q)} a year`,
+      name: x.construction, sub: "Round copper wire winding",
+      tiles: [["Total loss", MMSheet.watts(x.loss_w)], ["Efficiency (choke only)", MMSheet.eff(x.loss_w, P)],
+        ["Weight", MMSheet.mass(x.mass_g / 1000)], ["Size", x.size], ["Hot spot", `${n0(x.hot_c)} °C`]],
+      facts: [["Inductance at peak current", `${n0(x.lpk_uh)} µH (needed ${n0(x.lreq_uh)} µH)`],
+        ["Inductance with no load", `${n0(x.l0_uh)} µH`], ["Core loss", MMSheet.watts(x.core_w)], ["Copper loss", MMSheet.watts(x.cu_w)],
+        ["Worst case at", `${x.worst_vac} line, full load`], ["Temperature rise", `${n0(x.rise_c)} °C`]].concat(p.why ? [["Why this one", p.why]] : []) };
+  };
+  return { code: "PFC", tool: "PFC choke request", kind: "PFC choke",
+    title: `PFC boost choke for a ${kw(P)} power supply`,
+    summary: `Boost inductor for power factor correction. The designs below meet your specification: the best on your priority first, then alternatives that trade it for something else.`,
+    reqs: (proj ? [["Project", proj]] : []).concat([["Output power", kw(P)], ["Input", `${N("vin_min")} to ${N("vin_max")} V AC, ${N("line_frequency_hz") || 50} Hz`],
+      ["Output", `${N("output_voltage_vdc")} V DC`], ["Switching frequency", `${N("fsw_khz")} kHz`],
+      ["Inductance", a.target === "inductance" ? `at least ${N("inductance_uh")} µH at full load` : `from ${N("ripple_pct")}% ripple at low line`],
+      ["Ambient", `${N("ambient_c")} °C`], ["Hottest allowed", `${N("max_temperature_c")} °C`],
+      ["Size limit", [N("max_width_mm") ? `${N("max_width_mm")} mm wide` : "", N("max_height_mm") ? `${N("max_height_mm")} mm high` : ""].filter(Boolean).join(", ") || "none"],
+      ["Quantity", `${n0(q)} a year`], ["Priority", F.LABELS[a.priority] || a.priority]]),
+    designs: r.picks.map(one),
+    notes: [`Size is ${r.picks[0].info.size_note}.`, `Losses and temperature are for the worse of low and high line at full load, at ${N("ambient_c")} °C ambient.`] };
+}
+window.mmSheetData = sheetData;
+
 async function go(e) {
   if (e) e.preventDefault();
   save();
@@ -1019,6 +1050,14 @@ go();
   if (!KEY || !btn || window.claude) return;
   btn.hidden = false;
   function val(id) { var e = document.getElementById(id); return e ? e.value.trim() : ""; }
+  function sheetText() {
+    // The readable design sheet first, then the full request summary the page shows.
+    var sum = document.getElementById("sum").textContent, d = null;
+    try { d = window.mmSheetData && window.mmSheetData(); } catch (e) { d = null; }
+    if (!d || !window.MMSheet) return sum;
+    d.extra = sum;
+    return MMSheet.text(d, window.mmWho());
+  }
   btn.addEventListener("click", function () {
     if (typeof updateSummary === "function") updateSummary();
     var email = val("c_email");
@@ -1027,7 +1066,7 @@ go();
     }
     var who = [val("c_name"), val("c_company")].filter(Boolean).join(", ");
     var body = { access_key: KEY, subject: document.title.split(" · ")[0] + " from " + (who || email),
-      from_name: who || email, email: email, replyto: email, message: document.getElementById("sum").textContent,
+      from_name: who || email, email: email, replyto: email, message: sheetText(),
       page: location.pathname, botcheck: "" };
     btn.disabled = true; msg.textContent = "Sending…";
     fetch("https://api.web3forms.com/submit", { method: "POST",
@@ -1041,6 +1080,388 @@ go();
             window.goatcounter.count({ path: "request-sent" + location.pathname.replace(/\.html$/, ""), title: "Request sent", event: true });
         } else msg.textContent = "That didn't go through. Copy the summary and email it to requests@monasterymagnetics.com instead.";
       }, function () { btn.disabled = false; msg.textContent = "That didn't go through. Copy the summary and email it to requests@monasterymagnetics.com instead."; });
+  });
+})();
+</script>
+<script id="mm-sheet-js">
+// Monastery Magnetics design sheet: a one- or two-page PDF, and the same content as plain text for email.
+// Made entirely in the visitor's browser; nothing is uploaded. Added to every designer and request form by skin.py.
+//
+// Each page supplies window.mmSheetData(), which returns null (no result yet) or:
+//   { code, tool, kind, title, summary, reqs: [[label, value]], designs: [design], notes: [text], extra: text }
+//   design = { head, name, sub, price, priceNote, tiles: [[label, value]], facts: [[label, value]] }
+// designs[0] is the design shown on the page (recommended unless the visitor picked another); the rest are alternatives.
+// Sheets carry performance and main dimensions only: no turns, wire or foil sizes, gaps or core part numbers.
+var MMSheet = (function () {
+  "use strict";
+  var WIDTHS = // Glyph widths (1/1000 em) of the PDF standard fonts for WinAnsi codes 32 to 255.
+    {"Helvetica":[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584,761,556,0,222,556,333,1000,556,556,333,1000,667,333,1000,0,611,0,0,222,222,333,333,350,556,1000,333,1000,500,333,944,0,500,667,278,333,556,556,556,556,260,556,333,737,370,556,584,333,737,333,400,584,333,333,333,556,537,278,333,333,365,556,834,834,834,611,667,667,667,667,667,667,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,500,556,556,556,556,278,278,278,278,556,556,556,556,556,556,556,584,611,556,556,556,556,500,556,500],"Helvetica-Bold":[278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584,761,556,0,278,556,500,1000,556,556,333,1000,667,333,1000,0,611,0,0,278,278,500,500,350,556,1000,333,1000,556,333,944,0,500,667,278,333,556,556,556,556,280,556,333,737,370,556,584,333,737,333,400,584,333,333,333,611,556,278,333,333,365,556,834,834,834,611,722,722,722,722,722,722,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,556,556,556,556,556,278,278,278,278,611,611,611,611,611,611,611,584,611,611,611,611,611,556,611,556],"Times-Roman":[250,333,408,500,500,833,778,180,333,333,500,564,250,333,250,278,500,500,500,500,500,500,500,500,500,500,278,278,564,564,564,444,921,722,667,667,722,611,556,722,722,333,389,722,611,889,722,722,556,722,667,556,611,722,722,944,722,722,611,333,278,333,469,500,333,444,500,444,500,444,333,500,500,278,278,500,278,778,500,500,500,500,333,389,278,500,500,722,500,500,444,480,200,480,541,761,500,0,333,500,444,1000,500,500,333,1000,556,333,889,0,611,0,0,333,333,444,444,350,500,1000,333,980,389,333,722,0,444,722,250,333,500,500,500,500,200,500,333,760,276,500,564,333,760,333,400,564,300,300,333,500,453,250,333,300,310,500,750,750,750,444,722,722,722,722,722,722,889,667,611,611,611,611,333,333,333,333,722,722,722,722,722,722,722,564,722,722,722,722,722,722,556,500,444,444,444,444,444,444,667,444,444,444,444,444,278,278,278,278,500,500,500,500,500,500,500,564,500,500,500,500,500,500,500,500]};
+  var FONT = { H: "Helvetica", B: "Helvetica-Bold", T: "Times-Roman" };
+  var WK = { H: WIDTHS["Helvetica"], B: WIDTHS["Helvetica-Bold"], T: WIDTHS["Times-Roman"] };
+  var EMAIL = "requests@monasterymagnetics.com", SITE = "monasterymagnetics.com";
+  var C = { lapis: [22, 38, 74], cu: [176, 99, 42], cuL: [221, 160, 108], ink: [34, 36, 42], mute: [94, 90, 82],
+    line: [216, 207, 189], parch: [244, 239, 228], panel: [237, 230, 215], white: [255, 255, 255] };
+
+  // Text to the PDF's WinAnsi encoding; characters it lacks get a plain spelling.
+  var SPELL = { "Ω": " ohm", "≈": "~", "≤": "<=", "≥": ">=", "−": "-", "→": "to", "Δ": "delta ", "√": "sqrt", "\u2009": " ", "\u202F": " " };
+  var HI = { 0x20AC: 0x80, 0x201A: 0x82, 0x0192: 0x83, 0x201E: 0x84, 0x2026: 0x85, 0x2020: 0x86, 0x2021: 0x87, 0x2030: 0x89,
+    0x0160: 0x8A, 0x2039: 0x8B, 0x0152: 0x8C, 0x017D: 0x8E, 0x2018: 0x91, 0x2019: 0x92, 0x201C: 0x93, 0x201D: 0x94, 0x2022: 0x95,
+    0x2013: 0x96, 0x2014: 0x97, 0x2122: 0x99, 0x0161: 0x9A, 0x203A: 0x9B, 0x0153: 0x9C, 0x017E: 0x9E, 0x0178: 0x9F };
+  function codes(s) {
+    s = String(s == null ? "" : s).replace(/ Ω/g, " ohm").replace(/[Ω≈≤≥−→Δ√\u2009\u202F]/g, function (c) { return SPELL[c]; });
+    var out = [];
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charCodeAt(i);
+      if (c >= 32 && c < 127) out.push(c); else if (c >= 160 && c <= 255) out.push(c);
+      else if (HI[c]) out.push(HI[c]); else if (c === 10 || c === 9) out.push(32); else out.push(63);
+    }
+    return out;
+  }
+  function width(s, f, size) {
+    var w = 0, cs = codes(s), t = WK[f];
+    for (var i = 0; i < cs.length; i++) w += t[cs[i] - 32] || 556;
+    return w * size / 1000;
+  }
+  function wrap(s, f, size, maxW) {
+    var out = [];
+    String(s == null ? "" : s).split("\n").forEach(function (para) {
+      var words = para.split(/\s+/).filter(Boolean), line = "";
+      if (!words.length) { out.push(""); return; }
+      words.forEach(function (w) {
+        var t = line ? line + " " + w : w;
+        if (width(t, f, size) <= maxW || !line) line = t; else { out.push(line); line = w; }
+      });
+      out.push(line);
+    });
+    return out;
+  }
+  function pstr(s) {
+    return "(" + codes(s).map(function (c) {
+      return c === 40 || c === 41 || c === 92 ? "\\" + String.fromCharCode(c) : String.fromCharCode(c);
+    }).join("") + ")";
+  }
+  function col(c) { return (c[0] / 255).toFixed(3) + " " + (c[1] / 255).toFixed(3) + " " + (c[2] / 255).toFixed(3); }
+
+  // A4 in points; y is measured from the top of the page, like the screen.
+  var PW = 595.28, PH = 841.89, M = 48;
+  function Doc() { this.pages = []; }
+  Doc.prototype.page = function () { var p = []; this.pages.push(p); this.cur = p; return p; };
+  Doc.prototype.rect = function (x, y, w, h, c) { this.cur.push(col(c) + " rg " + x.toFixed(2) + " " + (PH - y - h).toFixed(2) + " " + w.toFixed(2) + " " + h.toFixed(2) + " re f"); };
+  Doc.prototype.line = function (x1, y1, x2, y2, c, lw) {
+    this.cur.push(col(c) + " RG " + (lw || 0.5) + " w " + x1.toFixed(2) + " " + (PH - y1).toFixed(2) + " m " + x2.toFixed(2) + " " + (PH - y2).toFixed(2) + " l S");
+  };
+  Doc.prototype.text = function (x, y, s, f, size, c, align, spacing) {
+    var w = width(s, f, size) + (spacing ? spacing * Math.max(codes(s).length - 1, 0) : 0);
+    if (align === "right") x -= w; else if (align === "center") x -= w / 2;
+    this.cur.push("BT /" + f + " " + size + " Tf " + (spacing || 0) + " Tc " + col(c) + " rg " + x.toFixed(2) + " " + (PH - y).toFixed(2) + " Td " + pstr(s) + " Tj ET");
+    return w;
+  };
+  // The company mark: two sets of three nested arches (from mark.svg), drawn in a box of width w at (x, y).
+  Doc.prototype.mark = function (x, y, w, c) {
+    var s = w / 120, k = 0.5523, ops = [col(c) + " RG " + (5 * s).toFixed(2) + " w"];
+    var X = function (v) { return (x + v * s).toFixed(2); }, Y = function (v) { return (PH - y - (v - 2) * s).toFixed(2); };
+    [31, 89].forEach(function (cx) {
+      [27, 19, 11].forEach(function (r) {
+        ops.push(X(cx - r) + " " + Y(84) + " m " + X(cx - r) + " " + Y(34) + " l " +
+          X(cx - r) + " " + Y(34 - k * r) + " " + X(cx - k * r) + " " + Y(34 - r) + " " + X(cx) + " " + Y(34 - r) + " c " +
+          X(cx + k * r) + " " + Y(34 - r) + " " + X(cx + r) + " " + Y(34 - k * r) + " " + X(cx + r) + " " + Y(34) + " c " +
+          X(cx + r) + " " + Y(84) + " l S");
+      });
+    });
+    this.cur.push(ops.join(" "));
+  };
+  Doc.prototype.bytes = function (title) {
+    var objs = [], n = this.pages.length;
+    objs[1] = "<< /Type /Catalog /Pages 2 0 R >>";
+    var kids = []; for (var i = 0; i < n; i++) kids.push((7 + 2 * i) + " 0 R");
+    objs[2] = "<< /Type /Pages /Kids [" + kids.join(" ") + "] /Count " + n + " >>";
+    objs[3] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";
+    objs[4] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>";
+    objs[5] = "<< /Type /Font /Subtype /Type1 /BaseFont /Times-Roman /Encoding /WinAnsiEncoding >>";
+    objs[6] = "<< /Title " + pstr(title) + " /Author (Monastery Magnetics) /Producer (Monastery Magnetics design tools) >>";
+    for (var j = 0; j < n; j++) {
+      var body = this.pages[j].join("\n");
+      objs[7 + 2 * j] = "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + PW + " " + PH + "] /Resources << /Font << /H 3 0 R /B 4 0 R /T 5 0 R >> >> /Contents " + (8 + 2 * j) + " 0 R >>";
+      objs[8 + 2 * j] = "<< /Length " + body.length + " >>\nstream\n" + body + "\nendstream";
+    }
+    var out = "%PDF-1.4\n%\xE2\xE3\xCF\xD3\n", offs = [];
+    for (var k = 1; k < objs.length; k++) { offs[k] = out.length; out += k + " 0 obj\n" + objs[k] + "\nendobj\n"; }
+    var x = out.length;
+    out += "xref\n0 " + objs.length + "\n0000000000 65535 f \n";
+    for (k = 1; k < objs.length; k++) out += ("000000000" + offs[k]).slice(-10) + " 00000 n \n";
+    out += "trailer\n<< /Size " + objs.length + " /Root 1 0 R /Info 6 0 R >>\nstartxref\n" + x + "\n%%EOF\n";
+    var b = new Uint8Array(out.length);
+    for (k = 0; k < out.length; k++) b[k] = out.charCodeAt(k) & 255;
+    return b;
+  };
+
+  function today() { return new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }); }
+  function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36).toUpperCase().slice(-5); }
+  function eur(x) { return "€" + Number(x).toLocaleString("en-US", { minimumFractionDigits: x < 100 ? 2 : 0, maximumFractionDigits: x < 100 ? 2 : 0 }); }
+  // A reference that ties the PDF to the email: tool, date, and a short fingerprint of the design.
+  function ref(d) {
+    var x = d.designs && d.designs[0];
+    var y = new Date(), ds = String(y.getFullYear()).slice(2) + ("0" + (y.getMonth() + 1)).slice(-2) + ("0" + y.getDate()).slice(-2);
+    return "MM-" + d.code + "-" + ds + "-" + hash(JSON.stringify([d.reqs, x && x.name, x && x.facts, x && x.price]));
+  }
+
+  var STEPS = ["Send this sheet to " + EMAIL + ", or press Send on the design page, with your yearly quantity and timing.",
+    "Our engineers check the design against your full requirements and come back with any questions.",
+    "We send a formal quotation with price, lead time and a sample plan.",
+    "Samples are built and tested against your specification before series production."];
+  var STD_NOTES = ["Prices are indicative budget estimates in euros at the quantity shown, before VAT, shipping, samples and tooling. They are not an offer; a formal quotation follows our review.",
+    "Losses, temperatures, sizes and weights come from our design software. They have not yet been checked against parts wound and measured in our own lab, so treat them as good estimates.",
+    "This sheet shows performance and main dimensions. The detailed build (winding and core construction) stays with our engineers and is not part of this sheet."];
+
+  // Lay out the sheet. Page 1: requirements, recommended design, price, next steps. Page 2: alternatives, notes.
+  function layout(d, who) {
+    var doc = new Doc(), y = 0, R = d.ref || ref(d), CW = PW - 2 * M;
+    function header(first) {
+      doc.page();
+      if (first) {
+        doc.rect(0, 0, PW, 84, C.lapis);
+        doc.mark(M, 24, 46, C.cuL);
+        doc.text(M + 58, 40, "MONASTERY", "T", 14, C.parch, null, 2.6);
+        doc.text(M + 58, 57, "MAGNETICS", "T", 14, C.parch, null, 2.6);
+        doc.text(PW - M, 36, "DESIGN SHEET", "B", 9, C.cuL, "right", 1.6);
+        doc.text(PW - M, 52, today(), "H", 9, C.parch, "right");
+        doc.text(PW - M, 66, "Reference " + R, "H", 9, C.parch, "right");
+        doc.rect(0, 84, PW, 2.5, C.cu);
+        y = 118;
+      } else {
+        doc.rect(0, 0, PW, 34, C.lapis);
+        doc.mark(M, 9, 24, C.cuL);
+        doc.text(M + 32, 22, "MONASTERY MAGNETICS", "T", 10, C.parch, null, 1.6);
+        doc.text(PW - M, 22, d.kind + " · " + R, "H", 8.5, C.parch, "right");
+        doc.rect(0, 34, PW, 1.5, C.cu);
+        y = 66;
+      }
+    }
+    function ensure(h) { if (y + h > PH - 52) header(false); }
+    function heading(s) {
+      ensure(40);
+      doc.text(M, y, s, "T", 15, C.lapis);
+      doc.line(M, y + 6, PW - M, y + 6, C.line, 0.7);
+      y += 22;
+    }
+    function para(s, f, size, c, x, w, lead) {
+      wrap(s, f, size, w).forEach(function (l) { ensure(lead); doc.text(x, y, l, f, size, c); y += lead; });
+    }
+    // Two columns of label and value pairs, filled down the left column first, with a hairline under each row.
+    function pairs(list, x0, w) {
+      var cw = (w - 22) / 2, lw = cw * 0.5, half = Math.ceil(list.length / 2);
+      for (var i = 0; i < half; i++) {
+        var row = [list[i], list[i + half]].filter(Boolean), h = 0, cells = row.map(function (p) {
+          var L = wrap(p[0], "H", 8.5, lw - 6), V = wrap(p[1], "B", 9, cw - lw);
+          h = Math.max(h, L.length, V.length); return [L, V];
+        });
+        var rh = h * 11 + 5; ensure(rh);
+        cells.forEach(function (c, j) {
+          var x = x0 + j * (cw + 22);
+          c[0].forEach(function (l, k) { doc.text(x, y + 9 + k * 11, l, "H", 8.5, C.mute); });
+          c[1].forEach(function (l, k) { doc.text(x + lw, y + 9 + k * 11, l, "B", 9, C.ink); });
+          doc.line(x, y + rh, x + cw, y + rh, C.line, 0.4);
+        });
+        y += rh;
+      }
+    }
+
+    header(true);
+    doc.text(M, y, d.tool.toUpperCase(), "B", 8, C.cu, null, 1.3); y += 22;
+    wrap(d.title, "T", 22, CW).forEach(function (l) { doc.text(M, y, l, "T", 22, C.ink); y += 25; });
+    if (d.summary) { y += 1; para(d.summary, "H", 10, C.mute, M, CW, 13.5); }
+    var forWho = [who && who.name, who && who.company].filter(Boolean).join(", ");
+    if (forWho) { y += 3; doc.text(M, y, "Prepared for " + forWho, "B", 9.5, C.ink); y += 14; }
+    y += 8;
+
+    heading("What you asked for");
+    pairs(d.reqs, M, CW);
+    y += 18;
+
+    var x = d.designs[0];
+    heading(x.head || "Recommended design");
+    // The design panel: name and price on top, the headline figures as tiles, then the details.
+    var tiles = x.tiles.slice(0, 5), nameL = wrap(x.name, "T", 16, CW - 200), subL = x.sub ? wrap(x.sub, "H", 9, CW - 200) : [];
+    var top = 16 + nameL.length * 19 + subL.length * 12, boxH = Math.max(top, 60) + 62;
+    ensure(boxH + 10);
+    var by = y;
+    doc.rect(M, by, CW, boxH, C.parch);
+    doc.rect(M, by, 4, boxH, C.lapis);
+    var ty = by + 24;
+    nameL.forEach(function (l) { doc.text(M + 18, ty, l, "T", 16, C.ink); ty += 19; });
+    subL.forEach(function (l) { doc.text(M + 18, ty - 3, l, "H", 9, C.mute); ty += 12; });
+    doc.text(PW - M - 16, by + 34, eur(x.price), "T", 28, C.lapis, "right");
+    wrap(x.priceNote, "H", 8.5, 170).forEach(function (l, i) { doc.text(PW - M - 16, by + 50 + i * 11, l, "H", 8.5, C.mute, "right"); });
+    var tY = by + Math.max(top, 60) + 6, tw = (CW - 36) / tiles.length;
+    doc.line(M + 18, tY - 4, PW - M - 16, tY - 4, C.line, 0.6);
+    tiles.forEach(function (t, i) {
+      var tx = M + 18 + i * tw;
+      var fs = 13; while (fs > 9 && width(t[1], "B", fs) > tw - 8) fs -= 0.5;
+      doc.text(tx, tY + 22, t[1], "B", fs, C.ink);
+      wrap(t[0], "H", 8, tw - 8).slice(0, 2).forEach(function (l, k) { doc.text(tx, tY + 36 + k * 10, l, "H", 8, C.mute); });
+    });
+    y = by + boxH + 8;
+    pairs(x.facts, M, CW);
+    y += 18;
+
+    var stepH = STEPS.reduce(function (a, s) { return a + wrap(s, "H", 9.5, CW - 22).length * 13 + 3; }, 0);
+    ensure(stepH + 30);
+    heading("Next steps");
+    STEPS.forEach(function (s, i) {
+      var L = wrap(s, "H", 9.5, CW - 22);
+      doc.rect(M, y - 9, 13, 13, C.lapis);
+      doc.text(M + 6.5, y + 0.5, String(i + 1), "B", 8.5, C.white, "center");
+      L.forEach(function (l) { doc.text(M + 22, y, l, "H", 9.5, C.ink); y += 13; });
+      y += 3;
+    });
+
+    // Page 2: the alternatives side by side, then notes and assumptions. If page 1 already ran over, carry on there.
+    if (doc.pages.length === 1) header(false); else y += 24;
+    var ds = d.designs, alts = ds.length > 1;
+    heading(alts ? "Alternatives side by side" : "Other designs");
+    if (!alts) para("No other design met every limit and differed enough from the one on page 1 to be worth showing.", "H", 9.5, C.ink, M, CW, 13);
+    else {
+      var labels = [["Indicative price", null]], seen = {};
+      ds.forEach(function (z) { z.tiles.concat(z.facts).forEach(function (p) { if (!seen[p[0]]) { seen[p[0]] = 1; labels.push([p[0], 1]); } }); });
+      var lw = 118, cw = (CW - lw) / ds.length;
+      var val = function (z, lab) {
+        if (lab === "Indicative price") return eur(z.price);
+        var all = z.tiles.concat(z.facts);
+        for (var i = 0; i < all.length; i++) if (all[i][0] === lab) return all[i][1];
+        return "–";
+      };
+      var heads = ds.map(function (z, i) { return [wrap(i === 0 ? "On page 1" : z.head, "B", 8.5, cw - 10), wrap(z.name, "H", 8, cw - 10)]; });
+      var hh = Math.max.apply(null, heads.map(function (h) { return h[0].length * 10.5 + h[1].length * 10; })) + 12;
+      ensure(hh + 40);
+      doc.rect(M, y, CW, hh, C.lapis);
+      heads.forEach(function (h, i) {
+        var cx = M + lw + i * cw + 6, cy = y + 13;
+        h[0].forEach(function (l) { doc.text(cx, cy, l, "B", 8.5, i === 0 ? C.cuL : C.parch); cy += 10.5; });
+        h[1].forEach(function (l) { doc.text(cx, cy, l, "H", 8, C.parch); cy += 10; });
+      });
+      y += hh;
+      labels.forEach(function (lab, r) {
+        var cells = ds.map(function (z) { return wrap(val(z, lab[0]), r === 0 ? "B" : "H", 8.5, cw - 10); });
+        var L = wrap(lab[0], "H", 8.5, lw - 10);
+        var rh = Math.max(L.length, Math.max.apply(null, cells.map(function (c) { return c.length; }))) * 11 + 8;
+        ensure(rh);
+        if (r % 2 === 0) doc.rect(M, y, CW, rh, C.parch);
+        L.forEach(function (l, k) { doc.text(M + 6, y + 13 + k * 11, l, "H", 8.5, C.mute); });
+        cells.forEach(function (c, i) { c.forEach(function (l, k) { doc.text(M + lw + i * cw + 6, y + 13 + k * 11, l, r === 0 ? "B" : "H", 8.5, C.ink); }); });
+        y += rh;
+      });
+      doc.line(M, y, PW - M, y, C.line, 0.6);
+    }
+    y += 28;
+    heading("Notes and assumptions");
+    (d.notes || []).concat(STD_NOTES).forEach(function (s) {
+      var L = wrap(s, "H", 9, CW - 14); ensure(L.length * 12 + 5);
+      doc.rect(M + 1, y - 5, 3.5, 3.5, C.cu);
+      L.forEach(function (l) { doc.text(M + 14, y, l, "H", 9, C.ink); y += 12; });
+      y += 5;
+    });
+
+    // Footers, now that the page count is known.
+    var n = doc.pages.length;
+    doc.pages.forEach(function (p, i) {
+      doc.cur = p;
+      doc.line(M, PH - 40, PW - M, PH - 40, C.line, 0.6);
+      doc.text(M, PH - 27, "Indicative estimate, not a quotation.  Monastery Magnetics · " + SITE + " · " + EMAIL, "H", 7.5, C.mute);
+      doc.text(PW - M, PH - 27, "Page " + (i + 1) + " of " + n, "H", 7.5, C.mute, "right");
+    });
+    return { doc: doc, ref: R };
+  }
+
+  // The same content as readable plain text, for the email that reaches our requests inbox.
+  function text(d, who) {
+    var R = d.ref || ref(d), L = [], x = d.designs[0];
+    var kv = function (p) { L.push("  " + p[0] + ": " + p[1]); };
+    L.push("MONASTERY MAGNETICS · DESIGN SHEET");
+    L.push(d.title);
+    L.push("Reference " + R + " · " + today());
+    if (who) {
+      var f = [who.name, who.company].filter(Boolean).join(", ");
+      if (f || who.email) L.push("From: " + [f, who.email].filter(Boolean).join(", "));
+      if (who.notes) L.push("Their note: " + who.notes);
+    }
+    if (d.summary) { L.push(""); L.push(d.summary); }
+    L.push(""); L.push("WHAT THEY ASKED FOR"); d.reqs.forEach(kv);
+    L.push(""); L.push((x.head || "Recommended design").toUpperCase() + ": " + x.name);
+    if (x.sub) L.push("  " + x.sub);
+    L.push("  Indicative price: " + eur(x.price) + " " + x.priceNote);
+    x.tiles.concat(x.facts).forEach(kv);
+    if (d.designs.length > 1) {
+      L.push(""); L.push("ALTERNATIVES");
+      d.designs.slice(1).forEach(function (z) {
+        L.push("  " + z.head + ": " + z.name + " · " + eur(z.price) + " · " + z.tiles.map(function (t) { return t[0] + " " + t[1]; }).join(" · "));
+      });
+    }
+    L.push(""); L.push("NOTES");
+    (d.notes || []).forEach(function (s) { L.push("  - " + s); });
+    L.push("  - Indicative budget estimates from the design tool, not a quotation.");
+    if (d.extra) { L.push(""); L.push("ENGINEERING DETAIL (for our team; the customer's PDF leaves this out)"); L.push(d.extra); }
+    return L.join("\n");
+  }
+
+
+  // Helpers for the pages' sheet adapters.
+  // order: list of [head, design] as the page numbers them (sel indexes it); the one shown comes first,
+  // then up to three alternatives that are not the same design (key), in list order.
+  function order(list, shown, key) {
+    var first = list[shown] || list[0], out = [{ head: shown ? "Your chosen design (" + first[0].toLowerCase() + ")" : "Recommended design", d: first[1] }], seen = {};
+    seen[key(first[1])] = 1;
+    // Alternatives: the recommended one, then the leaders (cheapest, lowest loss, ...), then the other ranked designs.
+    var plain = function (x) { return /^Design \d/.test(x[0]); };
+    [list[0]].concat(list.filter(function (x) { return !plain(x); }), list.filter(plain)).forEach(function (x) {
+      if (out.length >= 4 || !x || !x[1]) return;
+      var k = key(x[1]); if (seen[k]) return; seen[k] = 1; out.push({ head: x[0], d: x[1] });
+    });
+    return out;
+  }
+  function mass(kg) { return kg < 1 ? "about " + Math.round(kg * 1000) + " g" : "about " + (kg < 10 ? kg.toFixed(1) : Math.round(kg).toLocaleString("en-US")) + " kg"; }
+  function eff(lossW, powerW) { return powerW > 0 ? (100 * (1 - lossW / powerW)).toFixed(powerW / lossW > 1000 ? 3 : 2) + "%" : "–"; }
+  function watts(w) { return w >= 100 ? Math.round(w).toLocaleString("en-US") + " W" : w.toFixed(1) + " W"; }
+
+  function fileName(d) { return "monastery-magnetics-" + d.code.toLowerCase() + "-design-sheet-" + new Date().toLocaleDateString("en-CA") + ".pdf"; }
+  function pdf(d, who) { var o = layout(d, who); return new Blob([o.doc.bytes(d.title)], { type: "application/pdf" }); }
+
+  // The Download button: a plain link when the page is opened on its own; claude.ai's download service inside its viewer.
+  function download(d, who, msg) {
+    var blob = pdf(d, who), name = fileName(d);
+    if (window.claude) {
+      window.claude.use("downloads").then(function (s) {
+        if (!s) throw new Error("no downloads");
+        return blob.arrayBuffer().then(function (b) { return s.save({ filename: name, data: new Uint8Array(b), mimeType: "application/pdf" }); });
+      }).catch(function () { if (msg) msg.textContent = "The download isn't available in this viewer. Open the page on its own to download."; });
+      return;
+    }
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+  }
+
+  return { order: order, mass: mass, eff: eff, watts: watts, pdf: pdf, text: text, layout: layout, download: download, ref: ref, eur: eur, wrap: wrap, width: width };
+})();
+if (typeof module !== "undefined") module.exports = MMSheet;
+
+(function () {
+  // Any button with the class mm-pdf downloads the sheet for the design on screen.
+  function v(id) { var e = document.getElementById(id); return e ? e.value.trim() : ""; }
+  window.mmWho = function () {
+    return { name: v("ds_name") || v("c_name"), company: v("ds_company") || v("c_company"), email: v("ds_email") || v("c_email"), notes: v("ds_notes") || v("c_notes") };
+  };
+  document.addEventListener("click", function (e) {
+    var b = e.target && e.target.closest ? e.target.closest(".mm-pdf") : null;
+    if (!b) return;
+    var msg = b.parentNode.querySelector("[role=status]"), d = null;
+    try { d = window.mmSheetData && window.mmSheetData(); } catch (err) { d = null; }
+    if (!d) { if (msg) msg.textContent = "Run the designer first, then download the sheet."; return; }
+    try {
+      MMSheet.download(d, window.mmWho(), msg);
+      if (msg) msg.textContent = "Design sheet downloaded.";
+      if (window.goatcounter && window.goatcounter.count)
+        window.goatcounter.count({ path: "sheet-downloaded" + location.pathname.replace(/\.html$/, ""), title: "Design sheet downloaded", event: true });
+    } catch (err) { if (msg) msg.textContent = "The sheet couldn't be made here. Use Copy instead."; }
   });
 })();
 </script>
