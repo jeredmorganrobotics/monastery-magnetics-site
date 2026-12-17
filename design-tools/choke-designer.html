@@ -337,11 +337,11 @@ var ChokeEngine = (function () {
 
   // Placeholder cost assumptions, copied from costs.ini.
   var DEFAULT_COSTS = {
-    "currency.eur_per_usd": 0.927, "cores.use_distributor_price": 1, "cores.distributor_to_volume_factor": 0.55,
-    "core_price_eur_per_kg.kool_mu": 18, "core_price_eur_per_kg.kool_mu_max": 20, "core_price_eur_per_kg.kool_mu_hf": 20,
-    "core_price_eur_per_kg.xflux": 15, "core_price_eur_per_kg.edge": 40, "core_price_eur_per_kg.high_flux": 45,
-    "core_price_eur_per_kg.mpp": 70, "core_price_eur_per_kg.other_powder": 25, "core_price_eur_per_kg.ferrite": 9,
-    "copper.magnet_wire_eur_per_kg": 12, "labour.rate_eur_per_hour": 10, "labour.toroid_seconds_per_turn": 3,
+    "currency.eur_per_usd": 0.921, "cores.use_distributor_price": 1, "cores.distributor_to_volume_factor": 0.55,
+    "core_price_eur_per_kg.kool_mu": 30, "core_price_eur_per_kg.kool_mu_max": 30, "core_price_eur_per_kg.kool_mu_hf": 30,
+    "core_price_eur_per_kg.xflux": 27, "core_price_eur_per_kg.edge": 120, "core_price_eur_per_kg.high_flux": 115,
+    "core_price_eur_per_kg.mpp": 200, "core_price_eur_per_kg.other_powder": 30, "core_price_eur_per_kg.ferrite": 12,
+    "copper.magnet_wire_eur_per_kg": 13.5, "labour.rate_eur_per_hour": 10, "labour.toroid_seconds_per_turn": 3,
     "labour.bobbin_seconds_per_turn": 1, "labour.handling_minutes": 3, "labour.test_minutes": 1.5,
     "extras.per_part_eur": 0.50, "extras.bobbin_eur": 0.40, "overhead.scrap_pct": 3,
     "overhead.factory_overhead_pct": 35, "overhead.order_setup_eur": 150, "overhead.margin_pct": 25
@@ -1020,6 +1020,56 @@ restore();
 $("ripple_pct").disabled = Number($("inductance_uh").value) > 0;
 worker = makeWorker();
 go();
+// Daily copper price (website/build/copper.js)
+// Daily copper price for the designers. The site's scheduled job (monastery-magnetics-site:
+// .github/workflows/copper-price.yml) writes data/copper.json once a day with the latest LME copper
+// cash settlement in euros. This script moves every copper-based cost on the page (magnet wire, cable,
+// copper foil, litz) by the change in the copper price per kg since the basis the cost files were set
+// on, then reruns the design. If the file cannot be read (offline, or the job has not run), the page
+// keeps its built-in figures and says which basis it uses.
+(function () {
+  "use strict";
+  var BASIS_EUR_PER_T = 11150.0, BASIS_DATE = "2026-12-04";
+  var KEYS = ["copper.magnet_wire_eur_per_kg", "conductor.magnet_wire_eur_per_kg", "conductor.cable_eur_per_kg",
+    "conductor_eur_per_kg.copper_foil", "materials.foil_eur_per_kg",
+    "litz_eur_per_kg.d_0.05", "litz_eur_per_kg.d_0.071", "litz_eur_per_kg.d_0.1", "litz_eur_per_kg.d_0.2"];
+  var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  function day(iso) { var p = iso.split("-"); return +p[2] + " " + MONTHS[+p[1] - 1] + " " + p[0]; }
+  function eurT(x) { return "€" + Math.round(x).toLocaleString("en-US"); }
+  var box = document.createElement("p");
+  box.id = "mm-copper";
+  box.className = "mm-copper";
+  box.style.cssText = "font-size:14px;color:#5E5A52;margin:10px 0 0";
+  function show(text) {
+    box.textContent = text;
+    var anchor = document.querySelector("details.costs");
+    if (anchor && !box.parentNode) anchor.parentNode.insertBefore(box, anchor);
+  }
+  show("Copper at " + eurT(BASIS_EUR_PER_T) + "/t (LME cash settlement, " + day(BASIS_DATE) + "). Prices move with copper.");
+  if (typeof fetch !== "function" || typeof DC === "undefined") return;
+  fetch("../data/copper.json", { cache: "no-cache" }).then(function (r) {
+    if (!r.ok) throw new Error(r.status);
+    return r.json();
+  }).then(function (c) {
+    var now = Number(c.eur_per_t);
+    if (!(now > 3000 && now < 40000) || !/^\d{4}-\d{2}-\d{2}$/.test(c.date || "")) return;
+    var delta = (now - BASIS_EUR_PER_T) / 1000, changed = false;
+    KEYS.forEach(function (k) {
+      if (!(k in DC)) return;
+      var old = DC[k], nv = Math.round((old + delta) * 100) / 100;
+      DC[k] = nv;
+      // Update the matching input on the price-assumptions panel unless the visitor typed their own figure.
+      if (typeof COSTMAP !== "undefined") for (var id in COSTMAP) {
+        var el = document.getElementById(id);
+        if (COSTMAP[id] === k && el && Number(el.value) === old) el.value = nv;
+      }
+      if (Math.abs(nv - old) >= 0.005) changed = true;
+    });
+    show("Copper at " + eurT(now) + "/t (LME cash settlement, " + day(c.date) + ", updated daily). Prices move with copper.");
+    window.mmCopper = { eur_per_t: now, date: c.date };
+    if (changed && typeof go === "function") go();
+  }).catch(function () { /* keep the built-in figures */ });
+})();
 }
 </script>
 <script id="mm-sheet-js">

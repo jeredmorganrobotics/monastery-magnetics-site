@@ -1,0 +1,30 @@
+# Once a day, fetch the latest LME copper price and update data/copper.json, which the design tools read.
+# If the fetch fails the file keeps its last good value (and its date); nothing else changes.
+name: Daily copper price
+on:
+  schedule:
+    - cron: "30 17 * * 1-5"   # 17:30 UTC on weekdays, after the LME and ECB publish
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency:
+  group: copper-price
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 tools/update_copper.py
+      - name: Commit if the price changed
+        run: |
+          if git diff --quiet -- data/copper.json; then echo "no change"; exit 0; fi
+          git config user.name "copper-price-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/copper.json
+          git commit -m "Copper price $(python3 -c 'import json;d=json.load(open("data/copper.json"));print(d["date"], d["eur_per_t"], "EUR/t")')"
+          git push
