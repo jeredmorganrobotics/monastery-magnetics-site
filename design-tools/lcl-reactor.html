@@ -880,6 +880,9 @@ var ReactorEngine = (function () {
     var filt = sizeFilter(s), mats = loadMaterials(s.materials, rawMats), out = { spec: s, errors: [], filter: filt };
     var roles = s.reactors === "both" ? ["inverter", "grid"] : [s.reactors];
     if (filt.l2_h <= 0) roles = roles.filter(function (r) { return r !== "grid"; });
+    // One order cost per filter set: a set with both reactors is one order, so each reactor carries its share.
+    var shared = {}; for (var k in costs) shared[k] = costs[k];
+    shared["overhead.order_setup_eur"] = costs["overhead.order_setup_eur"] / roles.length; costs = shared;
     roles.forEach(function (role, ri) {
       var L = makeLoad(role, s.grid_frequency_hz, filt.i_rated_a, role === "inverter" ? filt.l1_h : filt.l2_h, filt);
       var ds = search(s, L, costs, mats, progress ? function (i, n, m) { progress(ri, roles.length, i, n, m); } : null);
