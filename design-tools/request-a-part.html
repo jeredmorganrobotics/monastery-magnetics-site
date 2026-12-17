@@ -201,6 +201,7 @@ footer.band a{color:#E8E1D2}
     <label class="f">Project or product<input id="c_project"></label>
     <label class="f full">Anything else we should know (mounting, standards, insulation, timing)<textarea id="c_notes"></textarea></label>
   </div>
+  <div class="mm-tiers" hidden></div>
   <pre id="sum" aria-label="Request summary"></pre>
   <div class="row">
     <button type="button" class="go" style="width:auto" id="mm-send" hidden>Send this request</button>
@@ -238,7 +239,7 @@ var ChokeEngine = (function () {
     "copper.magnet_wire_eur_per_kg": 13.5, "labour.rate_eur_per_hour": 10, "labour.toroid_seconds_per_turn": 3,
     "labour.bobbin_seconds_per_turn": 1, "labour.handling_minutes": 3, "labour.test_minutes": 1.5,
     "extras.per_part_eur": 0.50, "extras.bobbin_eur": 0.40, "overhead.scrap_pct": 3,
-    "overhead.factory_overhead_pct": 35, "overhead.order_setup_eur": 150, "overhead.margin_pct": 25
+    "overhead.factory_overhead_pct": 35, "overhead.order_setup_eur": 3000, "overhead.margin_pct": 25
   };
 
   function r2(x) { return Number(x.toFixed(2)); }
@@ -750,6 +751,7 @@ var RequestForm = (function () {
       rise_c: w.temp_rise_c, hot_c: w.hot_c,
       worst_vac: w.op === d.low_line ? "low" : "high",
       price_eur: d.cost.price_eur,
+      fix_eur: d.cost.setup_eur * d.cost.price_eur / d.cost.cost_eur, // the order cost's share of the unit price
       ref: ref || null
     };
   }
@@ -968,7 +970,7 @@ function sheetData() {
   const kw = w => w >= 1000 ? `${+(w / 1000).toFixed(1)} kW` : `${n0(w)} W`;
   const one = (p, i) => {
     const x = p.info;
-    return { head: i === 0 ? "Recommended design" : p.role, price: x.price_eur, priceNote: `per unit, at ${n0(q)} a year`,
+    return { head: i === 0 ? "Recommended design" : p.role, price: x.price_eur, q: q, fix: x.fix_eur, priceNote: `per unit, at ${n0(q)} a year`,
       name: x.construction, sub: "Round copper wire winding",
       tiles: [["Total loss", MMSheet.watts(x.loss_w)], ["Efficiency (choke only)", MMSheet.eff(x.loss_w, P)],
         ["Weight", MMSheet.mass(x.mass_g / 1000)], ["Size", x.size], ["Hot spot", `${n0(x.hot_c)} °C`]],
@@ -1093,7 +1095,10 @@ go();
 //
 // Each page supplies window.mmSheetData(), which returns null (no result yet) or:
 //   { code, tool, kind, title, summary, reqs: [[label, value]], designs: [design], notes: [text], extra: text }
-//   design = { head, name, sub, price, priceNote, tiles: [[label, value]], facts: [[label, value]] }
+//   design = { head, name, sub, price, priceNote, q, fix, tiles: [[label, value]], facts: [[label, value]] }
+//   q is the order quantity the price is for, fix the share of the unit price that pays for the order itself
+//   (setup, buying, quality, paperwork: one fixed cost per production order, spread over q). From those two the
+//   sheet works out the price at each order-quantity tier: unit(Q) = price - fix + fix * q / Q.
 // designs[0] is the design shown on the page (recommended unless the visitor picked another); the rest are alternatives.
 // Sheets carry performance and main dimensions only: no turns, wire or foil sizes, gaps or core part numbers.
 var MMSheet = (function () {
@@ -1199,6 +1204,25 @@ var MMSheet = (function () {
     return b;
   };
 
+  // Price by order quantity. Each production order carries one fixed cost (overhead.order_setup_eur in costs.ini,
+  // about €3,000), so small lots cost more per part. The tier steps follow the part's value; each tier's price is
+  // worked out at its smallest quantity, so it holds for every quantity in the tier.
+  function tiers(x) {
+    if (!x) return null;
+    if (x.tiers) return x.tiers;
+    if (!(x.q > 0) || !(x.price > 0) || !(x.fix >= 0)) return null;
+    var base = Math.max(x.price - x.fix, 0), per = x.fix * x.q;
+    var Q = base >= 300 ? [1, 10, 50, 200] : base >= 30 ? [10, 50, 200, 1000] : [100, 500, 2000, 10000];
+    return Q.map(function (q, i) {
+      var u = base + per / q, r = u < 100 ? 100 : 1;
+      return [q, Q[i + 1] ? Q[i + 1] - 1 : 0, Math.round(u * r) / r];
+    });
+  }
+  function n0(v) { return Number(v).toLocaleString("en-US"); }
+  function tierLabel(t) { return t[1] ? n0(t[0]) + "–" + n0(t[1]) : n0(t[0]) + "+"; }
+  var TIER_NOTE = "Each production order carries a fixed cost for setup, buying, quality checks and paperwork, so the price per part falls as the order grows. Each tier is priced at its smallest quantity. Engineering for a new design and samples are quoted separately.";
+  function withTiers(d) { (d.designs || []).forEach(function (x) { var t = tiers(x); if (t) x.tiers = t; }); return d; }
+
   function today() { return new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }); }
   function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36).toUpperCase().slice(-5); }
   function eur(x) { return "€" + Number(x).toLocaleString("en-US", { minimumFractionDigits: x < 100 ? 2 : 0, maximumFractionDigits: x < 100 ? 2 : 0 }); }
@@ -1213,12 +1237,13 @@ var MMSheet = (function () {
     "Our engineers check the design against your full requirements and come back with any questions.",
     "We send a formal quotation with price, lead time and a sample plan.",
     "Samples are built and tested against your specification before series production."];
-  var STD_NOTES = ["Prices are indicative budget estimates in euros at the quantity shown, before VAT, shipping, samples and tooling. They are not an offer; a formal quotation follows our review.",
+  var STD_NOTES = ["Prices are indicative budget estimates in euros at the quantity shown, before VAT, shipping, samples, tooling and engineering for a new design. They are not an offer; a formal quotation follows our review.",
     "Losses, temperatures, sizes and weights come from our design software. They have not yet been checked against parts wound and measured in our own lab, so treat them as good estimates.",
     "This sheet shows performance and main dimensions. The detailed build (winding and core construction) stays with our engineers and is not part of this sheet."];
 
   // Lay out the sheet. Page 1: requirements, recommended design, price, next steps. Page 2: alternatives, notes.
   function layout(d, who) {
+    withTiers(d);
     var doc = new Doc(), y = 0, R = d.ref || ref(d), CW = PW - 2 * M;
     function header(first) {
       doc.page();
@@ -1305,6 +1330,21 @@ var MMSheet = (function () {
       wrap(t[0], "H", 8, tw - 8).slice(0, 2).forEach(function (l, k) { doc.text(tx, tY + 36 + k * 10, l, "H", 8, C.mute); });
     });
     y = by + boxH + 8;
+    // Price by order quantity: a band of tiers under the design panel.
+    if (x.tiers && x.tiers.length) {
+      var tn = wrap(TIER_NOTE, "H", 8, CW - 16), th = 54 + tn.length * 10;
+      ensure(th + 6);
+      doc.rect(M, y, CW, th, C.panel);
+      doc.text(M + 12, y + 15, "INDICATIVE PRICE BY ORDER QUANTITY", "B", 7.5, C.cu, null, 1.1);
+      var qw = (CW - 24) / x.tiers.length;
+      x.tiers.forEach(function (t, i) {
+        var tx = M + 12 + i * qw;
+        doc.text(tx, y + 30, tierLabel(t) + " " + (x.unitWord || "pcs"), "H", 8.5, C.mute);
+        doc.text(tx, y + 44, eur(t[2]) + " each", "B", 10.5, C.ink);
+      });
+      tn.forEach(function (l, k) { doc.text(M + 12, y + 58 + k * 10, l, "H", 8, C.mute); });
+      y += th + 8;
+    }
     pairs(x.facts, M, CW);
     y += 18;
 
@@ -1378,6 +1418,7 @@ var MMSheet = (function () {
 
   // The same content as readable plain text, for the email that reaches our requests inbox.
   function text(d, who) {
+    withTiers(d);
     var R = d.ref || ref(d), L = [], x = d.designs[0];
     var kv = function (p) { L.push("  " + p[0] + ": " + p[1]); };
     L.push("MONASTERY MAGNETICS · DESIGN SHEET");
@@ -1394,6 +1435,7 @@ var MMSheet = (function () {
     L.push(""); L.push((x.head || "Recommended design").toUpperCase() + ": " + x.name);
     if (x.sub) L.push("  " + x.sub);
     L.push("  Indicative price: " + eur(x.price) + " " + x.priceNote);
+    if (x.tiers) L.push("  By order quantity: " + x.tiers.map(function (t) { return tierLabel(t) + " " + eur(t[2]); }).join(" · ") + " (each)");
     x.tiles.concat(x.facts).forEach(kv);
     if (d.designs.length > 1) {
       L.push(""); L.push("ALTERNATIVES");
@@ -1434,6 +1476,7 @@ var MMSheet = (function () {
   function unb64(s) { var b = atob(s.replace(/-/g, "+").replace(/_/g, "/")), out = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) out[i] = b.charCodeAt(i); return out; }
   function pipe(bytes, stream) { return new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer().then(function (b) { return new Uint8Array(b); }); }
   function pack(d, who) {
+    withTiers(d);
     var x = {}; for (var k in d) if (k !== "extra" && k !== "link") x[k] = d[k];
     x.ref = d.ref || ref(d); x.date = d.date || today();
     var w = who ? { name: who.name || "", company: who.company || "" } : null;
@@ -1466,7 +1509,17 @@ var MMSheet = (function () {
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
   }
 
-  return { pack: pack, unpack: unpack, link: link, today: today, order: order, mass: mass, eff: eff, watts: watts, pdf: pdf, text: text, layout: layout, download: download, ref: ref, eur: eur, wrap: wrap, width: width };
+  // The same tiers as a small table for the page itself (filled into any .mm-tiers box by skin.py's script).
+  function tiersHTML(d) {
+    var x = d && d.designs && withTiers(d).designs[0];
+    if (!x || !x.tiers) return "";
+    var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+    return '<p class="mm-tiers-h">Indicative price by order quantity' + (d.designs.length > 1 ? ", " + esc((x.head || "recommended design").toLowerCase()) : "") + '</p><table><thead><tr><th>Order quantity</th>' +
+      x.tiers.map(function (t) { return "<th>" + esc(tierLabel(t)) + "</th>"; }).join("") + "</tr></thead><tbody><tr><th>Price each</th>" +
+      x.tiers.map(function (t) { return "<td>" + esc(eur(t[2])) + "</td>"; }).join("") + "</tr></tbody></table><p class=\"mm-tiers-n\">" + esc(TIER_NOTE) + "</p>";
+  }
+
+  return { tiers: tiers, tiersHTML: tiersHTML, pack: pack, unpack: unpack, link: link, today: today, order: order, mass: mass, eff: eff, watts: watts, pdf: pdf, text: text, layout: layout, download: download, ref: ref, eur: eur, wrap: wrap, width: width };
 })();
 if (typeof module !== "undefined") module.exports = MMSheet;
 
@@ -1489,7 +1542,30 @@ if (typeof module !== "undefined") module.exports = MMSheet;
         window.goatcounter.count({ path: "sheet-downloaded" + location.pathname.replace(/\.html$/, ""), title: "Design sheet downloaded", event: true });
     } catch (err) { if (msg) msg.textContent = "The sheet couldn't be made here. Use Copy instead."; }
   });
+  // Price by order quantity on the page: fills every .mm-tiers box from the design on screen, whenever the page changes.
+  var queued = false;
+  function fillTiers() {
+    queued = false;
+    var boxes = document.querySelectorAll(".mm-tiers"), d = null, h = "";
+    if (!boxes.length) return;
+    try { d = window.mmSheetData && window.mmSheetData(); h = d ? MMSheet.tiersHTML(d) : ""; } catch (err) { h = ""; }
+    Array.prototype.forEach.call(boxes, function (b) { if (b._mmh !== h) { b._mmh = h; b.innerHTML = h; b.hidden = !h; } });
+  }
+  function queue() { if (!queued) { queued = true; setTimeout(fillTiers, 30); } }
+  if (window.MutationObserver) new MutationObserver(queue).observe(document.body, { childList: true, subtree: true });
+  document.addEventListener("input", queue); document.addEventListener("change", queue);
+  queue();
 })();
 </script>
+<style id="mm-tiers-css">
+.mm-tiers{margin:14px 0 10px;padding:12px 14px;background:#EDE6D7;border:1px solid #D8CFBD;border-radius:6px;max-width:760px}
+.mm-tiers-h{margin:0 0 6px;font:600 12px/1.3 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#B0632A}
+.mm-tiers table{border-collapse:collapse;width:100%;font-size:14px}
+.mm-tiers th,.mm-tiers td{padding:5px 8px;text-align:right;border-bottom:1px solid #D8CFBD;white-space:nowrap}
+.mm-tiers tr>th:first-child{text-align:left;font-weight:400;color:#5E5A52}
+.mm-tiers thead th{font-weight:600;color:#16264A}
+.mm-tiers td{font-weight:600;color:#22242A}
+.mm-tiers-n{margin:8px 0 0;font-size:12.5px;color:#5E5A52}
+</style>
 </body>
 </html>
