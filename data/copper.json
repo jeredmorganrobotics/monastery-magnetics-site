@@ -1,9 +1,9 @@
 {
- "eur_per_t": 10865,
- "usd_per_t": 11637.0,
- "usd_per_eur": 1.0711,
- "date": "2026-12-16",
- "rate_date": "2026-12-17",
+ "eur_per_t": 11110,
+ "usd_per_t": 11892.5,
+ "usd_per_eur": 1.0704,
+ "date": "2026-12-17",
+ "rate_date": "2026-12-18",
  "source": "LME copper cash settlement (westmetall.com); euro reference rate (European Central Bank)",
- "updated": "2026-12-17T18:03Z"
+ "updated": "2026-12-18T18:00Z"
 }
