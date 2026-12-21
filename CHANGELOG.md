@@ -70,3 +70,11 @@ calculation, the investor page and "Every part on the record" are unchanged.
 Company page, design expert card: now "A Serbian power-magnetics engineer with experience in
 medium-frequency and DAB transformers, common-mode chokes and high-frequency inductors."
 (Jered's own wording, 21 Dec 2026.) The card's "In talks" label is unchanged.
+
+## 2026-12-21: free samples on the designers' price note
+
+Every designer, both request forms and the design sheet: the price-by-quantity note said
+"Engineering for a new design and samples are quoted separately." It now says "Samples are free;
+an engineering charge for a new design, agreed in writing before the samples, is added to a first
+order above a minimum.", matching the company page. Jered's decision, 21 Dec 2026. Built from
+magnetics-design-engine website/build/sheet.js.
