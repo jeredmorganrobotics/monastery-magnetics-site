@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-21: supply agreement length (company page)
+
+Approved by Jered on 21 December 2026 ("Change it", then "yes both"). The company page's
+customer steps said a supply agreement runs "two to three years". It now says "five years from
+series approval of parts from our cell", matching customer term sheet v2. Five years is the
+opening position and may be negotiated down. Text change only; nothing else on the page changed.
+
 ## 2026-12-21: pre-outreach fixes (from the review of ChatGPT's website recommendations)
 
 Approved by Jered on 21 December 2026 ("Make all seven"). Review with the reasons for each change:
