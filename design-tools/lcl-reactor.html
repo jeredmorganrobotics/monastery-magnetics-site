@@ -228,8 +228,8 @@ footer.band a{color:#E8E1D2}
     <details class="costs"><summary>Price assumptions (placeholders)</summary>
       <fieldset>
         <label>Labour (€/hour)<input id="c_labour" type="number" inputmode="decimal" step="any"></label>
-        <label>Margin (%)<input id="c_margin" type="number" inputmode="decimal" step="any"></label>
-        <label>Factory overhead (%)<input id="c_overhead" type="number" inputmode="decimal" step="any"></label>
+        <input id="c_margin" type="hidden">
+        <input id="c_overhead" type="hidden">
         <label>Scrap (%)<input id="c_scrap" type="number" inputmode="decimal" step="any"></label>
         <label>Setup per order (€)<input id="c_setup" type="number" inputmode="decimal" step="any"></label>
         <label>Foil winding (min/turn)<input id="c_turn" type="number" inputmode="decimal" step="any"></label>
@@ -259,8 +259,8 @@ footer.band a{color:#E8E1D2}
 <section class="band mm-dsend" id="mm-dsend" aria-labelledby="mmdsH" hidden><div class="wrap">
   <h2 id="mmdsH">Send this design to us</h2>
   <p class="mm-dsend-lede">Happy with a result? Send your specification and the designs above to our engineers at
-  <a href="mailto:requests@monasterymagnetics.com">requests@monasterymagnetics.com</a> for review and a firm quotation, or download a two-page design sheet to share with your team. The sheet is made on your
-  computer, and nothing leaves this page until you press Send.</p>
+  <a href="mailto:requests@monasterymagnetics.com">requests@monasterymagnetics.com</a> for a first engineering review and a firm quotation, or download a two-page design sheet to share with your team. The sheet is made on your
+  computer, and nothing leaves this page until you press Send. If you need an NDA before you share drawings, say so and we will sign one with you first.</p>
   <div class="mm-dsend-grid">
     <label>Name<input id="ds_name" autocomplete="name"></label>
     <label>Company<input id="ds_company" autocomplete="organization"></label>
@@ -344,7 +344,7 @@ footer.band a{color:#E8E1D2}
   <div><h3>How close it gets</h3>
     <ul>
       <li>Against a catalogue 250 A LCL filter (Schaffner FN 6840, 400 V, 3 kHz): about 1,300 W of reactor loss at a 155 °C hot spot against 1,595 W published for the whole filter.</li>
-      <li>A 1 MVA, 690 V, 3-level inverter-side reactor set comes out at about €2,450 with 54% materials and 9.5 hours of labour, close to our business plan's €2,400, 60% and 12 hours.</li>
+      <li>A 1 MVA, 690 V, 3-level inverter-side reactor set comes out at about €2,450 per set, with about 9.5 hours of labour.</li>
       <li>Not included yet: stray flux heating in the frame and nearby steel, liquid cooling, the grid-side transformer, measured noise. Small reactors carry high fixed per-coil costs in this model.</li>
     </ul></div>
   <div><h3>About the prices</h3>
@@ -1082,8 +1082,7 @@ function detail(d, s, name, roleName) {
   const segs = [["Core", c.core_eur, "var(--core)"], ["Foil", c.conductor_eur, "var(--cu)"],
     ["Insulation, gaps, terminals, varnish", c.insulation_eur + c.gaps_eur + c.terminals_eur + c.impregnation_eur, "#8b8f9c"],
     ["Frame", c.frame_eur, "#b9bcc6"], ["Labour", c.labour_eur, "var(--acc)"],
-    ["Scrap, overhead, setup", c.scrap_eur + c.overhead_eur + c.setup_eur, "color-mix(in srgb,var(--acc) 45%,var(--bg))"],
-    ["Margin", c.margin_eur, "var(--ok)"]];
+    ["Scrap, overhead, setup and margin", c.scrap_eur + c.overhead_eur + c.setup_eur + c.margin_eur, "color-mix(in srgb,var(--acc) 45%,var(--bg))"]];
   const gap = d.kind === "powder" ? "none (powder)" : `${f1(d.gap_total_mm)} mm in ${d.gap_pieces_per_limb} pieces per limb`;
   const facts = [
     ["Inductance per phase", uh(d.l_h) + " µH"], ["Turns per phase", d.turns + (d.coils_per_phase > 1 ? " (two coils)" : "")],

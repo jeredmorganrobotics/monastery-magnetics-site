@@ -224,8 +224,8 @@ footer.band a{color:#E8E1D2}
     <details class="costs"><summary>Price assumptions (placeholders)</summary>
       <fieldset>
         <label>Labour (€/hour)<input id="c_labour" type="number" inputmode="decimal" step="any"></label>
-        <label>Margin (%)<input id="c_margin" type="number" inputmode="decimal" step="any"></label>
-        <label>Factory overhead (%)<input id="c_overhead" type="number" inputmode="decimal" step="any"></label>
+        <input id="c_margin" type="hidden">
+        <input id="c_overhead" type="hidden">
         <label>Scrap (%)<input id="c_scrap" type="number" inputmode="decimal" step="any"></label>
         <label>Setup per order (€)<input id="c_setup" type="number" inputmode="decimal" step="any"></label>
         <label>Nanocrystalline cores (€/kg)<input id="c_nano" type="number" inputmode="decimal" step="any"></label>
@@ -249,8 +249,8 @@ footer.band a{color:#E8E1D2}
 <section class="band mm-dsend" id="mm-dsend" aria-labelledby="mmdsH" hidden><div class="wrap">
   <h2 id="mmdsH">Send this design to us</h2>
   <p class="mm-dsend-lede">Happy with a result? Send your specification and the designs above to our engineers at
-  <a href="mailto:requests@monasterymagnetics.com">requests@monasterymagnetics.com</a> for review and a firm quotation, or download a two-page design sheet to share with your team. The sheet is made on your
-  computer, and nothing leaves this page until you press Send.</p>
+  <a href="mailto:requests@monasterymagnetics.com">requests@monasterymagnetics.com</a> for a first engineering review and a firm quotation, or download a two-page design sheet to share with your team. The sheet is made on your
+  computer, and nothing leaves this page until you press Send. If you need an NDA before you share drawings, say so and we will sign one with you first.</p>
   <div class="mm-dsend-grid">
     <label>Name<input id="ds_name" autocomplete="name"></label>
     <label>Company<input id="ds_company" autocomplete="organization"></label>
@@ -1005,8 +1005,7 @@ function detail(d, s, name) {
   const c = d.cost, P = c.price_eur;
   const segs = [["Cores and cases", c.core_eur, "var(--core)"], [d.cond.kind === "cable" ? "Cable" : "Wire", c.conductor_eur, "var(--cu)"],
     ["Lugs, separators, base, varnish", c.terminals_eur + c.other_eur, "#b9bcc6"],
-    ["Labour", c.labour_eur, "var(--acc)"], ["Scrap, overhead, setup", c.scrap_eur + c.overhead_eur + c.setup_eur, "color-mix(in srgb,var(--acc) 45%,var(--bg))"],
-    ["Margin", c.margin_eur, "var(--ok)"]];
+    ["Labour", c.labour_eur, "var(--acc)"], ["Scrap, overhead, setup and margin", c.scrap_eur + c.overhead_eur + c.setup_eur + c.margin_eur, "color-mix(in srgb,var(--acc) 45%,var(--bg))"]];
   const inv = s.cm_source === "inverter";
   const facts = [["Core grade", d.grade.replace("Nano ", "")], ["Toroids", coreName(d)], ["Iron area", f2(d.ae_cm2) + " cm²"],
     ["Windings", wName(d)], ["Current density", f1(d.cond.j) + " A/mm²"], ["Layers", d.layers],

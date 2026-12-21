@@ -1,0 +1,66 @@
+# Changelog
+
+## 2026-12-21: pre-outreach fixes (from the review of ChatGPT's website recommendations)
+
+Approved by Jered on 21 December 2026 ("Make all seven"). Review with the reasons for each change:
+Claude Doc "Website review: ChatGPT's 11 recommendations, with verdicts and plan (Dec 21)".
+Text and display changes only. No calculation, catalogue, price assumption, pricing method or
+page layout changed. Brand, colours, navigation, the six tools, free access, browser-side
+calculation, the investor page and "Every part on the record" are unchanged.
+
+### 1. Current versus planned (index.html, company.html)
+- "Samples in days, not weeks" replaced by "Designs in days, samples in weeks". The plan gives
+  2 to 4 weeks for small parts and 4 to 6 weeks from design to sample (capability sheet, Dec 15).
+- "with samples in days" (homepage EV card, company page) now "with a priced design in days".
+- Production cell described as planned for 2028 (homepage step 2, "What we build", company page
+  quote), and samples before then as built in our sample lab or a partner winding shop.
+- Test record per part written as planned ("will carry").
+- New "Where we are today" line on the homepage and an extra sentence in the company page's
+  "Today" note: co-design, quotes on drawings and engineering samples now; production from 2028.
+
+### 2. Team (company.html)
+- Founder bio placeholder replaced with the Seed Pitch v2 line.
+- "Magnetics lead · the first hire" is now "Design expert · In talks" (employee or contract);
+  "Production lead · role being defined" is now "In talks". No names.
+- Advisers: University of Belgrade only (Niš removed), as in the Seed Pitch v2.
+
+### 3. Second source and step-in right (company.html)
+- "We start as a second source. The part's design and process stay ours, and the customer gets
+  exclusive supply of it." is now: your converter design stays yours, our part design and process
+  stay ours, exclusive supply for a set period, and the right to have the part made elsewhere if we
+  fail to deliver. Wording from the capability sheet's settled terms. Sample and engineering-charge
+  wording unchanged.
+
+### 4. Margin no longer shown on the six designers (design-tools/*.html)
+- Price bar: "Scrap", "Overhead", "Setup" and "Margin" (or "Scrap, overhead, setup" and "Margin")
+  merged into one segment, "Scrap, overhead, setup and margin". Same total, same price.
+- "Margin (%)" and "Factory overhead (%)" removed from the editable price assumptions (kept as
+  hidden inputs with the same ids, so the calculation reads the same values from costs.ini).
+- Reactor designer: "close to our business plan's €2,400, 60% and 12 hours" removed.
+- Built from magnetics-design-engine (templates and website/build/skin.py) with
+  `sh website/build/build.sh`; before the change the build reproduced the live pages byte for byte.
+
+### 5. Homepage (index.html)
+- Technical headline in the hero: "Custom power magnetics, engineered for your converter."
+- New "Design a grid filter reactor" button beside the PFC and LLC request buttons.
+- Hero label "Built in Serbia" now "Belgrade, Serbia"; page title "made in Serbia".
+
+### 6. Investor and company figures synced to Seed Pitch v2 (investors.html, company.html)
+- 33 product categories -> 75 product ideas in two independent scans.
+- 10 years modelled -> 7 years (2027 to 2033), loan cover tested year by year.
+- Timeline 2028–30 / 2031–36 -> 2028–29 / 2030–33, with the deck's gates (the automation gate
+  in words, without the figure).
+- Chinese leader: about €600 million -> about €570 million of magnetics a year.
+
+### 7. Small fixes
+- Request forms: "The three below" now matches the number of designs shown.
+- Every send box: "for a first engineering review", and "If you need an NDA before you share
+  drawings, say so and we will sign one with you first."
+- Company page: new "Testing and quality" section (planned): every part tested, every part
+  traceable, first-article documents before series supply, ISO 9001 targeted for late 2027.
+
+### Tests
+- Every inline script in the changed pages passes `node --check`; every changed page's tags balance.
+- Design-tool pages rebuilt from source; the diff against the live pages shows only the lines above.
+- To do after merge: open every page on the live site at desktop and phone width, run each
+  designer once and send one test design.
