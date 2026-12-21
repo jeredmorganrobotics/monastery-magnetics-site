@@ -84,3 +84,11 @@ magnetics-design-engine website/build/sheet.js.
 Every free-sample line on the homepage, the company page, the designers, the request forms and the
 design sheet now says "for qualified projects", as in Funding Strategy v2 (a real programme with
 volumes and a timeline). Jered's decision, 21 Dec 2026.
+
+## 2026-12-21: solar and storage tools in priority order
+
+Tools page, list and cards: grid filter reactor first, then the medium-frequency transformer, the DC
+inductor and the common-mode choke (was DC inductor, reactor, MF transformer, CM choke). Order
+follows the plan: reactors lead (largest family in model v9), the MF transformer is paired with them
+as a first product, CM chokes have zero volume until customers confirm. Jered's decision, 21 Dec 2026.
+No wording changed.
