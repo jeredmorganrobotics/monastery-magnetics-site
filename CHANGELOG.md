@@ -64,3 +64,9 @@ calculation, the investor page and "Every part on the record" are unchanged.
 - Design-tool pages rebuilt from source; the diff against the live pages shows only the lines above.
 - To do after merge: open every page on the live site at desktop and phone width, run each
   designer once and send one test design.
+
+## 2026-12-21: design expert wording
+
+Company page, design expert card: now "A Serbian power-magnetics engineer with experience in
+medium-frequency and DAB transformers, common-mode chokes and high-frequency inductors."
+(Jered's own wording, 21 Dec 2026.) The card's "In talks" label is unchanged.
