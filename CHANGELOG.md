@@ -19,9 +19,9 @@ calculation, the investor page and "Every part on the record" are unchanged.
   "Today" note: co-design, quotes on drawings and engineering samples now; production from 2028.
 
 ### 2. Team (company.html)
-- Founder bio placeholder replaced with the Seed Pitch v2 line.
-- "Magnetics lead · the first hire" is now "Design expert · In talks" (employee or contract);
-  "Production lead · role being defined" is now "In talks". No names.
+- Founder bio placeholder, the design expert and the production lead now use the Seed Pitch v2
+  slide 17 wording, with Jered's permission (21 Dec 2026): "Design expert · In talks" and
+  "Production lead · In talks". No names.
 - Advisers: University of Belgrade only (Niš removed), as in the Seed Pitch v2.
 
 ### 3. Second source and step-in right (company.html)
