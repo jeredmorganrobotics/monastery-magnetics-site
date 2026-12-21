@@ -38,9 +38,9 @@
     <div>
       <p class="label"><a href="#solar">Solar &amp; battery storage</a></p>
       <ul>
-        <li><a href="design-tools/dc-inductor.html"><b>DC inductor</b><span>MPPT boost and battery buck-boost inductors</span></a></li>
         <li><a href="design-tools/lcl-reactor.html"><b>Grid filter reactor</b><span>LCL filter reactors, up to 1 MW</span></a></li>
         <li><a href="design-tools/mf-transformer.html"><b>Medium-frequency transformer</b><span>DAB and CLLC isolation transformers, 20 kW to 1 MW</span></a></li>
+        <li><a href="design-tools/dc-inductor.html"><b>DC inductor</b><span>MPPT boost and battery buck-boost inductors</span></a></li>
         <li><a href="design-tools/cm-choke.html"><b>Common-mode choke</b><span>Nanocrystalline chokes for the grid, PV and battery sides</span></a></li>
       </ul>
     </div>
@@ -61,13 +61,6 @@
   <h2 id="solarH">Solar &amp; battery storage</h2>
   <p style="margin-top:12px;max-width:46em">Storage converters and solar inverters need larger parts on different cores: steel, amorphous and nanocrystalline, often three-phase and air-cooled. We are extending the same design engine to cover them, so a specification or a change becomes a priced design in days. All four designers are live; if your part is not covered, send us your specification and we will run the design for you.</p>
   <div class="grid g2">
-    <a class="card" href="design-tools/dc-inductor.html">
-      <span class="tag">Beta · For engineers</span>
-      <h3>DC inductor designer</h3>
-      <p>Boost inductors for solar MPPT stages and buck-boost inductors for battery-side DC/DC converters, single or interleaved. Every design is checked across the whole panel or battery voltage range, in both directions for a battery stage.</p>
-      <ul><li>Current limit and interleaved phases, as real strings and batteries run</li><li>Losses and ripple at every operating point, worst case highlighted</li><li>The same 1,800 cores and physics as the PFC choke designer</li><li>Price breakdown in euros, with adjustable cost assumptions</li></ul>
-      <span class="go">Open the designer →</span>
-    </a>
     <a class="card" href="design-tools/lcl-reactor.html">
       <span class="tag">Beta · For engineers</span>
       <h3>Grid filter reactor designer</h3>
@@ -80,6 +73,13 @@
       <h3>Medium-frequency transformer designer</h3>
       <p>For the isolation transformer in the DAB and CLLC converters that link batteries to the DC link, from about 20 kW to 1 MW. It works out the transformer currents across the battery range, then designs custom cores with litz or foil windings and an insulation barrier.</p>
       <ul><li>DAB with phase-shift control, or CLLC at resonance</li><li>Ferrite, nanocrystalline or amorphous; shell or core type</li><li>Leakage checked against the series inductance, or used as it</li><li>Price breakdown in euros, with adjustable cost assumptions</li></ul>
+      <span class="go">Open the designer →</span>
+    </a>
+    <a class="card" href="design-tools/dc-inductor.html">
+      <span class="tag">Beta · For engineers</span>
+      <h3>DC inductor designer</h3>
+      <p>Boost inductors for solar MPPT stages and buck-boost inductors for battery-side DC/DC converters, single or interleaved. Every design is checked across the whole panel or battery voltage range, in both directions for a battery stage.</p>
+      <ul><li>Current limit and interleaved phases, as real strings and batteries run</li><li>Losses and ripple at every operating point, worst case highlighted</li><li>The same 1,800 cores and physics as the PFC choke designer</li><li>Price breakdown in euros, with adjustable cost assumptions</li></ul>
       <span class="go">Open the designer →</span>
     </a>
     <a class="card" href="design-tools/cm-choke.html">
