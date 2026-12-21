@@ -1319,7 +1319,7 @@ var MMSheet = (function () {
   }
   function n0(v) { return Number(v).toLocaleString("en-US"); }
   function tierLabel(t) { return t[1] ? n0(t[0]) + "–" + n0(t[1]) : n0(t[0]) + "+"; }
-  var TIER_NOTE = "Each production order carries a fixed cost for setup, buying, quality checks and paperwork, so the price per part falls as the order grows. Each tier is priced at its smallest quantity. Samples are free; an engineering charge for a new design, agreed in writing before the samples, is added to a first order above a minimum.";
+  var TIER_NOTE = "Each production order carries a fixed cost for setup, buying, quality checks and paperwork, so the price per part falls as the order grows. Each tier is priced at its smallest quantity. Samples are free for qualified projects; an engineering charge for a new design, agreed in writing before the samples, is added to a first order above a minimum.";
   function withTiers(d) { (d.designs || []).forEach(function (x) { var t = tiers(x); if (t) x.tiers = t; }); return d; }
 
   function today() { return new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }); }

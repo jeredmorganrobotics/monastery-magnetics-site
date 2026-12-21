@@ -78,3 +78,9 @@ Every designer, both request forms and the design sheet: the price-by-quantity n
 an engineering charge for a new design, agreed in writing before the samples, is added to a first
 order above a minimum.", matching the company page. Jered's decision, 21 Dec 2026. Built from
 magnetics-design-engine website/build/sheet.js.
+
+## 2026-12-21: free samples for qualified projects
+
+Every free-sample line on the homepage, the company page, the designers, the request forms and the
+design sheet now says "for qualified projects", as in Funding Strategy v2 (a real programme with
+volumes and a timeline). Jered's decision, 21 Dec 2026.
