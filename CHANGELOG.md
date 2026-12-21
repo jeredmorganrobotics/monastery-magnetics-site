@@ -85,6 +85,10 @@ Every free-sample line on the homepage, the company page, the designers, the req
 design sheet now says "for qualified projects", as in Funding Strategy v2 (a real programme with
 volumes and a timeline). Jered's decision, 21 Dec 2026.
 
+## 2026-12-21: homepage automation line
+
+- index.html, the two-families paragraph: "We add automation only for parts with signed orders behind them" now reads "We add an automated line for a part family only once signed orders are behind it", matching the deck (one automated line per part family, each against its own signed orders). Jered's decision.
+
 ## 2026-12-21: tools page top list matches the cards
 
 - tools.html, list at the top, EV charging & power supplies: each request form now sits right after its designer (PFC choke, Request a PFC choke, LLC transformer, Request an LLC transformer), the same order as the cards below. No wording changed. Jered's ask.
