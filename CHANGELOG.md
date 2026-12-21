@@ -85,6 +85,10 @@ Every free-sample line on the homepage, the company page, the designers, the req
 design sheet now says "for qualified projects", as in Funding Strategy v2 (a real programme with
 volumes and a timeline). Jered's decision, 21 Dec 2026.
 
+## 2026-12-21: tools page top list matches the cards
+
+- tools.html, list at the top, EV charging & power supplies: each request form now sits right after its designer (PFC choke, Request a PFC choke, LLC transformer, Request an LLC transformer), the same order as the cards below. No wording changed. Jered's ask.
+
 ## 2026-12-21: solar and storage tools in priority order
 
 Tools page, list and cards: grid filter reactor first, then the medium-frequency transformer, the DC
