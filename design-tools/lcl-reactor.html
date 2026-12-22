@@ -405,11 +405,12 @@ var ReactorEngine = (function () {
       stacking: stack, loss: { form: "steel", a: r400 / Math.pow(400, x), x: x, beta: beta, d_m: d, rho_ohm_m: rho },
       mu_r: 4000.0, eur_key: eurKey, source: source };
   }
+  // Steel stacking: Nippon Steel's guaranteed minimum lamination factor, 95.0% (35HX300) and 93.0% (20HX1200), as in materials.py.
   var MATERIALS = {
     "NO 0.35 mm silicon steel": steel("NO 0.35 mm silicon steel", "Nippon Steel 35HX300 (typical)", 0.35, 0.50, 7700,
-      18.4, 55.1, 1.9, 1.64, 1.30, 0.96, "steel_035", "Nippon Steel HIEXCORE: W10/400 18.4, W10/800 55.1 W/kg"),
+      18.4, 55.1, 1.9, 1.64, 1.30, 0.95, "steel_035", "Nippon Steel HIEXCORE: W10/400 18.4, W10/800 55.1 W/kg"),
     "NO 0.20 mm silicon steel": steel("NO 0.20 mm silicon steel", "Nippon Steel 20HX1200 (typical)", 0.20, 0.52, 7600,
-      10.8, 29.0, 1.9, 1.53, 1.25, 0.94, "steel_020", "Nippon Steel HIEXCORE: W10/400 10.8, W10/800 29.0 W/kg"),
+      10.8, 29.0, 1.9, 1.53, 1.25, 0.93, "steel_020", "Nippon Steel HIEXCORE: W10/400 10.8, W10/800 29.0 W/kg"),
     "6.5% Si steel 0.10 mm": { name: "6.5% Si steel 0.10 mm", kind: "laminated", grade: "6.5% Si CRNGO 0.10 mm",
       density: 7490, bsat_t: 1.27, b_design_t: 1.05, stacking: 0.90, mu_r: 15000.0,
       loss: { form: "steinmetz", k: 0.00664025234195815, alpha: 1.15395156893757, beta: 1.80303874841542 },

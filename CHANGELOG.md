@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-21: reactor designer uses the mill's guaranteed steel stacking
+
+Approved by Jered on December 21, 2026 ("yes, go ahead"). The grid filter reactor designer assumed its
+two silicon steels stack to 96% (0.35 mm, 35HX300) and 94% (0.20 mm, 20HX1200). Nippon Steel's grade
+table guarantees at least 95% and 93%, so the page now uses those minimums.
+
+- 1 MVA, 690 V example at 200 sets: inverter side €2,503 -> €2,487 (same design), grid side
+  €1,876 -> €1,937 (new design), both together €4,380 -> €4,423.
+- The 100 kW example uses neither steel and is unchanged. No cost input, limit or wording changed.
+- Built from magnetics-design-engine PR 16. Only design-tools/lcl-reactor.html changed.
+
 ## 2026-12-21: supply agreement length (company page)
 
 Approved by Jered on 21 December 2026 ("Change it", then "yes both"). The company page's
