@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planar transformer calculator · Monastery Magnetics</title>
+<meta name="description" content="Explore phase shift, RMS current, planar ferrite core turns and PCB winding layers for a single-phase-shift dual active bridge. Download an engineering request.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d14,#e9ebf5);--mute:light-dark(#555b6e,#9ea4bb);
+--zone:light-dark(#eef2ff,#131a33);--line:light-dark(#d5dbef,#262f52);--acc:light-dark(#1240e0,#7f9bff);
+--strip:#1240e0;--on:#ffffff;--cu:light-dark(#b5652a,#e29a5c);--core:light-dark(#3b4052,#6b7290);
+--warn:light-dark(#b0311b,#ff8b74);--field:light-dark(#ffffff,#0f1426)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-weight:600;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:clamp(22px,3vw,28px)}h3{font-size:18px}
+.band{padding-block:clamp(22px,3.5vw,44px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--strip);color:var(--on)}
+header p{margin:10px 0 0;max-width:62ch;opacity:.92}
+main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,40px);align-items:start}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+form{background:var(--zone);border-radius:10px;padding:clamp(16px,2.4vw,26px)}
+fieldset{border:0;margin:0 0 18px;padding:0}
+legend{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;font-size:17px;margin-bottom:8px;padding:0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
+@media(max-width:420px){.grid{grid-template-columns:minmax(0,1fr)}}
+.full{grid-column:1/-1}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute)}
+label.f span.u{color:var(--mute)}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:6px;padding:9px 10px;min-height:44px;width:100%}
+textarea{min-height:88px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.mm-nav{background:#16264A;color:#F4EFE4;padding:0 max(4vw,16px);border-bottom:1px solid rgba(221,160,108,.25)}
+.mm-in{max-width:1240px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;flex-wrap:wrap}
+.mm-lock{display:flex;align-items:center;gap:12px;color:#F4EFE4;text-decoration:none}
+.mm-lock svg{width:38px;height:27px;color:#DDA06C;flex:none}
+.mm-lock span{font:500 14px/1.05 "EB Garamond",Georgia,serif;letter-spacing:.2em;text-transform:uppercase}
+.mm-nav ul{display:flex;flex-wrap:wrap;gap:4px 22px;list-style:none;margin:0;padding:8px 0}
+.mm-nav nav a{color:#F4EFE4;text-decoration:none;font-size:15px;padding:6px 0;border-bottom:1px solid transparent;opacity:.88}
+.mm-nav nav a:hover{color:#DDA06C;opacity:1}
+.mm-nav nav a[aria-current=page]{opacity:1;border-bottom-color:#DDA06C}
+header.band{background:#16264A;color:#F4EFE4;border-bottom:0;position:relative}
+header.band::after{content:"";position:absolute;left:max(4vw,16px);right:max(4vw,16px);bottom:14px;height:13px;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='13'%3E%3Cpath d='M1 13A11 11 0 0 1 23 13' fill='none' stroke='%23DDA06C' stroke-width='1.4'/%3E%3C/svg%3E") repeat-x left bottom;opacity:.8}
+header.band .wrap{padding-bottom:22px}
+header.band .lede,header.band p{color:#E2DCCF}
+header.band .note{background:#1E3160;color:#F4EFE4}
+header.band .note b{color:#DDA06C}
+header.band .mm-kicker{font:500 13px/1.4 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:#DDA06C;margin:0 0 12px}
+
+:root{color-scheme:light;--bg:#fff;--ink:#172440;--mute:#4c586b;--zone:#f6f5f1;--line:#d4d7dc;--acc:#1e4371;--field:#fff;--cu:#954e1e;--warn:#943b19}
+header.band{padding-top:24px;padding-bottom:25px}header.band p{max-width:75ch;opacity:1}
+main{grid-template-columns:minmax(335px,4fr) minmax(0,7fr)}h2,h3,legend{color:#16264a}h2{font-size:clamp(21px,2vw,26px);margin-bottom:10px}
+h3{margin-top:19px}form{border:1px solid #e8e3d9}fieldset+fieldset{padding-top:14px;border-top:1px solid #d8cfbd}
+fieldset+fieldset legend{padding-top:12px}label.f span{color:var(--mute)}input:invalid{border-color:var(--warn)}
+button{border:1px solid #b6c0ca;border-radius:6px;line-height:1.3;font-family:inherit;font-size:14px;font-weight:600;color:var(--ink);background:white;cursor:pointer;padding:10px 14px;min-height:43px}
+button:hover{background:#edf2f7}button.go{background:#955023;color:white;border-color:#955023}button.go:hover{background:#763c17}button:disabled{opacity:.6;cursor:default}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}.hint,small{font-size:14px;line-height:1.5;color:var(--mute)}.hint{margin:9px 0 0}
+#report{display:grid;gap:22px}.flag{padding:14px 17px;border-left:4px solid #237167;background:#edf6f2;border-radius:0 6px 6px 0;font-weight:600}.flag.alert{border-color:#b0632a;background:#fff1e1;color:#743315}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:13px}
+.stats div{background:white;padding:13px}.stats b{display:block;font-size:clamp(19px,2vw,27px);color:var(--ink);letter-spacing:-.03em}.stats small{font-size:13px}
+.scroll{overflow:auto;margin-top:10px}table{width:100%;font-size:14px;font-variant-numeric:tabular-nums;border-collapse:collapse;white-space:nowrap}td,th{padding:9px 8px;border-bottom:1px solid #e3e5e9;text-align:right}td:first-child,th:first-child{text-align:left}th{background:#f1f4f8;font-size:13px;color:#3d5167}td.over{font-weight:650;color:var(--warn)}
+.chart{border:1px solid #e2e6ea;border-radius:8px;padding:14px 16px;margin-top:12px}.chart svg{width:100%;height:auto;display:block}
+details{border-top:1px solid var(--line);margin-top:14px;padding:12px 0 0;font-size:14px}summary{font-weight:600;cursor:pointer;color:#233f62}a{color:#864519;text-underline-offset:3px}
+.req{border-top:2px solid #16264a;padding-top:20px;margin-top:22px}.req p{margin:8px 0 14px}.req textarea{font-family:ui-monospace,monospace;font-size:13px;line-height:1.5;min-height:180px;resize:vertical}
+textarea{margin-top:4px}.req .controls{margin:12px 0 4px}#notice{min-height:1.6em}.mm-lock{color:#f4efe4}.mm-nav a{color:#f4efe4}.mm-nav .mm-lock:hover{color:#fff}.stats b{overflow-wrap:anywhere}label.f{justify-content:end}td:last-child{white-space:normal;min-width:90px}
+footer{padding:23px max(4vw,16px);color:#f4efe4;background:#16264a;font-size:14px}footer a{color:#efb88b}
+@media(max-width:910px){main{grid-template-columns:1fr}form .grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}label.f{justify-content:end}}
+@media(max-width:540px){.stats div{padding:9px}.stats b{font-size:18px}.mm-in{gap:4px;padding-top:11px}.mm-nav ul{gap:6px 14px}.mm-nav nav a{font-size:13px}table{font-size:13px}.stats small{font-size:12px}.band{padding-left:16px;padding-right:16px}.mm-nav{padding:0 16px}}
+@media print{.mm-nav,button,footer,.req{display:none}main{display:block}.grid{grid-template-columns:repeat(4,1fr)}.band{padding:8px}header.band,header.band p,header.band .mm-kicker{background:white;color:#16264a}section,.chart{break-inside:avoid}input{padding:1px;min-height:20px}}
+</style></head>
+<body>
+<div class="mm-nav" role="banner"><div class="mm-in">
+  <a class="mm-lock" href="https://monasterymagnetics.com/index.html" aria-label="Monastery Magnetics, home"><svg viewBox="0 2 120 82" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="5"><path d="M4 84V34A27 27 0 0 1 58 34V84"/><path d="M12 84V34A19 19 0 0 1 50 34V84"/><path d="M20 84V34A11 11 0 0 1 42 34V84"/><path d="M62 84V34A27 27 0 0 1 116 34V84"/><path d="M70 84V34A19 19 0 0 1 108 34V84"/><path d="M78 84V34A11 11 0 0 1 100 34V84"/></g></svg><span>Monastery<br>Magnetics</span></a>
+  <nav aria-label="Main"><ul>
+    <li><a href="https://monasterymagnetics.com/index.html">Overview</a></li>
+    <li><a href="https://monasterymagnetics.com/company.html">The company</a></li>
+    <li><a href="https://monasterymagnetics.com/tools.html" aria-current="page">Design tools</a></li>
+    <li><a href="https://monasterymagnetics.com/contact.html">Contact</a></li>
+    <li><a href="https://monasterymagnetics.com/investors.html">Investors</a></li>
+  </ul></nav>
+</div></div>
+<header class="band"><div class="wrap">
+<p class="mm-kicker">Design tools · Beta · For engineers</p>
+<h1>Planar transformer calculator</h1>
+<p>Check power transfer across a dual active bridge, compare planar ferrite cores and estimate winding layers. Download a summary for engineering review. Your inputs stay in this browser.</p>
+</div></header>
+<div class="band"><main class="wrap">
+<form id="spec" novalidate>
+<div class="controls"><button type="button" id="example">Reset example</button><button type="button" id="stress">Try 35 µH</button></div>
+<fieldset><legend>Converter</legend><div class="grid">
+<label class="f">Transferred power · kW<input type="number" required id="p" value="10" min="0.1" max="100" step="any"></label>
+<label class="f">Switching frequency · kHz<input type="number" required id="f" value="100" min="10" max="1000" step="any"></label>
+<label class="f">Primary low · V<input type="number" required id="vlo" value="800" min="1" max="2000" step="any"></label>
+<label class="f">Primary high · V<input type="number" required id="vhi" value="800" min="1" max="2000" step="any"></label>
+<label class="f">Secondary low · V<input type="number" required id="slo" value="400" min="1" max="2000" step="any"></label>
+<label class="f">Secondary high · V<input type="number" required id="shi" value="500" min="1" max="2000" step="any"></label>
+<label class="f">Secondary nominal · V<input type="number" required id="smid" value="450" min="1" max="2000" step="any"></label>
+<label class="f">Phase limit · °<input type="number" required id="angle" value="30" min="1" max="90" step="any"></label>
+<label class="f">Ratio · primary<input type="number" required id="np" value="8" min="1" max="100" step="1"></label>
+<label class="f">Ratio · secondary<input type="number" required id="ns" value="5" min="1" max="100" step="1"></label>
+<label class="f">Total series L · µH<input type="number" required id="l" value="32" min="0.1" max="1000" step="any"></label>
+<label class="f">L tolerance · ±%<input type="number" required id="tol" value="10" min="0" max="50" step="any"></label>
+</div><p class="hint">Enter the turns ratio as two integers, such as 8 and 5. Refer total inductance to the primary and count transformer leakage once.</p></fieldset>
+<fieldset><legend>Planar windings</legend><div class="grid">
+<label class="f">Flux limit · mT<input type="number" required id="b" value="180" min="10" max="400" step="any"></label>
+<label class="f">RMS density · A/mm²<input type="number" required id="j" value="10" min="0.1" max="40" step="any"></label>
+<label class="f">Copper per layer · µm<input type="number" required id="cu" value="210" min="10" max="1000" step="any"></label>
+<label class="f">Usable radial width · mm<input type="number" required id="width" value="16" min="0.1" max="100" step="any"></label>
+<label class="f">Turn spacing · mm<input type="number" required id="space" value="0.3" min="0.01" max="10" step="any"></label>
+<label class="f">Min. trace width · mm<input type="number" required id="minTrace" value="0.5" min="0.01" max="50" step="any"></label>
+<label class="f">Winding layer budget<input type="number" required id="budget" value="32" min="2" max="256" step="1"></label>
+</div><p class="hint">Use the width available after all keepouts. Enter engineering targets for this comparison. The example values are unverified.</p></fieldset>
+<fieldset><legend>Request details · optional</legend>
+<div class="grid">
+<label class="f">Annual units<input id="annual" type="number" step="1" min="1" max="100000000" placeholder="Quantity"></label>
+<label class="f">Max. height · mm<input id="height" type="number" step="any" min="0.1" max="1000" placeholder="Height"></label>
+<label class="f full">Assembly scope<select id="scope"><option>Separate transformer</option><option>Integrated on converter PCB</option><option>To be determined</option></select></label>
+<label class="f full">Cooling, isolation, dimensions and application<textarea id="notes" maxlength="1600" placeholder="Include any special operating conditions and required standards."></textarea></label>
+</div></fieldset>
+</form>
+<div><noscript>Enable JavaScript for calculations and file export.</noscript>
+<div id="report"></div>
+<section class="req"><h2>Engineering request</h2>
+<p class="hint">Download or copy the assumptions and results for review. Nothing is submitted automatically. Share only information authorized for disclosure.</p>
+<div class="controls"><button type="button" class="go" id="save" disabled>Download summary</button><button type="button" id="copy" disabled>Copy summary</button><button type="button" id="view">Show summary</button></div>
+<div id="notice" class="hint" role="status"></div>
+<textarea aria-label="Engineering request summary" id="output" readonly hidden></textarea>
+<p class="hint">For a project discussion, use our <a href="https://monasterymagnetics.com/contact.html">contact page</a>.</p></section>
+<details id="method"><summary>Method, source data and limits</summary>
+<p>The example is an ideal single-phase-shift (SPS) dual active bridge. At 50% duty, with n = Np/Ns and d = phase in degrees divided by 180, transferred power is V₁nV₂d(1−d)/(2fL). The calculator uses the lower-angle solution. It integrates the two linear current segments on a half-cycle. Currents exclude the magnetizing branch.</p>
+<p>For symmetric square waves, the flux estimate uses the larger of the primary and referred secondary voltages divided by 4fNpAmin. Minimum section data for paired ELP cores come from <a href="https://www.tdk-electronics.tdk.com/download/2527778/1e429cb7ad3fd0be062bcfe03f8ed498/ferrites-planar-cores-pb.pdf#page=4">TDK, p. 4</a>. See also <a href="https://www.ti.com/lit/ug/tidues0e/tidues0e.pdf#page=18">TI TIDA-010054, pp. 18–20</a> for the DAB power model.</p>
+<p>The search scales the requested ratio to the smallest whole turns meeting the selected flux limit. For each winding it tries equal turns per layer, up to 64, with identical parallel paths sharing current equally. It minimizes the winding layers, then the number of paths. For over 256 turns on either side, the layer estimate is withheld. The same usable width is tested against each centered window before keepouts. Copper thickness alone must be less than the minimum combined window height. Dimensions come from the pair drawings on page 2 of the TDK sheets for <a href="https://product.tdk.com/system/files/dam/doc/product/ferrite/ferrite/ferrite-core/data_sheet/80/db/fer/elp_43_10_28.pdf#page=2">ELP 43</a>, <a href="https://product.tdk.com/system/files/dam/doc/product/ferrite/ferrite/ferrite-core/data_sheet/80/db/fer/elp_58_11_38.pdf#page=2">ELP 58</a>, <a href="https://product.tdk.com/en/system/files/dam/doc/product/ferrite/ferrite/ferrite-core/data_sheet/80/db/fer/elp_64_10_50.pdf#page=2">ELP 64</a>. Finished board thickness and the actual layout still require review.</p>
+<p>These calculations omit material selection, actual window and stack fit, insulation, vias, terminations, parasitics, losses, temperature, soft switching and fault conditions. They do not predict whether the windings will produce the entered inductance. Neither physical samples nor safety compliance have been verified. Use qualified engineering review before fabrication.</p>
+</details></div></main></div>
+<footer><div class="wrap">Monastery Magnetics · Belgrade, Serbia &nbsp; / &nbsp; <a href="https://monasterymagnetics.com/tools.html">All design tools</a></div></footer>
+<script>
+"use strict";
+// Ideal single-phase-shift DAB. Current is referred to the primary.
+// No dead time, device drops, magnetizing branch, losses or DC bias.
+function dab(v1,v2,n,f,L,p,limit) {
+  if (![v1,v2,n,f,L,p,limit].every(x=>Number.isFinite(x)&&x>0) || limit>90)
+    throw Error("Check voltages, turns, frequency, inductance, power and phase limit.");
+  const u=n*v2, m=limit/180, factor=v1*u/(2*f*L);
+  const capacity=factor*m*(1-m), ideal=factor/4;
+  if (p>ideal*(1+1e-12)) return {ideal,capacity,ok:false,why:"Above ideal maximum"};
+  const a=p/factor, d=2*a/(1+Math.sqrt(Math.max(0,1-4*a)));
+  const i0=-(v1-u+2*u*d)/(4*f*L), i1=i0+(v1+u)*d/(2*f*L);
+  const ms=(x,y)=>(x*x+x*y+y*y)/3;
+  const ip=Math.sqrt(d*ms(i0,i1)+(1-d)*ms(i1,-i0));
+  const ok=d<=m+1e-12;
+  return {ideal,capacity,ok,why:ok?"Within phase limit":"Phase limit exceeded",
+          degrees:180*d,ip,is:n*ip,peak:Math.max(Math.abs(i0),Math.abs(i1)),i0,i1,d};
+}
+// Paired ELP cores. Minimum section (mm²) from TDK Planar Cores, p. 4.
+// Use a symmetric square wave at the higher bridge voltage referred to the primary.
+// This is a screening envelope. It is not the actual core waveform.
+const cores=[["ELP 43/10/28",217,13.2,10.5],["ELP 58/11/38",308,20.85,12.7],["ELP 64/10/50",518,21.05,9.9]];
+function winding(turns,rms,a){
+  // Identical series groups in parallel. Each layer holds an integer number of turns.
+  // Width is a user-entered copper corridor after all insulation and routing keepouts.
+  let best;
+  for(let t=1;t<=Math.min(turns,64);t++){
+    if(turns%t)continue;
+    const trace=(a.width-(t-1)*a.space)/t;
+    if(trace<a.minTrace)break;
+    const paths=Math.max(1,Math.ceil(rms/(a.j*trace*a.cu*.001)));
+    const layers=paths*(turns/t);
+    if(!best||layers<best.layers||(layers===best.layers&&paths<best.paths))
+      best={t,trace,paths,layers};
+  }
+  return best;
+}
+function analyze(a){
+  if(a.vlo>a.vhi||a.slo>a.smid||a.smid>a.shi)throw Error("Put each voltage range in low-to-high order.");
+  if(a.width<a.minTrace)throw Error("The available copper width is narrower than one trace.");
+  const n=a.np/a.ns, f=a.f*1000, p=a.p*1000, rows=[];
+  for(const v of new Set([a.vlo,a.vhi]))
+    for(const s of new Set([a.slo,a.smid,a.shi]))
+      for(const l of new Set([a.l*(1-a.tol/100),a.l,a.l*(1+a.tol/100)]))
+        rows.push({v,s,l,...dab(v,s,n,f,l*1e-6,p,a.angle)});
+  const worst=rows.reduce((b,r)=>r.capacity<b.capacity?r:b);
+  const misses=rows.filter(r=>!r.ok).length;
+  const maxL=a.l*worst.capacity/p;
+  const ip=misses?null:Math.max(...rows.map(r=>r.ip));
+  const is=misses?null:ip*n;
+  const ratioGCD=(x,y)=>y?ratioGCD(y,x%y):x;
+  const gcd=ratioGCD(a.np,a.ns);
+  const options=cores.map(([name,area,radial,height])=>{
+    const volts=Math.max(a.vhi,n*a.shi);
+    const minTurns=volts/(4*f*area*1e-6*a.b*.001);
+    const series=Math.ceil(minTurns/(a.np/gcd));
+    const np=series*(a.np/gcd),ns=series*(a.ns/gcd);
+    const flux=volts*1e9/(4*f*area*np);
+    if(misses||np>256||ns>256)return {name,area,np,ns,flux};
+    const primary=winding(np,ip,a),secondary=winding(ns,is,a);
+    const layers=primary.layers+secondary.layers;
+    const copper=layers*a.cu/1000;
+    const flags=[];
+    if(a.width>radial)flags.push("Too wide");
+    if(copper>=height)flags.push("Copper too tall");
+    if(layers>a.budget)flags.push("Over budget");
+    return {name,area,np,ns,flux,primary,secondary,layers,radial,height,copper,flags};
+  });
+  return {rows,worst,misses,maxL,ip,is,options};
+}
+const el=id=>document.getElementById(id);
+const num=(x,d=1)=>x==null?"—":x.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+const units=(x,u,d=1)=>x==null?"—":num(x,d)+" "+u;
+const table=(head,body)=>'<div class="scroll" tabindex="0"><table><thead><tr>'+head.map(h=>'<th scope="col">'+h+'</th>').join("")+'</tr></thead><tbody>'+body.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>';
+function wave(row){
+  if(row.ip==null)return "";
+  const amp=row.peak, h=210, k=68/amp;
+  const pts=[[0,row.i0],[row.d,row.i1],[1,-row.i0],[1+row.d,-row.i1],[2,row.i0]];
+  return '<div class="chart"><strong>Primary series current</strong><svg viewBox="0 0 520 190" role="img" aria-label="Ideal series current through one period at the lowest transfer capacity">'+
+  [1,0,-1].map((s,i)=>'<text x="63" y="'+(27+i*68)+'" text-anchor="end" font-size="13" fill="#415062">'+num(s*amp,1)+' A</text><path stroke="#d8dfe9" d="M74 '+(22+i*68)+'h420"/>').join("")+
+  '<path d="M284 22V158" stroke="#a9b9c9" stroke-dasharray="4 4"/><polyline fill="none" stroke="#a35722" stroke-width="3" stroke-linejoin="round" points="'+pts.map(([x,y])=>[74+h*x,90-k*y].join(",")).join(" ")+'"/>'+
+  '<g font-size="13" fill="#46536a"><text x="74" y="181">0</text><text x="284" y="181" text-anchor="middle">½ cycle</text><text x="494" y="181" text-anchor="end">1 cycle</text></g></svg><small>'+num(row.v,1)+' V to '+num(row.s,1)+' V · '+num(row.l,2)+' µH · '+num(row.degrees,2)+'°'+(row.ok?"":" · Required phase exceeds your limit")+'</small></div>';
+}
+function buildView(a,r){
+  const w=r.worst, ok=!r.misses;
+  const title=ok?'All '+r.rows.length+' test points meet the phase limit.':r.misses+' of '+r.rows.length+' test points outside the phase limit.';
+  const info='Limiting point at '+num(w.v,1)+' V to '+num(w.s,1)+' V with '+num(w.l,2)+' µH total series inductance.';
+  const bound=Math.floor(r.maxL*100)/100;
+  const stats=[["Power at phase limit",units(w.capacity/1000,"kW",2)],["Required phase",w.ip==null?"Unreachable":num(w.degrees,2)+"°"],["Nominal L limit",bound===0?"<0.01 µH":units(bound,"µH",2)]];
+  const winding=x=>x.t+' turns/layer × '+x.paths+' path'+(x.paths===1?'':'s')+' · '+num(x.trace,2)+' mm trace · '+x.layers+' layers';
+  const detail=r.options.filter(o=>o.primary).map(o=>o.name+" — "+num(o.copper,2)+" mm copper alone in "+num(o.height,2)+" mm. Radial limit before keepouts "+num(o.radial,2)+" mm."+'\nPrimary — '+winding(o.primary)+'\nSecondary — '+winding(o.secondary));
+  const result=o=>o.layers==null?"—":o.flags.length?o.flags.join(" · "):"Check stack";
+  const windingRows=r.options.map(o=>[o.name,o.np+" / "+o.ns,num(o.flux),o.layers??"—",result(o)]);
+  const pointRows=r.rows.map(x=>[num(x.v),num(x.s),num(x.l,2),num(x.degrees,2),num(x.ip,2),num(x.is,2),num(x.peak,2),x.ok?"Within":x.ip==null?"Unreachable":"Exceeded"]);
+  const heads=["V₁ · V","V₂ · V","L · µH","Phase °","Pri. A","Sec. A","Peak A","Phase test"];
+  const coreHeads=["Core pair","Np / Ns","Peak mT","Layers","Geometry"];
+  const shape=ok?"Largest sampled series RMS currents are "+units(r.ip,"A",2)+" primary and "+units(r.is,"A",2)+" secondary.":"Layer estimates are withheld until the requested power fits the phase limit at every test point.";
+  const caution="Layers span all winding boards. Check stack means the simple limits hold. Confirm dielectric buildup, routing, assembly clearances and board count with the fabricator. Thermal performance, isolation and inductance require testing.";
+  const phaseNotes="The nominal L limit includes the selected tolerance. It only covers power transfer. Lower inductance can increase peak current.";
+  let html='<section><h2>Power transfer</h2><div class="flag'+(ok?'':' alert')+'" role="status">'+title+'</div><div class="stats">'+stats.map(([name,v])=>'<div><small>'+name+'</small><b>'+v+'</b></div>').join("")+'</div><p class="hint">'+info+' '+phaseNotes+'</p>'+wave(w)+'</section>'+
+    '<section><h2>Planar core comparison</h2><p class="hint">'+shape+'</p>'+table(coreHeads,windingRows)+'<p class="hint">'+caution+'</p>'+
+    (detail.length?'<details id="stack"><summary>Winding estimates by core</summary>'+detail.map(d=>'<p>'+d.replaceAll("\n","<br>")+'</p>').join("")+'</details>':'')+
+    '<details id="point"><summary>All operating points ('+r.rows.length+')</summary>'+table(heads,pointRows)+'<p class="hint">Primary and secondary values are RMS. Peak is primary current. A failed point shows the current at the required angle if a mathematical solution exists.</p></details></section>';
+  const text=[title,info,...stats.map(x=>x.join(" — ")),phaseNotes,shape,"",coreHeads.join(" | "),...windingRows.map(x=>x.join(" | ")),...detail,"",heads.join(" | "),...pointRows.map(x=>x.join(" | ")),caution].join("\n");
+  return {html,text};
+}
+function refresh(){
+  const a={}, lines=["Monastery Magnetics","Planar transformer engineering request · SPS dual active bridge","Preliminary estimates only. Physical validation and compliance review required.",""];
+  el("notice").textContent="";
+  try{
+    for(const field of el("spec").querySelectorAll("input, select, textarea")){
+      const title=field.labels[0].firstChild.textContent.trim();
+      if(!field.checkValidity())throw Error("Check "+title+" ("+field.min+" to "+field.max+(field.step==="1"?", whole numbers":"")+").");
+      if(field.type==="number"&&field.required)a[field.id]=field.valueAsNumber;
+      lines.push(title+" — "+(field.value.trim()||"Not specified"));
+    }
+    const view=buildView(a,analyze(a));
+    const keep=["point","stack"].filter(id=>el(id)?.open);
+    el('report').innerHTML=view.html;
+    for(const id of keep)if(el(id))el(id).open=true;
+    el('output').value=lines.join("\n")+"\n\n"+view.text+"\n";
+    el("copy").disabled=el("save").disabled=false;
+  }catch(err){
+    el("output").value="";
+    el("copy").disabled=el("save").disabled=true;
+    el("report").textContent=err.message;
+  }
+}
+el("spec").addEventListener("submit",e=>e.preventDefault());
+el("spec").addEventListener("input",refresh);
+el("example").addEventListener("click",()=>{el("spec").reset();refresh()});
+el("stress").addEventListener("click",()=>{el("l").value=35;refresh()});
+el("save").addEventListener("click",()=>{
+  const url=URL.createObjectURL(new Blob([el("output").value],{type:"text/plain;charset=utf-8"}));
+  const link=document.createElement("a");link.href=url;link.download="planar-transformer-request.txt";
+  document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+function reveal(show){el("output").hidden=!show;el("view").textContent=show?"Hide summary":"Show summary"}
+el("view").addEventListener("click",()=>reveal(el("output").hidden));
+el("copy").addEventListener("click",async()=>{
+  try{await navigator.clipboard.writeText(el("output").value);el("notice").textContent="Summary copied."}
+  catch{reveal(true);el("output").select();el("notice").textContent="The summary is selected. Use your device’s copy command."}
+});
+refresh();
+</script></body></html>
