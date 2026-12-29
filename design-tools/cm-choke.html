@@ -103,7 +103,8 @@ footer ul{margin:0;padding-left:18px}
 .prog{display:block;height:6px;border-radius:3px;background:var(--panel);overflow:hidden;max-width:420px;margin-top:6px}
 .prog i{display:block;height:100%;background:var(--acc);width:0}
 .detail svg{max-width:340px}
-.detail{grid-template-columns:minmax(0,340px) minmax(0,1fr)}
+@media(min-width:701px){.detail{grid-template-columns:minmax(0,340px) minmax(0,1fr)}}
+@media(min-width:861px) and (max-width:1080px){.detail{grid-template-columns:minmax(0,1fr)}}
 .optrow{display:contents}.hide{display:none!important}
 .ops{border-collapse:collapse;font-size:13px;margin:10px 0 0;font-variant-numeric:tabular-nums;width:100%}
 .ops th,.ops td{padding:4px 8px;border-bottom:1px solid var(--line);text-align:right}

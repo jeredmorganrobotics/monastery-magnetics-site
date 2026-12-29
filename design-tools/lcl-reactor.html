@@ -103,7 +103,8 @@ footer ul{margin:0;padding-left:18px}
 .prog{display:block;height:6px;border-radius:3px;background:var(--panel);overflow:hidden;max-width:420px;margin-top:6px}
 .prog i{display:block;height:100%;background:var(--acc);width:0}
 .detail svg{max-width:340px}
-.detail{grid-template-columns:minmax(0,340px) minmax(0,1fr)}
+@media(min-width:701px){.detail{grid-template-columns:minmax(0,340px) minmax(0,1fr)}}
+@media(min-width:861px) and (max-width:1080px){.detail{grid-template-columns:minmax(0,1fr)}}
 </style>
 <style id="mm-brand">
 /* Monastery Magnetics brand layer: lapis, parchment, copper, ferrite, stone. */
