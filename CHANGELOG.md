@@ -20,6 +20,8 @@ Only design-tools/mf-transformer.html changed.
 - 100 kW example, first design, at the built-in copper price: before, 10:8 turns, 0.29 T, 296 W, €680. Battery
   side now: same design, 0.30 T, 293 W, €680. DC-link side or not decided: 8:7 turns, 0.29 T, 263 W, €715.
 - 30 kW CLLC example, first design: €337 -> €344, 0.20 T -> 0.18 T, 139 W -> 115 W.
+- On a phone, a design's details (flux, losses, inductor) ran off the right edge of this page, before this change
+  too. They now sit under the drawing. Built from magnetics-design-engine PR 19.
 
 ## 2026-12-28: planar transformer designer replaces the first planar calculator
 
