@@ -1,5 +1,26 @@
 # Changelog
 
+## 2026-12-28: medium-frequency transformer designer asks which side the series inductor sits on
+
+Approved by Jered on December 28, 2026 ("Fix it and put it live"). Built from magnetics-design-engine PR 18.
+Only design-tools/mf-transformer.html changed.
+
+- The tool took the core's flux from the DC-link voltage alone. With the series inductor on the DC-link side
+  the battery's highest voltage times the turns ratio sets it instead, up to 25% more in the page's own example.
+  The page now asks for the side. "Not decided yet, or on both sides" is the default, and every design then holds
+  with the inductor on either side.
+- The outer legs and yokes also carry the transformer's leakage flux, so they are now worked out separately
+  from the core inside the windings. This moves battery-side results a little too.
+- CLLC designs, and DAB designs that use the leakage as the inductor, are sized for the higher of the DC-link
+  voltage and the battery's highest voltage times the turns ratio.
+- The page, the copied text and the PDF design sheet say which side the figures assume and give the inductor's
+  value for that side. Core loss is shown at the worst point and at its highest (light load).
+- The barrier between the windings must be above zero. The stated agreement of the DAB current with the
+  simulation is corrected from 0.1% to 0.2%.
+- 100 kW example, first design, at the built-in copper price: before, 10:8 turns, 0.29 T, 296 W, €680. Battery
+  side now: same design, 0.30 T, 293 W, €680. DC-link side or not decided: 8:7 turns, 0.29 T, 263 W, €715.
+- 30 kW CLLC example, first design: €337 -> €344, 0.20 T -> 0.18 T, 139 W -> 115 W.
+
 ## 2026-12-28: planar transformer designer replaces the first planar calculator
 
 Approved by Jered on December 28, 2026 ("Put it live"), after he asked for the calculator that went
