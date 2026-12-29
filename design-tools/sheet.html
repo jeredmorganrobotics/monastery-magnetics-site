@@ -111,6 +111,8 @@ window.addEventListener("DOMContentLoaded", function () {
 //   q is the order quantity the price is for, fix the share of the unit price that pays for the order itself
 //   (setup, buying, quality, paperwork: one fixed cost per production order, spread over q). From those two the
 //   sheet works out the price at each order-quantity tier: unit(Q) = price - fix + fix * q / Q.
+//   price null means the tool has no price for this part (planar transformers, until board makers have quoted): the
+//   sheet then says that the price comes with a quotation, and priceNote says why. No tiers, no price row.
 // designs[0] is the design shown on the page (recommended unless the visitor picked another); the rest are alternatives.
 // Sheets carry performance and main dimensions only: no turns, wire or foil sizes, gaps or core part numbers.
 var MMSheet = (function () {
@@ -252,6 +254,10 @@ var MMSheet = (function () {
   var STD_NOTES = ["Prices are indicative budget estimates in euros at the quantity shown, before VAT, shipping, samples, tooling and engineering for a new design. They are not an offer; a formal quotation follows our review.",
     "Losses, temperatures, sizes and weights come from our design software. They have not yet been checked against parts wound and measured in our own lab, so treat them as good estimates.",
     "This sheet shows performance and main dimensions. The detailed build (winding and core construction) stays with our engineers and is not part of this sheet."];
+  var CALC_NOTE = "Losses, temperatures, sizes and weights are calculated. No part from this design software has been built and measured in our own lab yet, so treat them as estimates.";
+  var NO_PRICE = "Price with quotation";
+  var NO_PRICE_NOTE = "This sheet gives no price. It is not an offer; a formal quotation in euros follows our review.";
+  function priced(z) { return !!z && z.price > 0; }
 
   // Lay out the sheet. Page 1: requirements, recommended design, price, next steps. Page 2: alternatives, notes.
   function layout(d, who) {
@@ -312,7 +318,7 @@ var MMSheet = (function () {
     wrap(d.title, "T", 22, CW).forEach(function (l) { doc.text(M, y, l, "T", 22, C.ink); y += 25; });
     if (d.summary) { y += 1; para(d.summary, "H", 10, C.mute, M, CW, 13.5); }
     var forWho = [who && who.name, who && who.company].filter(Boolean).join(", ");
-    if (forWho) { y += 3; doc.text(M, y, "Prepared for " + forWho, "B", 9.5, C.ink); y += 14; }
+    if (forWho) { y += 3; wrap("Prepared for " + forWho, "B", 9.5, CW).forEach(function (l) { doc.text(M, y, l, "B", 9.5, C.ink); y += 14; }); }
     y += 8;
 
     heading("What you asked for");
@@ -331,7 +337,7 @@ var MMSheet = (function () {
     var ty = by + 24;
     nameL.forEach(function (l) { doc.text(M + 18, ty, l, "T", 16, C.ink); ty += 19; });
     subL.forEach(function (l) { doc.text(M + 18, ty - 3, l, "H", 9, C.mute); ty += 12; });
-    doc.text(PW - M - 16, by + 34, eur(x.price), "T", 28, C.lapis, "right");
+    doc.text(PW - M - 16, by + 34, priced(x) ? eur(x.price) : NO_PRICE, "T", priced(x) ? 28 : 17, C.lapis, "right");
     wrap(x.priceNote, "H", 8.5, 170).forEach(function (l, i) { doc.text(PW - M - 16, by + 50 + i * 11, l, "H", 8.5, C.mute, "right"); });
     var tY = by + Math.max(top, 60) + 6, tw = (CW - 36) / tiles.length;
     doc.line(M + 18, tY - 4, PW - M - 16, tY - 4, C.line, 0.6);
@@ -377,11 +383,11 @@ var MMSheet = (function () {
     heading(alts ? "Alternatives side by side" : "Other designs");
     if (!alts) para("No other design met every limit and differed enough from the one on page 1 to be worth showing.", "H", 9.5, C.ink, M, CW, 13);
     else {
-      var labels = [["Indicative price", null]], seen = {};
+      var labels = ds.some(priced) ? [["Indicative price", null]] : [], seen = {};
       ds.forEach(function (z) { z.tiles.concat(z.facts).forEach(function (p) { if (!seen[p[0]]) { seen[p[0]] = 1; labels.push([p[0], 1]); } }); });
       var lw = 118, cw = (CW - lw) / ds.length;
       var val = function (z, lab) {
-        if (lab === "Indicative price") return eur(z.price);
+        if (lab === "Indicative price") return priced(z) ? eur(z.price) : "with quotation";
         var all = z.tiles.concat(z.facts);
         for (var i = 0; i < all.length; i++) if (all[i][0] === lab) return all[i][1];
         return "–";
@@ -397,20 +403,20 @@ var MMSheet = (function () {
       });
       y += hh;
       labels.forEach(function (lab, r) {
-        var cells = ds.map(function (z) { return wrap(val(z, lab[0]), r === 0 ? "B" : "H", 8.5, cw - 10); });
+        var cells = ds.map(function (z) { return wrap(val(z, lab[0]), r === 0 && !lab[1] ? "B" : "H", 8.5, cw - 10); });
         var L = wrap(lab[0], "H", 8.5, lw - 10);
         var rh = Math.max(L.length, Math.max.apply(null, cells.map(function (c) { return c.length; }))) * 11 + 8;
         ensure(rh);
         if (r % 2 === 0) doc.rect(M, y, CW, rh, C.parch);
         L.forEach(function (l, k) { doc.text(M + 6, y + 13 + k * 11, l, "H", 8.5, C.mute); });
-        cells.forEach(function (c, i) { c.forEach(function (l, k) { doc.text(M + lw + i * cw + 6, y + 13 + k * 11, l, r === 0 ? "B" : "H", 8.5, C.ink); }); });
+        cells.forEach(function (c, i) { c.forEach(function (l, k) { doc.text(M + lw + i * cw + 6, y + 13 + k * 11, l, r === 0 && !lab[1] ? "B" : "H", 8.5, C.ink); }); });
         y += rh;
       });
       doc.line(M, y, PW - M, y, C.line, 0.6);
     }
     y += 28;
     heading("Notes and assumptions");
-    (d.notes || []).concat(STD_NOTES).forEach(function (s) {
+    (d.notes || []).concat(ds.some(priced) ? STD_NOTES : [NO_PRICE_NOTE, CALC_NOTE, STD_NOTES[2]]).forEach(function (s) {
       var L = wrap(s, "H", 9, CW - 14); ensure(L.length * 12 + 5);
       doc.rect(M + 1, y - 5, 3.5, 3.5, C.cu);
       L.forEach(function (l) { doc.text(M + 14, y, l, "H", 9, C.ink); y += 12; });
@@ -446,18 +452,18 @@ var MMSheet = (function () {
     L.push(""); L.push("WHAT THEY ASKED FOR"); d.reqs.forEach(kv);
     L.push(""); L.push((x.head || "Recommended design").toUpperCase() + ": " + x.name);
     if (x.sub) L.push("  " + x.sub);
-    L.push("  Indicative price: " + eur(x.price) + " " + x.priceNote);
+    L.push(priced(x) ? "  Indicative price: " + eur(x.price) + " " + x.priceNote : "  " + NO_PRICE + ", " + x.priceNote);
     if (x.tiers) L.push("  By order quantity: " + x.tiers.map(function (t) { return tierLabel(t) + " " + eur(t[2]); }).join(" · ") + " (each)");
     x.tiles.concat(x.facts).forEach(kv);
     if (d.designs.length > 1) {
       L.push(""); L.push("ALTERNATIVES");
       d.designs.slice(1).forEach(function (z) {
-        L.push("  " + z.head + ": " + z.name + " · " + eur(z.price) + " · " + z.tiles.map(function (t) { return t[0] + " " + t[1]; }).join(" · "));
+        L.push("  " + z.head + ": " + z.name + " · " + (priced(z) ? eur(z.price) + " · " : "") + z.tiles.map(function (t) { return t[0] + " " + t[1]; }).join(" · "));
       });
     }
     L.push(""); L.push("NOTES");
     (d.notes || []).forEach(function (s) { L.push("  - " + s); });
-    L.push("  - Indicative budget estimates from the design tool, not a quotation.");
+    L.push(d.designs.some(priced) ? "  - Indicative budget estimates from the design tool, not a quotation." : "  - Estimates from the design tool, not a quotation.");
     if (d.extra) { L.push(""); L.push("ENGINEERING DETAIL (for our team; the customer's PDF leaves this out)"); L.push(d.extra); }
     return L.join("\n");
   }
@@ -546,7 +552,7 @@ if (typeof module !== "undefined") module.exports = MMSheet;
     if (!b) return;
     var msg = b.parentNode.querySelector("[role=status]"), d = null;
     try { d = window.mmSheetData && window.mmSheetData(); } catch (err) { d = null; }
-    if (!d) { if (msg) msg.textContent = "Run the designer first, then download the sheet."; return; }
+    if (!d) { if (msg) msg.textContent = (window.mmSheetWhy && window.mmSheetWhy()) || "Run the designer first, then download the sheet."; return; }
     try {
       MMSheet.download(d, window.mmWho(), msg);
       if (msg) msg.textContent = "Design sheet downloaded.";
