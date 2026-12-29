@@ -1,9 +1,9 @@
 # Changelog
 
-## Not live yet: planar transformer designer replaces the first planar calculator
+## 2026-12-28: planar transformer designer replaces the first planar calculator
 
-Asked for by Jered on December 28, 2026 ("can you fix it or make it better?"), after the review of the
-calculator that went live with pull request 25. Goes live only when he has tried it and says so.
+Approved by Jered on December 28, 2026 ("Put it live"), after he asked for the calculator that went
+live with pull request 25 to be fixed and made better. Built from magnetics-design-engine PR 17.
 
 - design-tools/planar-transformer.html is now built from magnetics-design-engine (`planar-transformer/`),
   like the other designers. It gives ranked layer stacks with copper and core loss, hot spot, leakage,
