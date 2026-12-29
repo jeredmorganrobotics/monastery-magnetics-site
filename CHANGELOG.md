@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-28: planar transformer designer replaces the first planar calculator
+
+Approved by Jered on December 28, 2026 ("Put it live"), after he asked for the calculator that went
+live with pull request 25 to be fixed and made better. Built from magnetics-design-engine PR 17.
+
+- design-tools/planar-transformer.html is now built from magnetics-design-engine (`planar-transformer/`),
+  like the other designers. It gives ranked layer stacks with copper and core loss, hot spot, leakage,
+  capacitance, efficiency, size and weight, a checks table that says "Not checked" where we can't
+  stand behind a figure, advice when nothing fits, the PDF design sheet, the send box with the NDA
+  line, remembered inputs and visit counting. Kept from the first version: the inductance tolerance,
+  the source links and the current waveform chart. No price: it comes with a quotation.
+- design-tools/sheet.html can now show a sheet without a price. The other eight tools' pages are not
+  touched, and their sheets come out byte for byte the same with the new script.
+- tools.html: the planar card, index line, introduction and note describe the new tool.
+
 ## 2026-12-21: reactor designer uses the mill's guaranteed steel stacking
 
 Approved by Jered on December 21, 2026 ("yes, go ahead"). The grid filter reactor designer assumed its

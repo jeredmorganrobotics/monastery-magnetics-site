@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Design tools · Monastery Magnetics</title>
-<meta name="claude:search" content="Index of free browser design tools for power magnetics, grouped by application: for EV charging and power supplies, a PFC choke designer, an LLC transformer designer and request forms, a planar transformer calculator for dual active bridges, with validation tables for PFC and LLC against published designs; for solar and battery storage, a DC inductor designer for MPPT boost and battery buck-boost inductors, an LCL grid filter reactor designer and a medium-frequency DAB/CLLC transformer designer, and a common-mode choke designer, with a compact index of every tool at the top. Branded engineering page in deep blue, parchment and copper.">
-<meta name="description" content="Monastery Magnetics design tools by application: PFC and LLC designers and request forms, a planar transformer calculator for dual active bridges, and solar and battery DC inductor, grid filter reactor and medium-frequency transformer and common-mode choke designers.">
+<meta name="claude:search" content="Index of free browser design tools for power magnetics, grouped by application: for EV charging and power supplies, a PFC choke designer, an LLC transformer designer and request forms, a planar transformer designer for dual active bridges with ranked layer stacks and a PDF design sheet, with validation tables for PFC and LLC against published designs; for solar and battery storage, a DC inductor designer for MPPT boost and battery buck-boost inductors, an LCL grid filter reactor designer and a medium-frequency DAB/CLLC transformer designer, and a common-mode choke designer, with a compact index of every tool at the top. Branded engineering page in deep blue, parchment and copper.">
+<meta name="description" content="Monastery Magnetics design tools by application: PFC and LLC designers and request forms, a planar transformer designer for dual active bridges, and solar and battery DC inductor, grid filter reactor and medium-frequency transformer and common-mode choke designers.">
 <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/fonts.css">
 <link rel="stylesheet" href="assets/site.css">
@@ -28,7 +28,7 @@
   <div>
     <p class="label">Design tools · Beta</p>
     <h1>Design tools</h1>
-    <p class="lede">Explore magnetic components for your converter. Our designers estimate losses, temperature, size and price. The planar calculator checks power transfer and winding requirements. Your inputs and results stay in your browser; we only count page visits, without cookies.</p>
+    <p class="lede">Explore magnetic components for your converter. Our designers estimate losses, temperature, size and price. Planar transformers are the exception: their price comes with a quotation. Your inputs and results stay in your browser; we only count page visits, without cookies.</p>
   </div>
 </div></section>
 
@@ -51,7 +51,7 @@
         <li><a href="design-tools/request-a-part.html"><b>Request a PFC choke</b><span>Plain-language form for buyers, with indicative prices</span></a></li>
         <li><a href="design-tools/llc-transformer.html"><b>LLC transformer</b><span>Resonant transformers, litz or foil</span></a></li>
         <li><a href="design-tools/request-a-transformer.html"><b>Request an LLC transformer</b><span>Plain-language form for buyers, with indicative prices</span></a></li>
-        <li><a href="design-tools/planar-transformer.html"><b>Planar transformer</b><span>Dual active bridge currents, core turns and PCB layers</span></a></li>
+        <li><a href="design-tools/planar-transformer.html"><b>Planar transformer</b><span>Circuit-board windings for dual active bridges</span></a></li>
       </ul>
     </div>
   </div>
@@ -130,13 +130,13 @@
     </a>
     <a class="card" href="design-tools/planar-transformer.html">
       <span class="tag">Beta · For engineers</span>
-      <h3>Planar transformer calculator</h3>
-      <p>Check an isolated dual active bridge across your voltage and inductance range. Compare first-pass turns and winding layers for three TDK planar core pairs.</p>
-      <ul><li>Phase shift and RMS current for single-phase-shift control</li><li>Flux estimate, PCB layer count and core window limits</li><li>A downloadable engineering request for review</li></ul>
-      <span class="go">Open the calculator →</span>
+      <h3>Planar transformer designer</h3>
+      <p>For the isolation transformer of a dual active bridge, built flat: circuit-board windings in eight sizes of TDK planar core. It works out the currents and soft switching, then builds layer stacks that fit the core's real height with their insulation, and ranks them.</p>
+      <ul><li>Copper loss from the layer order, core loss, hot spot, leakage, size and weight</li><li>Insulation class, board limits and cooling, with a table of what is not checked yet</li><li>What to change when nothing fits</li><li>A two-page PDF design sheet. The price comes with a quotation</li></ul>
+      <span class="go">Open the designer →</span>
     </a>
   </div>
-  <p class="note"><b>Estimates only.</b> The PFC and LLC tools use published loss curves and OpenMagnetics data. The planar calculator uses TDK dimensions and ideal waveforms. It does not predict loss, temperature or price. None of it has been checked yet against parts built and measured in our own lab. Every price uses placeholder cost assumptions and is a budgetary estimate, not a quotation.</p>
+  <p class="note"><b>Estimates only.</b> The PFC and LLC tools use published loss curves and OpenMagnetics data. The planar designer uses TDK core data, OpenMagnetics loss data and published board rules, and gives no price. None of it has been checked yet against parts built and measured in our own lab. Every price uses placeholder cost assumptions and is a budgetary estimate, not a quotation.</p>
 </div></section>
 
 <section class="band" style="background:var(--paper-2)" aria-labelledby="checkH"><div class="wrap">
