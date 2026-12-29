@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-28: LCL reactor and common-mode choke designers readable on a phone
+
+Approved by Jered on December 28, 2026 ("Fix both phone layouts"). Layout only, from magnetics-design-engine PR 20.
+Only design-tools/lcl-reactor.html and design-tools/cm-choke.html changed.
+
+- A design's details ran off the right edge on a phone, and on screens 861 to about 1,060 px wide, such as a large
+  phone held sideways. They now sit under the drawing up to 700 px and from 861 to 1,080 px. Wider screens are as before.
+- Two style lines in each page. The calculations, prices and PDF code are the same, byte for byte.
+
 ## 2026-12-28: medium-frequency transformer designer asks which side the series inductor sits on
 
 Approved by Jered on December 28, 2026 ("Fix it and put it live"). Built from magnetics-design-engine PR 18.
