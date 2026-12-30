@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-30: the two request forms, price by order quantity readable on a phone
+
+Approved by Jered on December 30, 2026 ("Fix both forms"). Layout only. Only design-tools/request-a-part.html and
+design-tools/request-a-transformer.html changed.
+
+- The same two style lines the six designers got earlier today: in a box 460 px wide or less, the price table runs
+  down the page, one order quantity to a row, so the price for the largest order no longer runs off the edge.
+- The calculations, prices, request text and PDF code are the same, byte for byte.
+
 ## 2026-12-30: price by order quantity readable on a phone
 
 Part of the same phone-layout fix ("Fix both phone layouts", "Fix all five"). Layout only, from
