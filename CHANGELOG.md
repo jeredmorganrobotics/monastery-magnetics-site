@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-30: the other five designers readable on a phone held sideways
+
+Approved by Jered on December 30, 2026 ("Fix all five"). Layout only, from magnetics-design-engine PR 21.
+Only design-tools/choke-designer.html, dc-inductor.html, llc-transformer.html, mf-transformer.html and
+planar-transformer.html changed.
+
+- On screens 861 to about 1,060 px wide, such as a large phone held sideways, a design's details ran off the
+  right edge. They now sit under the drawing from 861 to 1,080 px, as on the LCL reactor and common-mode choke
+  pages. Narrower and wider screens are as before.
+- One style line in each page. The calculations, prices and PDF code are the same, byte for byte.
+
 ## 2026-12-28: LCL reactor and common-mode choke designers readable on a phone
 
 Approved by Jered on December 28, 2026 ("Fix both phone layouts"). Layout only, from magnetics-design-engine PR 20.
