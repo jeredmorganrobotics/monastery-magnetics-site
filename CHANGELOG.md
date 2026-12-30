@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-30: price by order quantity readable on a phone
+
+Part of the same phone-layout fix ("Fix both phone layouts", "Fix all five"). Layout only, from
+magnetics-design-engine PR 22. The six designers with a price table changed: choke-designer, dc-inductor,
+llc-transformer, mf-transformer, lcl-reactor and cm-choke.
+
+- In a narrow box the table's last column, the price for the largest order, ran off the right edge. When the box is
+  460 px wide or less, the table now runs down the page instead, one order quantity to a row.
+- Two style lines in each page. The two request forms carry the same table and are not changed.
+
 ## 2026-12-30: the other five designers readable on a phone held sideways
 
 Approved by Jered on December 30, 2026 ("Fix all five"). Layout only, from magnetics-design-engine PR 21.
